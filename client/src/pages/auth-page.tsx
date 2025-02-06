@@ -37,14 +37,14 @@ export default function AuthPage() {
 
       <div 
         className="hidden lg:flex flex-1 bg-cover bg-center" 
-        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1510772314292-9c0ad420734a")' }}
+        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1484723091739-30a097e8f929")' }}
       >
         <div className="w-full h-full bg-black/50 p-12 flex items-center">
-          <div className="text-white">
+          <div className="text-white max-w-xl">
             <h1 className="text-4xl font-bold mb-4">Welcome to Weekly Waffle</h1>
-            <p className="text-lg">
-              Share your weekly life updates with friends in a fun and engaging way.
-              Join a waffle group and start sharing your stories!
+            <p className="text-lg opacity-90">
+              Share your weekly life updates with friends through short videos. 
+              Join waffle groups to stay connected and see what everyone's been up to!
             </p>
           </div>
         </div>
