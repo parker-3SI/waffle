@@ -13,6 +13,8 @@ export interface IStorage {
   getGroups(): Promise<Group[]>;
   createGroup(group: Omit<Group, "id" | "createdAt">): Promise<Group>;
   joinGroup(groupId: number, userId: number): Promise<GroupMember>;
+  getGroupMembers(groupId: number): Promise<GroupMember[]>;
+  isGroupMember(groupId: number, userId: number): Promise<boolean>;
 
   // Video methods
   getGroupVideos(groupId: number): Promise<Video[]>;
@@ -86,6 +88,16 @@ export class MemStorage implements IStorage {
     };
     this.groupMembers.set(id, member);
     return member;
+  }
+
+  async getGroupMembers(groupId: number): Promise<GroupMember[]> {
+    return Array.from(this.groupMembers.values())
+      .filter(member => member.groupId === groupId);
+  }
+
+  async isGroupMember(groupId: number, userId: number): Promise<boolean> {
+    return Array.from(this.groupMembers.values())
+      .some(member => member.groupId === groupId && member.userId === userId);
   }
 
   async getGroupVideos(groupId: number): Promise<Video[]> {

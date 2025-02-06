@@ -12,7 +12,16 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/groups", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const groups = await storage.getGroups();
-    res.json(groups);
+
+    // For each group, check if user is a member
+    const groupsWithMembership = await Promise.all(
+      groups.map(async (group) => ({
+        ...group,
+        isMember: await storage.isGroupMember(group.id, req.user!.id)
+      }))
+    );
+
+    res.json(groupsWithMembership);
   });
 
   app.post("/api/groups", async (req, res) => {
