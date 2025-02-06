@@ -17,26 +17,9 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      <div className="flex-1 flex items-center justify-center p-4">
-        <Tabs defaultValue="login" className="w-full max-w-md">
-          <TabsList className="grid grid-cols-2 w-full">
-            <TabsTrigger value="login">Login</TabsTrigger>
-            <TabsTrigger value="register">Register</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="login">
-            <LoginForm onSubmit={(data) => loginMutation.mutate(data)} />
-          </TabsContent>
-
-          <TabsContent value="register">
-            <RegisterForm onSubmit={(data) => registerMutation.mutate(data)} />
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      <div 
-        className="hidden lg:flex flex-1 bg-cover bg-center" 
+    <div className="min-h-screen flex flex-col">
+      {/* Hero section now only shows on desktop */}
+      <div className="hidden lg:flex-1 lg:flex bg-cover bg-center" 
         style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1484723091739-30a097e8f929")' }}
       >
         <div className="w-full h-full bg-black/50 p-12 flex items-center">
@@ -47,6 +30,32 @@ export default function AuthPage() {
               Join waffle groups to stay connected and see what everyone's been up to!
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile-optimized auth section */}
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
+        {/* Mobile-only welcome text */}
+        <div className="lg:hidden text-center mb-8">
+          <h1 className="text-2xl font-bold mb-2">Weekly Waffle</h1>
+          <p className="text-sm text-muted-foreground">Share your weekly updates with friends</p>
+        </div>
+
+        <div className="w-full max-w-sm">
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid grid-cols-2 w-full mb-4">
+              <TabsTrigger value="login" className="text-lg py-3">Login</TabsTrigger>
+              <TabsTrigger value="register" className="text-lg py-3">Register</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="login">
+              <LoginForm onSubmit={(data) => loginMutation.mutate(data)} />
+            </TabsContent>
+
+            <TabsContent value="register">
+              <RegisterForm onSubmit={(data) => registerMutation.mutate(data)} />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>

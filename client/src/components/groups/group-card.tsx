@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { VideoUpload } from "@/components/video/video-upload";
 import { VideoPlayer } from "@/components/video/video-player";
 import { useQuery } from "@tanstack/react-query";
@@ -12,21 +11,23 @@ export function GroupCard({ group }: { group: Group }) {
   });
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
-        <CardTitle>{group.name}</CardTitle>
+        <CardTitle className="text-xl">{group.name}</CardTitle>
         <p className="text-sm text-muted-foreground">{group.description}</p>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <VideoUpload groupId={group.id} />
-          
-          <div className="space-y-4">
+
+          <div className="space-y-6">
             {videos?.map((video) => (
               <div key={video.id} className="space-y-2">
                 <VideoPlayer url={video.videoUrl} />
-                <div className="flex justify-between items-center text-sm text-muted-foreground">
-                  <span>{format(new Date(video.postedAt), 'PPP')}</span>
+                <div className="flex justify-between items-center px-1">
+                  <span className="text-sm text-muted-foreground">
+                    {format(new Date(video.postedAt), 'MMM d, yyyy')}
+                  </span>
                 </div>
               </div>
             ))}

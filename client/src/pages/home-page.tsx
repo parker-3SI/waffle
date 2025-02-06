@@ -20,13 +20,13 @@ export default function HomePage() {
 
   return (
     <PageLayout>
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold">Your Waffle Groups</h1>
+      <div className="p-4 md:p-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+          <h1 className="text-2xl md:text-3xl font-bold">Your Waffle Groups</h1>
           <CreateGroupDialog />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:gap-6">
           {groups?.map((group) => (
             <GroupCard key={group.id} group={group} />
           ))}
@@ -62,12 +62,12 @@ function CreateGroupDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>
+        <Button className="w-full md:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           New Group
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
         <DialogHeader>
           <DialogTitle>Create a new waffle group</DialogTitle>
         </DialogHeader>
