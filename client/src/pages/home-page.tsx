@@ -12,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { insertGroupSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function HomePage() {
   const { data: groups } = useQuery({
@@ -38,6 +39,7 @@ export default function HomePage() {
 
 function CreateGroupDialog() {
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
   const form = useForm({
     resolver: zodResolver(insertGroupSchema),
     defaultValues: {
@@ -51,6 +53,8 @@ function CreateGroupDialog() {
       await apiRequest("POST", "/api/groups", data);
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       toast({ title: "Group created successfully" });
+      setOpen(false);
+      form.reset();
     } catch (error) {
       toast({ 
         title: "Failed to create group", 
@@ -60,7 +64,7 @@ function CreateGroupDialog() {
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="w-full md:w-auto">
           <Plus className="mr-2 h-4 w-4" />
