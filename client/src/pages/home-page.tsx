@@ -2,20 +2,22 @@ import { useQuery } from "@tanstack/react-query";
 import { PageLayout } from "@/components/layout/page-layout";
 import { GroupCard } from "@/components/groups/group-card";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertGroupSchema } from "@shared/schema";
+import { insertGroupSchema, Group } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
+type GroupWithMembership = Group & { isMember: boolean };
+
 export default function HomePage() {
-  const { data: groups } = useQuery({
+  const { data: groups, isLoading, error } = useQuery<GroupWithMembership[]>({
     queryKey: ['/api/groups'],
   });
 
@@ -27,11 +29,23 @@ export default function HomePage() {
           <CreateGroupDialog />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:gap-6">
-          {groups?.map((group) => (
-            <GroupCard key={group.id} group={group} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : error ? (
+          <p className="text-center text-destructive py-8">Failed to load groups</p>
+        ) : groups && groups.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 md:gap-6">
+            {groups.map((group) => (
+              <GroupCard key={group.id} group={group} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-muted-foreground py-8">
+            No groups yet. Create or join a group to get started!
+          </p>
+        )}
       </div>
     </PageLayout>
   );
