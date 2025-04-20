@@ -225,20 +225,26 @@ export default function HomePage() {
         <div className="space-y-3 max-w-md mx-auto">
           {sortedGroups.map((group) => (
             <div key={group.id} className="border border-gray-200 rounded-lg p-4">
-              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-start`}>
-                <div className={`${handPreference === 'right' ? '' : 'text-right'}`}>
-                  <h2 className="text-xl font-bold mb-0.5">{group.name}</h2>
-                  <p className="text-sm mb-0.5">Waffle Day: {getDayName(group.waffleDay)}</p>
-                  <p className="text-sm mb-1">Prompt: {group.prompt}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {group.postsCount} of {group.totalMembers} posted
-                  </p>
+              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-start gap-4`}>
+                <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1`}>
+                  <h2 className="text-lg font-bold leading-tight">{group.name}</h2>
+                  <div className="mt-1 space-y-0.5">
+                    <p className="text-sm text-gray-700">
+                      <span className="font-medium">Waffle Day:</span> {getDayName(group.waffleDay)}
+                    </p>
+                    <p className="text-sm text-gray-700">
+                      <span className="font-medium">Prompt:</span> {group.prompt}
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {group.postsCount} of {group.totalMembers} posted
+                    </p>
+                  </div>
                 </div>
                 <Button
                   className={
                     group.postsCount < group.totalMembers 
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-4 py-2 h-auto" 
-                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-4 py-2 h-auto"
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-4 py-2 h-auto min-w-[110px] whitespace-nowrap" 
+                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-4 py-2 h-auto min-w-[110px] whitespace-nowrap"
                   }
                   onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
                 >
