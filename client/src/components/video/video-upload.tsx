@@ -1,3 +1,19 @@
+/**
+ * Video Upload Component
+ * 
+ * @module components/video
+ * @requires docs/video-components.md - For specifications on video recording & upload
+ * @requires docs/prompt-system.md - For integration with prompt selection
+ * @requires docs/ui-components.md - For UI styling guidelines
+ * 
+ * @description
+ * This component handles the recording and uploading of videos for the Weekly Waffle application.
+ * It supports both camera recording and file upload, and integrates with the prompt system.
+ * 
+ * IMPORTANT: When modifying this component, please update the corresponding 
+ * documentation in docs/video-components.md to reflect any changes.
+ */
+
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { VideoIcon, Loader2 } from "lucide-react";

@@ -1,3 +1,12 @@
+/**
+ * Video Player Component
+ * 
+ * @module components/video
+ * @requires docs/video-components.md - For full specifications on video playback implementation
+ * @requires docs/prompt-system.md - For integration with the prompt sections
+ * @requires docs/ui-components.md - For UI styling guidelines
+ */
+
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
