@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -197,6 +198,7 @@ function CreateGroupDialog({
     name: z.string().min(3, "Group name must be at least 3 characters"),
     description: z.string().optional(),
     waffleDay: z.string().transform(val => parseInt(val)),
+    isPrivate: z.boolean().default(false),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -205,6 +207,7 @@ function CreateGroupDialog({
       name: "",
       description: "",
       waffleDay: "0", // Sunday by default
+      isPrivate: false,
     },
   });
 
@@ -289,6 +292,27 @@ function CreateGroupDialog({
                     Day of the week for members to share their updates
                   </FormDescription>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="isPrivate"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Make this group private</FormLabel>
+                    <FormDescription>
+                      Private groups won't appear in Explore and can only be joined with an invite code
+                    </FormDescription>
+                  </div>
                 </FormItem>
               )}
             />

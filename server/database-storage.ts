@@ -101,6 +101,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(groups);
   }
   
+  async getPublicGroups(): Promise<Group[]> {
+    return await db.select().from(groups).where(eq(groups.isPrivate, false));
+  }
+  
   async getGroupsByUserId(userId: number): Promise<Group[]> {
     const memberGroups = await db
       .select({
@@ -153,6 +157,20 @@ export class DatabaseStorage implements IStorage {
   async getGroupByInviteCode(inviteCode: string): Promise<Group | undefined> {
     const [group] = await db.select().from(groups).where(eq(groups.inviteCode, inviteCode));
     return group;
+  }
+  
+  async updateGroupPrivacy(groupId: number, isPrivate: boolean): Promise<Group> {
+    const [updatedGroup] = await db
+      .update(groups)
+      .set({ isPrivate })
+      .where(eq(groups.id, groupId))
+      .returning();
+      
+    if (!updatedGroup) {
+      throw new Error(`Group with ID ${groupId} not found`);
+    }
+    
+    return updatedGroup;
   }
 
   // GROUP MEMBER METHODS
