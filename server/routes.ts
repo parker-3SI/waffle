@@ -86,6 +86,7 @@ export function registerRoutes(app: Express): Server {
     const data = insertVideoSchema.parse(req.body);
     const video = await storage.createVideo({
       ...data,
+      description: data.description || null,
       groupId,
       userId: DEV_USER.id,
     });
