@@ -339,82 +339,107 @@ function JoinGroupDialog({
   onOpenChange: (open: boolean) => void 
 }) {
   const { toast } = useToast();
-
-  const formSchema = z.object({
-    inviteCode: z.string().min(3, "Please enter a valid invite code"),
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  // Fetch all available groups the user is not already a member of
+  const { data: availableGroups, isLoading: isLoadingGroups } = useQuery<GroupWithMembership[]>({
+    queryKey: ['/api/groups'],
+    select: (data) => data.filter(group => !group.isMember)
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      inviteCode: "",
-    },
-  });
+  // Filtered groups based on search term
+  const filteredGroups = availableGroups?.filter(group => {
+    // Filter by search term
+    if (!searchTerm) return true;
+    return group.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+           (group.description && group.description.toLowerCase().includes(searchTerm.toLowerCase()));
+  }) || [];
 
+  // Join group mutation
   const joinMutation = useMutation({
-    mutationFn: async (data: { inviteCode: string }) => {
-      return await apiRequest("POST", "/api/groups/join", data);
+    mutationFn: async (groupId: number) => {
+      return await apiRequest("POST", `/api/groups/${groupId}/join`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       toast({ title: "Successfully joined group" });
       onOpenChange(false);
-      form.reset();
     },
     onError: () => {
       toast({ 
         title: "Failed to join group", 
-        description: "The invite code may be invalid",
         variant: "destructive" 
       });
     }
   });
 
-  async function onSubmit(data: z.infer<typeof formSchema>) {
-    joinMutation.mutate(data);
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
+      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-xl mx-auto">
         <DialogHeader>
           <DialogTitle>Join a group</DialogTitle>
           <DialogDescription>
-            Enter an invite code to join an existing group
+            Browse available groups and join ones that interest you
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="inviteCode"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Invite Code</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="password"
-                      placeholder="Enter invite code" 
-                      {...field} 
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Ask a group member to share their invite code
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+        
+        <div className="space-y-4">
+          <div className="relative">
+            <Input
+              placeholder="Search groups..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pr-10"
             />
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancel
+            {searchTerm && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="absolute right-0 top-0 h-full" 
+                onClick={() => setSearchTerm("")}
+              >
+                ✕
               </Button>
-              <Button type="submit" disabled={joinMutation.isPending}>
-                {joinMutation.isPending ? "Joining..." : "Join Group"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+            )}
+          </div>
+          
+          <div className="max-h-[400px] overflow-y-auto space-y-4 pr-2">
+            {isLoadingGroups ? (
+              <div className="flex justify-center items-center py-8">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : filteredGroups.length > 0 ? (
+              filteredGroups.map(group => (
+                <div key={group.id} className="border rounded-lg p-4 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-medium">{group.name}</h3>
+                      <p className="text-sm text-muted-foreground">{group.description || 'No description'}</p>
+                    </div>
+                    <Button 
+                      size="sm" 
+                      onClick={() => joinMutation.mutate(group.id)}
+                      disabled={joinMutation.isPending}
+                    >
+                      <UserPlus className="h-4 w-4 mr-1" />
+                      Join
+                    </Button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                {searchTerm ? 'No groups match your search' : 'No groups available'}
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
