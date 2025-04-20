@@ -1,0 +1,195 @@
+import express from 'express';
+import { z } from 'zod';
+import { storage } from '../storage';
+import { insertGroupSchema } from '@shared/schema';
+
+const router = express.Router();
+
+// Middleware to ensure a user is available in dev mode
+const ensureUser = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  next();
+};
+
+// Get all groups the user is a member of
+router.get('/', ensureUser, async (req, res) => {
+  try {
+    const groups = await storage.getGroupsByUserId(req.user!.id);
+    res.json(groups);
+  } catch (error) {
+    console.error('Error fetching groups:', error);
+    res.status(500).json({ error: 'Failed to fetch groups' });
+  }
+});
+
+// Create a new group
+router.post('/', ensureUser, async (req, res) => {
+  try {
+    // Add validation for the group data
+    const validationSchema = insertGroupSchema.extend({
+      waffleDay: z.number().min(0).max(6),
+    });
+    
+    const data = validationSchema.parse(req.body);
+    
+    const group = await storage.createGroup({
+      name: data.name,
+      description: data.description || null,
+      waffleDay: data.waffleDay,
+      createdBy: req.user!.id,
+      currentPromptId: null
+    });
+    
+    res.status(201).json(group);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Invalid group data', details: error.errors });
+    }
+    
+    console.error('Error creating group:', error);
+    res.status(500).json({ error: 'Failed to create group' });
+  }
+});
+
+// Get a specific group by ID
+router.get('/:groupId', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    const group = await storage.getGroup(groupId);
+    if (!group) {
+      return res.status(404).json({ error: 'Group not found' });
+    }
+    
+    // Check if user is a member
+    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    if (!isMember) {
+      return res.status(403).json({ error: 'You are not a member of this group' });
+    }
+    
+    // Get the current prompt if it exists
+    let currentPrompt = null;
+    if (group.currentPromptId) {
+      currentPrompt = await storage.getPrompt(group.currentPromptId);
+    }
+    
+    // Get group members with user info
+    const members = await storage.getGroupMembers(groupId);
+    
+    res.json({
+      ...group,
+      currentPrompt,
+      members,
+      isAdmin: await storage.isGroupAdmin(groupId, req.user!.id),
+    });
+  } catch (error) {
+    console.error('Error fetching group:', error);
+    res.status(500).json({ error: 'Failed to fetch group' });
+  }
+});
+
+// Join a group using invite code
+router.post('/join', ensureUser, async (req, res) => {
+  try {
+    const schema = z.object({
+      inviteCode: z.string().min(1)
+    });
+    
+    const { inviteCode } = schema.parse(req.body);
+    
+    const group = await storage.getGroupByInviteCode(inviteCode);
+    if (!group) {
+      return res.status(404).json({ error: 'Invalid invite code or group not found' });
+    }
+    
+    // Check if already a member
+    const isMember = await storage.isGroupMember(group.id, req.user!.id);
+    if (isMember) {
+      return res.status(400).json({ error: 'You are already a member of this group' });
+    }
+    
+    // Join the group
+    await storage.joinGroup(group.id, req.user!.id);
+    
+    res.status(200).json({ message: 'Successfully joined group', groupId: group.id });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Invalid invite code', details: error.errors });
+    }
+    
+    console.error('Error joining group:', error);
+    res.status(500).json({ error: 'Failed to join group' });
+  }
+});
+
+// Update group prompt
+router.patch('/:groupId/prompt', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is an admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Only group admins can update prompts' });
+    }
+    
+    const schema = z.object({
+      promptId: z.number().int().positive()
+    });
+    
+    const { promptId } = schema.parse(req.body);
+    
+    // Verify prompt exists
+    const prompt = await storage.getPrompt(promptId);
+    if (!prompt) {
+      return res.status(404).json({ error: 'Prompt not found' });
+    }
+    
+    // Update group prompt
+    const updatedGroup = await storage.updateGroupPrompt(groupId, promptId);
+    
+    res.json({ 
+      ...updatedGroup, 
+      currentPrompt: prompt 
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Invalid prompt data', details: error.errors });
+    }
+    
+    console.error('Error updating group prompt:', error);
+    res.status(500).json({ error: 'Failed to update group prompt' });
+  }
+});
+
+// Get all available prompts
+router.get('/:groupId/prompts', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is a member
+    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    if (!isMember) {
+      return res.status(403).json({ error: 'You are not a member of this group' });
+    }
+    
+    const prompts = await storage.getPrompts();
+    res.json(prompts);
+  } catch (error) {
+    console.error('Error fetching prompts:', error);
+    res.status(500).json({ error: 'Failed to fetch prompts' });
+  }
+});
+
+export default router;
