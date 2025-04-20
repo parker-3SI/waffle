@@ -378,7 +378,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   )}
                   {groupData.promptMode === 'random' && (
                     <>
-                      <Dice className="h-4 w-4" />
+                      <Dice1 className="h-4 w-4" />
                       Random each week
                     </>
                   )}
