@@ -337,4 +337,10 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Import and use DatabaseStorage
+import { DatabaseStorage } from "./database-storage";
+
+// Use database storage in production, memory storage for development/testing
+export const storage = process.env.NODE_ENV === "test" 
+  ? new MemStorage() 
+  : new DatabaseStorage();
