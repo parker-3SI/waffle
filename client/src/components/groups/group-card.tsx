@@ -7,8 +7,9 @@ import { Group, Video, Prompt, User } from "@shared/schema";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy } from "lucide-react";
+import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy, Lock, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
 import { 
   Dialog, 
@@ -137,10 +138,10 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
     mutationFn: async (isPrivate: boolean) => {
       return await apiRequest("PATCH", `/api/groups/${group.id}/privacy`, { isPrivate });
     },
-    onSuccess: () => {
+    onSuccess: (response, isPrivate) => {
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${group.id}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
-      toast({ title: `Group is now ${group.isPrivate ? 'public' : 'private'}` });
+      toast({ title: `Group is now ${isPrivate ? 'private' : 'public'}` });
     },
     onError: () => {
       toast({ 
@@ -185,8 +186,8 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <CardTitle className="text-xl">{group.name}</CardTitle>
               {group.isPrivate && (
-                <Badge variant="secondary" className="text-xs">
-                  Private
+                <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                  <Lock className="h-3 w-3" /> Private
                 </Badge>
               )}
             </div>
@@ -351,8 +352,8 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                 <div>
                   <h4 className="text-sm font-medium">Group Privacy</h4>
                   <div className="flex items-center gap-2 mt-1">
-                    <Badge variant={group.isPrivate ? "secondary" : "outline"}>
-                      {group.isPrivate ? "Private" : "Public"}
+                    <Badge variant={group.isPrivate ? "secondary" : "outline"} className="flex items-center gap-1">
+                      {group.isPrivate ? <><Lock className="h-3 w-3" /> Private</> : <><Globe className="h-3 w-3" /> Public</>}
                     </Badge>
                     <p className="text-xs text-muted-foreground">
                       {group.isPrivate 
@@ -397,60 +398,98 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
         </DialogContent>
       </Dialog>
       
-      {/* Change Prompt Dialog for Admins */}
+      {/* Group Settings Dialog for Admins */}
       <Dialog open={promptsDialogOpen} onOpenChange={setPromptsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Update Weekly Prompt</DialogTitle>
+            <DialogTitle>Group Settings</DialogTitle>
             <DialogDescription>
-              Choose a new prompt for your group's weekly waffles
+              Manage your group settings
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4 py-2">
-            {prompts ? (
-              prompts.length > 0 ? (
-                <div className="grid gap-3">
-                  {prompts.map(prompt => (
-                    <Card 
-                      key={prompt.id}
-                      className={`cursor-pointer transition-all hover:border-primary ${
-                        prompt.id === group.currentPromptId ? 'border-primary bg-primary/5' : ''
-                      }`}
-                      onClick={() => updatePromptMutation.mutate(prompt.id)}
-                    >
-                      <CardHeader className="py-3">
-                        <CardTitle className="text-base">{prompt.name}</CardTitle>
-                      </CardHeader>
-                      <CardFooter className="pt-0 pb-3">
-                        <div className="flex flex-wrap gap-1">
-                          {prompt.sections.map(section => (
-                            <Badge key={section} variant="outline" className="text-xs">
-                              {section}
-                            </Badge>
-                          ))}
-                        </div>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-center py-4 text-muted-foreground">
-                  No prompts available
-                </p>
-              )
-            ) : (
-              <div className="space-y-3">
-                <Skeleton className="w-full h-24" />
-                <Skeleton className="w-full h-24" />
-                <Skeleton className="w-full h-24" />
+          <Tabs defaultValue="prompt">
+            <TabsList className="w-full">
+              <TabsTrigger value="prompt" className="flex-1">Weekly Prompt</TabsTrigger>
+              <TabsTrigger value="settings" className="flex-1">Settings</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="prompt" className="pt-3">
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium">Choose a weekly prompt:</h3>
+                
+                {prompts ? (
+                  prompts.length > 0 ? (
+                    <div className="grid gap-3">
+                      {prompts.map(prompt => (
+                        <Card 
+                          key={prompt.id}
+                          className={`cursor-pointer transition-all hover:border-primary ${
+                            prompt.id === group.currentPromptId ? 'border-primary bg-primary/5' : ''
+                          }`}
+                          onClick={() => updatePromptMutation.mutate(prompt.id)}
+                        >
+                          <CardHeader className="py-3">
+                            <CardTitle className="text-base">{prompt.name}</CardTitle>
+                          </CardHeader>
+                          <CardFooter className="pt-0 pb-3">
+                            <div className="flex flex-wrap gap-1">
+                              {prompt.sections.map(section => (
+                                <Badge key={section} variant="outline" className="text-xs">
+                                  {section}
+                                </Badge>
+                              ))}
+                            </div>
+                          </CardFooter>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center py-4 text-muted-foreground">
+                      No prompts available
+                    </p>
+                  )
+                ) : (
+                  <div className="space-y-3">
+                    <Skeleton className="w-full h-24" />
+                    <Skeleton className="w-full h-24" />
+                    <Skeleton className="w-full h-24" />
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </TabsContent>
+            
+            <TabsContent value="settings" className="pt-3">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-medium">Group Privacy</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {group.isPrivate 
+                          ? "Private groups can only be joined with an invite code" 
+                          : "Public groups can be discovered in Explore"}
+                      </p>
+                    </div>
+                    <Switch 
+                      checked={!!group.isPrivate}
+                      onCheckedChange={(checked) => updatePrivacyMutation.mutate(checked)}
+                      disabled={updatePrivacyMutation.isPending}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge variant={group.isPrivate ? "secondary" : "outline"} className="flex items-center gap-1">
+                      {group.isPrivate ? <><Lock className="h-3 w-3" /> Private</> : <><Globe className="h-3 w-3" /> Public</>}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setPromptsDialogOpen(false)}>
-              Cancel
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>
