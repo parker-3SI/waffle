@@ -54,6 +54,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type GroupWithMembership = Group & { isMember: boolean };
 
@@ -183,18 +189,17 @@ export default function HomePage() {
                 </div>
                 <Button
                   size="sm"
-                  className={
-                    group.postsCount < group.totalMembers 
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs flex items-center justify-center gap-1" 
-                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs flex items-center justify-center gap-1"
-                  }
+                  variant={group.postsCount < group.totalMembers ? "default" : "outline"}
+                  className={`h-8 min-w-[90px] px-2 rounded-md text-xs flex items-center justify-center gap-1.5 ${
+                    group.postsCount < group.totalMembers ? "bg-primary/90 hover:bg-primary" : ""
+                  }`}
                   onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
                 >
                   {group.postsCount < group.totalMembers 
                     ? <Video className="h-3 w-3" /> 
                     : <UserCheck className="h-3 w-3" />
                   }
-                  {getButtonText(group.postsCount, group.totalMembers)}
+                  <span>{getButtonText(group.postsCount, group.totalMembers)}</span>
                 </Button>
               </div>
             </div>
@@ -202,19 +207,39 @@ export default function HomePage() {
         </div>
         
         {/* Bottom Action Buttons - Position based on hand preference */}
-        <div className={`fixed bottom-20 ${handPreference === 'right' ? 'right-5' : 'left-5'} flex flex-col space-y-3`}>
-          <Button 
-            className="h-12 w-12 rounded-full shadow-lg bg-yellow-400 hover:bg-yellow-500 text-black"
-            onClick={() => setJoinDialogOpen(true)}
-          >
-            <UserPlus className="h-5 w-5" />
-          </Button>
-          <Button 
-            className="h-12 w-12 rounded-full shadow-lg"
-            onClick={() => setCreateDialogOpen(true)}
-          >
-            <Plus className="h-5 w-5" />
-          </Button>
+        <div className={`fixed bottom-20 ${handPreference === 'right' ? 'right-5' : 'left-5'} flex flex-col space-y-2`}>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  variant="outline"
+                  className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:to-amber-600 text-black border-none"
+                  onClick={() => setJoinDialogOpen(true)}
+                >
+                  <UserPlus className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
+                <p className="text-xs">Join a group</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-primary/90 to-primary hover:opacity-90"
+                  onClick={() => setCreateDialogOpen(true)}
+                >
+                  <Plus className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
+                <p className="text-xs">Create new group</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
         
         {/* Create Group Dialog */}
