@@ -49,14 +49,21 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           {/* App header */}
           <header className="border-b sticky top-0 z-40 bg-background">
             <div className="px-4 py-2 flex justify-between items-center">
-              <div className="flex items-center space-x-2">
+              <Link 
+                to="/" 
+                className="flex items-center space-x-2 hover:opacity-80 active:scale-95 transition-all duration-150"
+                title="Go to home page"
+              >
                 <img 
                   src="/images/weekly_waffle_logo.png" 
                   alt="Weekly Waffle Logo" 
                   className="h-7 w-7"
                 />
-                <h1 className="text-base font-bold">Weekly Waffle</h1>
-              </div>
+                <h1 className="text-base font-bold">
+                  Weekly Waffle
+                  <span className="hidden sm:inline text-xs ml-1 opacity-70">(tap to go home)</span>
+                </h1>
+              </Link>
 
               <div className="flex items-center">
                 <Link to="/profile">
