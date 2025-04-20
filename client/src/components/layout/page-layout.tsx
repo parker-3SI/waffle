@@ -59,10 +59,12 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="flex items-center">
-                <Avatar className="h-7 w-7">
-                  <AvatarImage src={avatarUrl} />
-                  <AvatarFallback>{user?.username[0]?.toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <Link to="/profile">
+                  <Avatar className="h-7 w-7 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
+                    <AvatarImage src={avatarUrl} />
+                    <AvatarFallback>{user?.username[0]?.toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </Link>
               </div>
             </div>
           </header>
@@ -107,10 +109,16 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
               <Button 
                 variant={location.startsWith("/profile") ? "default" : "ghost"} 
                 size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1 relative"
               >
                 <User className="h-5 w-5" />
                 <span className="text-xs">Profile</span>
+                {!location.startsWith("/profile") && 
+                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                  </span>
+                }
               </Button>
             </Link>
           </nav>
