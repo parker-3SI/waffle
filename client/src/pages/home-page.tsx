@@ -392,7 +392,11 @@ function JoinGroupDialog({
                 <FormItem>
                   <FormLabel>Invite Code</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter invite code" {...field} />
+                    <Input 
+                      type="password"
+                      placeholder="Enter invite code" 
+                      {...field} 
+                    />
                   </FormControl>
                   <FormDescription>
                     Ask a group member to share their invite code
