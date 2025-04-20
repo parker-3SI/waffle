@@ -44,7 +44,8 @@ import {
   Calendar, 
   MessageSquare, 
   UserCheck, 
-  Video
+  Video,
+  Lock
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -126,6 +127,13 @@ export default function HomePage() {
     return daysUntilWaffle === 0 ? 7 : daysUntilWaffle; // If today is waffle day, show next week
   };
   
+  // Helper function to check if today is the waffle day
+  const isWaffleDay = (waffleDay: number) => {
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    return dayOfWeek === waffleDay;
+  };
+  
   // Sort groups by closest waffle day
   const sortedGroups = [...sampleGroupsData].sort((a, b) => {
     return getNextWaffleDay(a.waffleDay) - getNextWaffleDay(b.waffleDay);
@@ -166,41 +174,77 @@ export default function HomePage() {
         {/* Groups List */}
         <div className="space-y-2 max-w-md mx-auto">
           {sortedGroups.map((group) => (
-            <div key={group.id} className="border border-gray-200 rounded-lg py-2.5 px-3">
-              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-center gap-2`}>
-                <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1`}>
-                  <div className="flex items-center">
-                    <h2 className="text-base font-bold leading-tight">{group.name}</h2>
-                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 ml-2 flex items-center">
+            <div key={group.id} className="border border-gray-200 rounded-lg p-3 shadow-sm">
+              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-center gap-3`}>
+                <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1 min-w-0`}>
+                  <div className="flex items-center mb-1">
+                    <h2 className="text-base font-bold truncate mr-2">{group.name}</h2>
+                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 flex items-center flex-shrink-0">
                       <Calendar className="h-3 w-3 mr-1" />
                       {getDayName(group.waffleDay).substring(0, 3)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center mt-0.5">
-                    <span className="text-xs text-gray-700 truncate max-w-[60%] flex items-center">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center text-xs text-gray-700 truncate mr-2 max-w-[60%]">
                       <MessageSquare className="h-3 w-3 mr-1 flex-shrink-0" />
                       <span className="truncate">{group.prompt}</span>
-                    </span>
-                    <span className="text-xs text-muted-foreground flex items-center">
+                    </div>
+                    <div className="flex items-center text-xs text-muted-foreground flex-shrink-0">
                       <UserCheck className="h-3 w-3 mr-1" />
-                      {group.postsCount}/{group.totalMembers}
-                    </span>
+                      <span>{group.postsCount}/{group.totalMembers}</span>
+                    </div>
                   </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant={group.postsCount < group.totalMembers ? "default" : "outline"}
-                  className={`h-8 min-w-[90px] px-2 rounded-md text-xs flex items-center justify-center gap-1.5 ${
-                    group.postsCount < group.totalMembers ? "bg-primary/90 hover:bg-primary" : ""
-                  }`}
-                  onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
-                >
-                  {group.postsCount < group.totalMembers 
-                    ? <Video className="h-3 w-3" /> 
-                    : <UserCheck className="h-3 w-3" />
-                  }
-                  <span>{getButtonText(group.postsCount, group.totalMembers)}</span>
-                </Button>
+                <div className="flex flex-col items-center gap-1 ml-2">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="relative">
+                        <button
+                          className={`relative w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
+                            isWaffleDay(group.waffleDay) && group.postsCount < group.totalMembers
+                              ? "bg-gradient-to-r from-amber-400 to-amber-500 shadow-md cursor-pointer"
+                              : "bg-gray-200 cursor-not-allowed opacity-60"
+                          }`}
+                          disabled={!isWaffleDay(group.waffleDay) || group.postsCount >= group.totalMembers}
+                          onClick={() => {
+                            if (isWaffleDay(group.waffleDay) && group.postsCount < group.totalMembers) {
+                              toast({ title: `Recording for ${group.name}` });
+                            }
+                          }}
+                        >
+                          {/* Waffle Icon with Camera */}
+                          <div className="w-8 h-8 relative">
+                            <svg viewBox="0 0 24 24" fill="none" className="absolute inset-0">
+                              <rect x="2" y="2" width="20" height="20" rx="2" fill="#F9C851" />
+                              <path d="M5 5H19V19H5V5Z" fill="#FFDB7D" />
+                              <path d="M5 9H19M5 14H19M9 5V19M14 5V19" stroke="#333" strokeWidth="1.5" />
+                            </svg>
+                            <div className="absolute -right-1 -top-1 bg-primary text-white rounded-full w-5 h-5 flex items-center justify-center">
+                              <Video className="h-2.5 w-2.5" />
+                            </div>
+                          </div>
+                        </button>
+                        {!isWaffleDay(group.waffleDay) && (
+                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-gray-500 rounded-full flex items-center justify-center">
+                            <Lock size={12} className="text-white" />
+                          </div>
+                        )}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="text-xs">
+                        {isWaffleDay(group.waffleDay)
+                          ? group.postsCount < group.totalMembers
+                            ? "Tap to record your update"
+                            : "Everyone has posted"
+                          : `Locked until ${getDayName(group.waffleDay)}`}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <span className="text-xs text-center font-medium">
+                    {isWaffleDay(group.waffleDay) ? "Waffle Day!" : getDayName(group.waffleDay).substring(0, 3)}
+                  </span>
+                </div>
               </div>
             </div>
           ))}
@@ -292,24 +336,24 @@ function CreateGroupDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
-        <DialogHeader>
-          <DialogTitle>Create a new group</DialogTitle>
-          <DialogDescription>
+        <DialogHeader className="pb-2">
+          <DialogTitle className="text-xl font-semibold">Create a new group</DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
             Start a new group to share weekly videos with friends
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pt-2">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Group Name</FormLabel>
+                <FormItem className="space-y-1.5">
+                  <FormLabel className="text-sm">Group Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="My weekly updates" {...field} />
+                    <Input placeholder="My weekly updates" {...field} className="h-9" />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -317,12 +361,16 @@ function CreateGroupDialog({
               control={form.control}
               name="description"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                <FormItem className="space-y-1.5">
+                  <FormLabel className="text-sm">Description (optional)</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="What's this group about?" {...field} />
+                    <Textarea 
+                      placeholder="What's this group about?" 
+                      {...field} 
+                      className="resize-none min-h-[60px]" 
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -330,14 +378,14 @@ function CreateGroupDialog({
               control={form.control}
               name="waffleDay"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Waffle Day</FormLabel>
+                <FormItem className="space-y-1.5">
+                  <FormLabel className="text-sm">Waffle Day</FormLabel>
                   <Select 
                     onValueChange={field.onChange} 
                     defaultValue={field.value.toString()}
                   >
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9">
                         <SelectValue placeholder="Select a day of the week" />
                       </SelectTrigger>
                     </FormControl>
@@ -351,10 +399,10 @@ function CreateGroupDialog({
                       <SelectItem value="6">Saturday</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     Day of the week for members to share their updates
                   </FormDescription>
-                  <FormMessage />
+                  <FormMessage className="text-xs" />
                 </FormItem>
               )}
             />
@@ -363,7 +411,7 @@ function CreateGroupDialog({
               control={form.control}
               name="isPrivate"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-3 mt-2">
                   <FormControl>
                     <Checkbox
                       checked={field.value}
@@ -371,19 +419,30 @@ function CreateGroupDialog({
                     />
                   </FormControl>
                   <div className="space-y-1 leading-none">
-                    <FormLabel>Make this group private</FormLabel>
-                    <FormDescription>
+                    <FormLabel className="text-sm">Make this group private</FormLabel>
+                    <FormDescription className="text-xs">
                       Private groups won't appear in Explore and can only be joined with an invite code
                     </FormDescription>
                   </div>
                 </FormItem>
               )}
             />
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <DialogFooter className="gap-2 pt-2">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => onOpenChange(false)}
+                size="sm"
+                className="h-9"
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button 
+                type="submit" 
+                disabled={form.formState.isSubmitting}
+                size="sm"
+                className="h-9"
+              >
                 {form.formState.isSubmitting ? "Creating..." : "Create Group"}
               </Button>
             </DialogFooter>
