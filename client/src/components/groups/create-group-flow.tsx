@@ -15,7 +15,6 @@ import { Check, ChevronLeft, ChevronRight, Target, RotateCw, Dice1, Trophy, X } 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Prompt } from "@shared/schema";
 
@@ -213,68 +212,68 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
             
             <div className="grid grid-cols-2 gap-3">
               {/* Single Prompt Mode */}
-              <Card 
-                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow ${
+              <div 
+                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
                   groupData.promptMode === 'single' ? 'border-primary shadow-md' : 'border-border'
                 }`}
                 onClick={() => setGroupData({...groupData, promptMode: 'single', promptIds: []})}
               >
-                <CardContent className="p-4 flex flex-col items-center text-center">
+                <div className="p-4 flex flex-col items-center text-center">
                   <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                     <Target className="h-6 w-6" />
                   </div>
                   <h3 className="font-medium">Use one</h3>
                   <p className="text-sm text-muted-foreground">prompt weekly</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Rotate Prompts Mode */}
-              <Card 
-                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow ${
+              <div 
+                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
                   groupData.promptMode === 'rotate' ? 'border-primary shadow-md' : 'border-border'
                 }`}
                 onClick={() => setGroupData({...groupData, promptMode: 'rotate', promptIds: []})}
               >
-                <CardContent className="p-4 flex flex-col items-center text-center">
+                <div className="p-4 flex flex-col items-center text-center">
                   <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                     <RotateCw className="h-6 w-6" />
                   </div>
                   <h3 className="font-medium">Rotate</h3>
                   <p className="text-sm text-muted-foreground">from selected prompts</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* Random Prompt Mode */}
-              <Card 
-                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow ${
+              <div 
+                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
                   groupData.promptMode === 'random' ? 'border-primary shadow-md' : 'border-border'
                 }`}
                 onClick={() => setGroupData({...groupData, promptMode: 'random', promptIds: []})}
               >
-                <CardContent className="p-4 flex flex-col items-center text-center">
+                <div className="p-4 flex flex-col items-center text-center">
                   <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                     <Dice1 className="h-6 w-6" />
                   </div>
                   <h3 className="font-medium">Random</h3>
                   <p className="text-sm text-muted-foreground">each week</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* First Waffler Mode */}
-              <Card 
-                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow ${
+              <div 
+                className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
                   groupData.promptMode === 'firstWaffler' ? 'border-primary shadow-md' : 'border-border'
                 }`}
                 onClick={() => setGroupData({...groupData, promptMode: 'firstWaffler', promptIds: []})}
               >
-                <CardContent className="p-4 flex flex-col items-center text-center">
+                <div className="p-4 flex flex-col items-center text-center">
                   <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                     <Trophy className="h-6 w-6" />
                   </div>
                   <h3 className="font-medium">First waffler</h3>
                   <p className="text-sm text-muted-foreground">picks</p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -302,14 +301,14 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
             ) : (
               <div className="grid grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
-                  <Card 
+                  <div 
                     key={prompt.id}
-                    className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow ${
+                    className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
                       groupData.promptIds.includes(prompt.id) ? 'border-primary shadow-md' : 'border-border'
                     }`}
                     onClick={() => togglePrompt(prompt.id)}
                   >
-                    <CardContent className="p-4 flex flex-col items-center text-center">
+                    <div className="p-4 flex flex-col items-center text-center">
                       {groupData.promptIds.includes(prompt.id) && (
                         <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full text-primary-foreground flex items-center justify-center">
                           <Check className="h-4 w-4" />
@@ -320,6 +319,12 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                       <div className="mb-2 flex justify-center">
                         {prompt.name === "Rose / Thorn" && (
                           <span className="text-2xl">🌹</span>
+                        )}
+                        {prompt.name === "Rose/Thorn" && (
+                          <span className="text-2xl">🌹</span>
+                        )}
+                        {prompt.name === "Highlight/Lowlight" && (
+                          <span className="text-2xl">🏔️</span>
                         )}
                         {prompt.name === "High / Low" && (
                           <span className="text-2xl">🏔️</span>
@@ -345,8 +350,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                           {prompt.sections.join(' / ')}
                         </p>
                       )}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
