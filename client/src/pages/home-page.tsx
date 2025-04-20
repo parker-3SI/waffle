@@ -1,7 +1,8 @@
 import { useAuth } from "@/hooks/use-auth";
+import { useSettings } from "@/hooks/use-settings";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/layout/page-layout";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Group } from "@shared/schema";
 import { GroupCard, GroupCardSkeleton } from "@/components/groups/group-card";
@@ -63,25 +64,9 @@ export default function HomePage() {
   const { user } = useAuth();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
-  const [handPreference, setHandPreference] = useState<HandPreference>(() => {
-    // Load from localStorage on mount
-    const saved = localStorage.getItem('handPreference');
-    return (saved === 'left' || saved === 'right') ? saved as HandPreference : 'right';
-  });
+  // Get settings from global context
+  const { handPreference } = useSettings();
   const { toast } = useToast();
-  
-  // Listen for hand preference changes from profile page
-  useEffect(() => {
-    const handleHandPreferenceChange = (e: any) => {
-      setHandPreference(e.detail.preference);
-    };
-    
-    window.addEventListener('handPreferenceChanged', handleHandPreferenceChange);
-    
-    return () => {
-      window.removeEventListener('handPreferenceChanged', handleHandPreferenceChange);
-    };
-  }, []);
   
   // Fetch all groups
   const { data: allGroups, isLoading: isLoadingGroups, error } = useQuery<GroupWithMembership[]>({

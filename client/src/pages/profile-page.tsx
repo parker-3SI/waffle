@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useSettings, FontSize } from "@/hooks/use-settings";
 import { PageLayout } from "@/components/layout/page-layout";
 import { Button } from "@/components/ui/button";
 import { 
@@ -25,7 +26,8 @@ import {
   User, 
   Settings, 
   LogOut,
-  Bell
+  Bell,
+  Type
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -34,70 +36,23 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { queryClient } from "@/lib/queryClient";
 
-// User preference types
-export type HandPreference = 'right' | 'left';
-export type ThemePreference = 'light' | 'dark' | 'system';
-
 export default function ProfilePage() {
   const { user, logoutMutation } = useAuth();
   const { toast } = useToast();
   
-  // User preferences with localStorage persistence
-  const [handPreference, setHandPreference] = useState<HandPreference>(() => {
-    const saved = localStorage.getItem('handPreference');
-    return (saved === 'left' || saved === 'right') ? saved as HandPreference : 'right';
-  });
-  
-  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
-    const saved = localStorage.getItem('themePreference');
-    return (saved === 'light' || saved === 'dark' || saved === 'system') 
-      ? saved as ThemePreference 
-      : 'system';
-  });
-
-  // Notification settings
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [reminderNotifications, setReminderNotifications] = useState(true);
-  const [commentNotifications, setCommentNotifications] = useState(true);
-
-  // Update hand preference
-  const updateHandPreference = (preference: HandPreference) => {
-    setHandPreference(preference);
-    localStorage.setItem('handPreference', preference);
-    
-    // Dispatch event for other components to listen to
-    window.dispatchEvent(new CustomEvent('handPreferenceChanged', { 
-      detail: { preference } 
-    }));
-    
-    toast({ 
-      title: `${preference === 'right' ? 'Right' : 'Left'}-handed mode activated`,
-    });
-  };
-  
-  // Update theme preference
-  const updateThemePreference = (preference: ThemePreference) => {
-    setThemePreference(preference);
-    localStorage.setItem('themePreference', preference);
-    
-    // Apply theme
-    if (preference === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else if (preference === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      // System preference
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-    
-    toast({ 
-      title: `${preference.charAt(0).toUpperCase() + preference.slice(1)} theme activated`,
-    });
-  };
+  // Get all settings from the global context
+  const { 
+    handPreference, 
+    theme, 
+    fontSize,
+    notificationsEnabled, 
+    reminderNotifications, 
+    commentNotifications,
+    updateHandPreference,
+    updateTheme,
+    updateFontSize,
+    updateNotifications
+  } = useSettings();
   
   // Handle logout
   const handleLogout = async () => {
@@ -182,25 +137,25 @@ export default function ProfilePage() {
               <CardContent>
                 <div className="flex gap-2">
                   <Button
-                    variant={themePreference === 'light' ? 'default' : 'outline'}
+                    variant={theme === 'light' ? 'default' : 'outline'}
                     className="flex-1 flex items-center justify-center gap-2"
-                    onClick={() => updateThemePreference('light')}
+                    onClick={() => updateTheme('light')}
                   >
                     <Sun className="h-4 w-4" />
                     Light
                   </Button>
                   <Button
-                    variant={themePreference === 'dark' ? 'default' : 'outline'}
+                    variant={theme === 'dark' ? 'default' : 'outline'}
                     className="flex-1 flex items-center justify-center gap-2"
-                    onClick={() => updateThemePreference('dark')}
+                    onClick={() => updateTheme('dark')}
                   >
                     <Moon className="h-4 w-4" />
                     Dark
                   </Button>
                   <Button
-                    variant={themePreference === 'system' ? 'default' : 'outline'}
+                    variant={theme === 'system' ? 'default' : 'outline'}
                     className="flex-1 flex items-center justify-center gap-2"
-                    onClick={() => updateThemePreference('system')}
+                    onClick={() => updateTheme('system')}
                   >
                     <Monitor className="h-4 w-4" />
                     System
@@ -227,7 +182,7 @@ export default function ProfilePage() {
                   </div>
                   <Switch 
                     checked={notificationsEnabled} 
-                    onCheckedChange={setNotificationsEnabled} 
+                    onCheckedChange={(value) => updateNotifications('notificationsEnabled', value)} 
                   />
                 </div>
                 
@@ -242,7 +197,7 @@ export default function ProfilePage() {
                   </div>
                   <Switch 
                     checked={reminderNotifications} 
-                    onCheckedChange={setReminderNotifications}
+                    onCheckedChange={(value) => updateNotifications('reminderNotifications', value)}
                     disabled={!notificationsEnabled}
                   />
                 </div>
@@ -256,7 +211,7 @@ export default function ProfilePage() {
                   </div>
                   <Switch 
                     checked={commentNotifications} 
-                    onCheckedChange={setCommentNotifications}
+                    onCheckedChange={(value) => updateNotifications('commentNotifications', value)}
                     disabled={!notificationsEnabled}
                   />
                 </div>
