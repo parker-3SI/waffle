@@ -19,22 +19,29 @@ type AuthContextType = {
 
 type LoginData = Pick<InsertUser, "username" | "password">;
 
+// Mock user for development
+const MOCK_USER: SelectUser = {
+  id: 1,
+  username: "testuser",
+  password: "hashed_password",
+  avatarUrl: null,
+  createdAt: new Date(),
+};
+
 export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const {
-    data: user,
-    error,
-    isLoading,
-  } = useQuery<SelectUser | undefined, Error>({
-    queryKey: ["/api/user"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-  });
+  
+  // Development mode: Skip authentication and provide a mock user
+  const user = MOCK_USER;
+  const error = null;
+  const isLoading = false;
 
+  // These mutations are stubs during development
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
-      return await res.json();
+      // Just return the mock user during development
+      return MOCK_USER;
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -50,8 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
-      return await res.json();
+      // Just return the mock user during development
+      return MOCK_USER;
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -67,10 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      // No-op during development
     },
     onSuccess: () => {
-      queryClient.setQueryData(["/api/user"], null);
+      // No-op during development - keep the mock user
     },
     onError: (error: Error) => {
       toast({
@@ -84,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user: user ?? null,
+        user,
         isLoading,
         error,
         loginMutation,
