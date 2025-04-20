@@ -71,16 +71,16 @@ export default function ProfilePage() {
 
   return (
     <PageLayout>
-      <div className="p-4 space-y-6">
+      <div className="p-3 space-y-4">
         {/* Profile Header */}
-        <div className="flex items-center space-x-4">
-          <Avatar className="h-16 w-16 border-2 border-primary">
+        <div className="flex items-center space-x-3">
+          <Avatar className="h-12 w-12 border-2 border-primary">
             <AvatarImage src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80" />
             <AvatarFallback>{user?.username?.[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div>
-            <h1 className="text-xl font-bold">{user?.username || 'User'}</h1>
-            <div className="flex items-center mt-1">
+            <h1 className="text-base font-bold">{user?.username || 'User'}</h1>
+            <div className="flex items-center mt-0.5">
               <Badge variant="outline" className="text-xs">Member since April 2025</Badge>
             </div>
           </div>
@@ -89,76 +89,81 @@ export default function ProfilePage() {
         {/* Settings Tabs */}
         <Tabs defaultValue="preferences" className="w-full">
           <TabsList className="grid grid-cols-3 w-full">
-            <TabsTrigger value="preferences" className="text-xs">Preferences</TabsTrigger>
-            <TabsTrigger value="notifications" className="text-xs">Notifications</TabsTrigger>
-            <TabsTrigger value="account" className="text-xs">Account</TabsTrigger>
+            <TabsTrigger value="preferences" className="text-xs px-1">Preferences</TabsTrigger>
+            <TabsTrigger value="notifications" className="text-xs px-1">Notifications</TabsTrigger>
+            <TabsTrigger value="account" className="text-xs px-1">Account</TabsTrigger>
           </TabsList>
           
           {/* Preferences Tab */}
           <TabsContent value="preferences" className="space-y-4 pt-4">
             {/* Hand Preference Card */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Hand Preference</CardTitle>
-                <CardDescription>
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-2 pt-3 px-3">
+                <CardTitle className="text-sm">Hand Preference</CardTitle>
+                <CardDescription className="text-xs">
                   Optimize controls for your dominant hand
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pb-2">
-                <div className="flex gap-2">
+              <CardContent className="pb-3 px-3">
+                <div className="flex gap-1">
                   <Button
+                    size="sm"
                     variant={handPreference === 'left' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-2"
+                    className="flex-1 flex items-center justify-center gap-1 h-8"
                     onClick={() => updateHandPreference('left')}
                   >
-                    <PanelLeft className="h-4 w-4" />
-                    Left-handed
+                    <PanelLeft className="h-3 w-3" />
+                    <span className="text-xs">Left</span>
                   </Button>
                   <Button
+                    size="sm"
                     variant={handPreference === 'right' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-2"
+                    className="flex-1 flex items-center justify-center gap-1 h-8"
                     onClick={() => updateHandPreference('right')}
                   >
-                    <PanelRight className="h-4 w-4" />
-                    Right-handed
+                    <PanelRight className="h-3 w-3" />
+                    <span className="text-xs">Right</span>
                   </Button>
                 </div>
               </CardContent>
             </Card>
             
             {/* Theme Preference Card */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Theme</CardTitle>
-                <CardDescription>
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-2 pt-3 px-3">
+                <CardTitle className="text-sm">Theme</CardTitle>
+                <CardDescription className="text-xs">
                   Choose your preferred color theme
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex gap-2">
+              <CardContent className="px-3 pb-3">
+                <div className="flex gap-1">
                   <Button
+                    size="sm"
                     variant={theme === 'light' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-2"
+                    className="flex-1 flex items-center justify-center h-8"
                     onClick={() => updateTheme('light')}
                   >
-                    <Sun className="h-4 w-4" />
-                    Light
+                    <Sun className="h-3 w-3 mr-1" />
+                    <span className="text-xs">Light</span>
                   </Button>
                   <Button
+                    size="sm"
                     variant={theme === 'dark' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-2"
+                    className="flex-1 flex items-center justify-center h-8"
                     onClick={() => updateTheme('dark')}
                   >
-                    <Moon className="h-4 w-4" />
-                    Dark
+                    <Moon className="h-3 w-3 mr-1" />
+                    <span className="text-xs">Dark</span>
                   </Button>
                   <Button
+                    size="sm"
                     variant={theme === 'system' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-2"
+                    className="flex-1 flex items-center justify-center h-8"
                     onClick={() => updateTheme('system')}
                   >
-                    <Monitor className="h-4 w-4" />
-                    System
+                    <Monitor className="h-3 w-3 mr-1" />
+                    <span className="text-xs">Auto</span>
                   </Button>
                 </div>
               </CardContent>
@@ -167,18 +172,18 @@ export default function ProfilePage() {
           
           {/* Notifications Tab */}
           <TabsContent value="notifications" className="space-y-4 pt-4">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Notification Settings</CardTitle>
-                <CardDescription>
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-2 pt-3 px-3">
+                <CardTitle className="text-sm">Notification Settings</CardTitle>
+                <CardDescription className="text-xs">
                   Configure how you receive notifications
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 px-3 pb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <Bell className="h-4 w-4" />
-                    <span className="text-sm font-medium">Enable Notifications</span>
+                    <Bell className="h-3 w-3" />
+                    <span className="text-xs font-medium">Enable Notifications</span>
                   </div>
                   <Switch 
                     checked={notificationsEnabled} 
@@ -186,13 +191,13 @@ export default function ProfilePage() {
                   />
                 </div>
                 
-                <Separator />
+                <Separator className="my-1" />
                 
                 <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <div className="text-sm font-medium">Waffle Day Reminders</div>
+                  <div className="space-y-0.5 flex-1 pr-2">
+                    <div className="text-xs font-medium">Waffle Day Reminders</div>
                     <div className="text-xs text-muted-foreground">
-                      Get reminders when it's time to post
+                      When it's time to post
                     </div>
                   </div>
                   <Switch 
@@ -203,10 +208,10 @@ export default function ProfilePage() {
                 </div>
                 
                 <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <div className="text-sm font-medium">Comment Notifications</div>
+                  <div className="space-y-0.5 flex-1 pr-2">
+                    <div className="text-xs font-medium">Comment Notifications</div>
                     <div className="text-xs text-muted-foreground">
-                      Get notified when someone comments on your videos
+                      When someone comments
                     </div>
                   </div>
                   <Switch 
@@ -221,35 +226,36 @@ export default function ProfilePage() {
           
           {/* Account Tab */}
           <TabsContent value="account" className="space-y-4 pt-4">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Account Settings</CardTitle>
-                <CardDescription>
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-2 pt-3 px-3">
+                <CardTitle className="text-sm">Account Settings</CardTitle>
+                <CardDescription className="text-xs">
                   Manage your account preferences
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 px-3 pb-3">
                 <div className="flex items-center space-x-2">
-                  <User className="h-4 w-4" />
-                  <span className="text-sm font-medium">Username:</span>
-                  <span className="text-sm">{user?.username}</span>
+                  <User className="h-3 w-3" />
+                  <span className="text-xs font-medium">Username:</span>
+                  <span className="text-xs">{user?.username}</span>
                 </div>
                 
                 <div className="flex items-center space-x-2">
-                  <Settings className="h-4 w-4" />
-                  <span className="text-sm font-medium">Account Status:</span>
-                  <Badge>Active</Badge>
+                  <Settings className="h-3 w-3" />
+                  <span className="text-xs font-medium">Account Status:</span>
+                  <Badge className="text-xs h-5 px-1.5 py-0">Active</Badge>
                 </div>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="px-3 pb-3 pt-0">
                 <Button 
+                  size="sm"
                   variant="destructive" 
-                  className="w-full flex items-center justify-center gap-2"
+                  className="w-full flex items-center justify-center gap-1.5 h-8"
                   onClick={handleLogout}
                   disabled={logoutMutation.isPending}
                 >
-                  <LogOut className="h-4 w-4" />
-                  {logoutMutation.isPending ? "Logging out..." : "Logout"}
+                  <LogOut className="h-3 w-3" />
+                  <span className="text-xs">{logoutMutation.isPending ? "Logging out..." : "Logout"}</span>
                 </Button>
               </CardFooter>
             </Card>
