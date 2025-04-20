@@ -6,10 +6,10 @@
  */
 
 import React, { useState } from "react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronLeft, ChevronRight, Target, RotateCw, Dice, Trophy, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Target, RotateCw, Dice1, Trophy, X } from "lucide-react";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const [_, navigate] = useLocation();
   const [step, setStep] = useState(1);
   const [groupData, setGroupData] = useState<GroupData>({
     name: "",
@@ -245,7 +245,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               >
                 <CardContent className="p-4 flex flex-col items-center text-center">
                   <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                    <Dice className="h-6 w-6" />
+                    <Dice1 className="h-6 w-6" />
                   </div>
                   <h3 className="font-medium">Random</h3>
                   <p className="text-sm text-muted-foreground">each week</p>

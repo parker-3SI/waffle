@@ -61,6 +61,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { CreateGroupFlow } from "@/components/groups/create-group-flow";
 
 type GroupWithMembership = Group & { isMember: boolean };
 
@@ -292,6 +293,7 @@ export default function HomePage() {
   );
 }
 
+// CreateGroupDialog component with multi-step flow
 function CreateGroupDialog({ 
   open, 
   onOpenChange 
@@ -299,155 +301,10 @@ function CreateGroupDialog({
   open: boolean; 
   onOpenChange: (open: boolean) => void 
 }) {
-  const { toast } = useToast();
-
-  const formSchema = z.object({
-    name: z.string().min(3, "Group name must be at least 3 characters"),
-    description: z.string().optional(),
-    waffleDay: z.string().transform(val => parseInt(val)),
-    isPrivate: z.boolean().default(false),
-  });
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      description: "",
-      waffleDay: "0", // Sunday by default
-      isPrivate: false,
-    },
-  });
-
-  async function onSubmit(data: z.infer<typeof formSchema>) {
-    try {
-      await apiRequest("POST", "/api/groups", data);
-      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
-      toast({ title: "Group created successfully" });
-      onOpenChange(false);
-      form.reset();
-    } catch (error) {
-      toast({ 
-        title: "Failed to create group", 
-        variant: "destructive" 
-      });
-    }
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
-        <DialogHeader className="pb-2">
-          <DialogTitle className="text-xl font-semibold">Create a new group</DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">
-            Start a new group to share weekly videos with friends
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pt-2">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem className="space-y-1.5">
-                  <FormLabel className="text-sm">Group Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="My weekly updates" {...field} className="h-9" />
-                  </FormControl>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem className="space-y-1.5">
-                  <FormLabel className="text-sm">Description (optional)</FormLabel>
-                  <FormControl>
-                    <Textarea 
-                      placeholder="What's this group about?" 
-                      {...field} 
-                      className="resize-none min-h-[60px]" 
-                    />
-                  </FormControl>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="waffleDay"
-              render={({ field }) => (
-                <FormItem className="space-y-1.5">
-                  <FormLabel className="text-sm">Waffle Day</FormLabel>
-                  <Select 
-                    onValueChange={field.onChange} 
-                    defaultValue={field.value.toString()}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="h-9">
-                        <SelectValue placeholder="Select a day of the week" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="0">Sunday</SelectItem>
-                      <SelectItem value="1">Monday</SelectItem>
-                      <SelectItem value="2">Tuesday</SelectItem>
-                      <SelectItem value="3">Wednesday</SelectItem>
-                      <SelectItem value="4">Thursday</SelectItem>
-                      <SelectItem value="5">Friday</SelectItem>
-                      <SelectItem value="6">Saturday</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormDescription className="text-xs">
-                    Day of the week for members to share their updates
-                  </FormDescription>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="isPrivate"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-3 mt-2">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                  <div className="space-y-1 leading-none">
-                    <FormLabel className="text-sm">Make this group private</FormLabel>
-                    <FormDescription className="text-xs">
-                      Private groups won't appear in Explore and can only be joined with an invite code
-                    </FormDescription>
-                  </div>
-                </FormItem>
-              )}
-            />
-            <DialogFooter className="gap-2 pt-2">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => onOpenChange(false)}
-                size="sm"
-                className="h-9"
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                disabled={form.formState.isSubmitting}
-                size="sm"
-                className="h-9"
-              >
-                {form.formState.isSubmitting ? "Creating..." : "Create Group"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-5">
+        <CreateGroupFlow onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
