@@ -208,38 +208,34 @@ export default function HomePage() {
         
         {/* Bottom Action Buttons - Position based on hand preference */}
         <div className={`fixed bottom-20 ${handPreference === 'right' ? 'right-5' : 'left-5'} flex flex-col space-y-2`}>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                  variant="outline"
-                  className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:to-amber-600 text-black border-none"
-                  onClick={() => setJoinDialogOpen(true)}
-                >
-                  <UserPlus className="h-5 w-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
-                <p className="text-xs">Join a group</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="outline"
+                className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:to-amber-600 text-black border-none"
+                onClick={() => setJoinDialogOpen(true)}
+              >
+                <UserPlus className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
+              <p className="text-xs">Join a group</p>
+            </TooltipContent>
+          </Tooltip>
           
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                  className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-primary/90 to-primary hover:opacity-90"
-                  onClick={() => setCreateDialogOpen(true)}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
-                <p className="text-xs">Create new group</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                className="h-12 w-12 rounded-full shadow-lg bg-gradient-to-r from-primary/90 to-primary hover:opacity-90"
+                onClick={() => setCreateDialogOpen(true)}
+              >
+                <Plus className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side={handPreference === 'right' ? 'left' : 'right'}>
+              <p className="text-xs">Create new group</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
         
         {/* Create Group Dialog */}
