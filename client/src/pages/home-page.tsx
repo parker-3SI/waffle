@@ -40,133 +40,140 @@ export default function HomePage() {
   const { user } = useAuth();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"my-groups" | "explore">("my-groups");
+  const { toast } = useToast();
   
   // Fetch all groups
   const { data: allGroups, isLoading: isLoadingGroups, error } = useQuery<GroupWithMembership[]>({
     queryKey: ['/api/groups'],
   });
   
-  // Filter groups based on active tab
+  // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
-  const exploreGroups = allGroups?.filter(group => !group.isMember) || [];
+  
+  // Sample group data for mock view
+  const sampleGroupsData = [
+    { 
+      id: 1, 
+      name: "Book Club", 
+      waffleDay: 3, // Wednesday
+      prompt: "Rose / Thorn", 
+      postsCount: 3,
+      totalMembers: 5
+    },
+    { 
+      id: 2, 
+      name: "Roommates", 
+      waffleDay: 4, // Thursday
+      prompt: "This Week I Learned", 
+      postsCount: 0,
+      totalMembers: 4
+    },
+    { 
+      id: 3, 
+      name: "Family", 
+      waffleDay: 5, // Friday
+      prompt: "High / Low", 
+      postsCount: 1,
+      totalMembers: 6
+    },
+    { 
+      id: 4, 
+      name: "College Friends", 
+      waffleDay: 1, // Monday
+      prompt: "Weekend Recap", 
+      postsCount: 2,
+      totalMembers: 8
+    }
+  ];
+  
+  // Function to get the next waffle day date
+  const getNextWaffleDay = (waffleDay: number) => {
+    const today = new Date();
+    const dayOfWeek = today.getDay();
+    const daysUntilWaffle = (waffleDay + 7 - dayOfWeek) % 7;
+    return daysUntilWaffle === 0 ? 7 : daysUntilWaffle; // If today is waffle day, show next week
+  };
+  
+  // Sort groups by closest waffle day
+  const sortedGroups = [...sampleGroupsData].sort((a, b) => {
+    return getNextWaffleDay(a.waffleDay) - getNextWaffleDay(b.waffleDay);
+  });
+
+  // Get day name from day number
+  const getDayName = (day: number) => {
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return days[day];
+  };
+  
+  // Function to determine button text based on post status
+  const getButtonText = (postsCount: number, totalMembers: number) => {
+    return postsCount < totalMembers ? "Post Yours" : "Watch Updates";
+  };
 
   return (
     <PageLayout>
-      <div className="p-4">
-        {/* Welcome Message */}
-        <div className="mb-4">
-          <h2 className="text-lg font-bold">Welcome, {user?.username}</h2>
-          <p className="text-muted-foreground text-sm">Share your weekly updates with friends</p>
+      <div className="p-4 space-y-6">
+        {/* Header */}
+        <div className="flex flex-col items-center mb-6">
+          <div className="h-16 w-16 bg-transparent mb-2">
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+              <rect x="10" y="10" width="80" height="80" rx="15" fill="black" />
+              <rect x="20" y="20" width="60" height="60" rx="5" fill="black" stroke="black" strokeWidth="2" />
+              <rect x="30" y="30" width="40" height="40" fill="#FFD700" />
+              <line x1="10" y1="30" x2="90" y2="30" stroke="black" strokeWidth="4" />
+              <line x1="10" y1="50" x2="90" y2="50" stroke="black" strokeWidth="4" />
+              <line x1="10" y1="70" x2="90" y2="70" stroke="black" strokeWidth="4" />
+              <line x1="30" y1="10" x2="30" y2="90" stroke="black" strokeWidth="4" />
+              <line x1="50" y1="10" x2="50" y2="90" stroke="black" strokeWidth="4" />
+              <line x1="70" y1="10" x2="70" y2="90" stroke="black" strokeWidth="4" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold">Weekly Waffle</h1>
         </div>
-
-        {/* Action Buttons - Mobile Friendly */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        
+        {/* Groups List */}
+        <div className="space-y-4">
+          {sortedGroups.map((group) => (
+            <div key={group.id} className="border rounded-lg p-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h2 className="text-xl font-bold">{group.name}</h2>
+                  <p className="text-sm">Waffle Day: {getDayName(group.waffleDay)}</p>
+                  <p className="text-sm">Prompt: {group.prompt}</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {group.postsCount} of {group.totalMembers} posted
+                  </p>
+                </div>
+                <Button
+                  className={
+                    group.postsCount < group.totalMembers 
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-black" 
+                      : "bg-white hover:bg-gray-100 text-black border border-gray-300"
+                  }
+                  onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
+                >
+                  {getButtonText(group.postsCount, group.totalMembers)}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+        
+        {/* Bottom Action Buttons */}
+        <div className="fixed bottom-20 right-5 flex flex-col space-y-3">
           <Button 
-            className="h-auto py-3 flex flex-col items-center justify-center"
-            onClick={() => setCreateDialogOpen(true)}
-          >
-            <PlusCircle className="h-5 w-5 mb-1" /> 
-            <span className="text-xs">Create Group</span>
-          </Button>
-          <Button 
-            variant="outline" 
-            className="h-auto py-3 flex flex-col items-center justify-center"
+            className="h-12 w-12 rounded-full shadow-lg bg-yellow-400 hover:bg-yellow-500 text-black"
             onClick={() => setJoinDialogOpen(true)}
           >
-            <UserPlus className="h-5 w-5 mb-1" />
-            <span className="text-xs">Join Group</span>
+            <UserPlus className="h-5 w-5" />
+          </Button>
+          <Button 
+            className="h-12 w-12 rounded-full shadow-lg"
+            onClick={() => setCreateDialogOpen(true)}
+          >
+            <Plus className="h-5 w-5" />
           </Button>
         </div>
-
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "my-groups" | "explore")} className="mb-4">
-          <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="my-groups" className="flex gap-2 items-center justify-center">
-              <Users className="h-4 w-4" />
-              <span>My Groups</span>
-              {myGroups.length > 0 && (
-                <span className="bg-primary/10 text-primary rounded-full px-2 text-xs">
-                  {myGroups.length}
-                </span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="explore" className="flex gap-2 items-center justify-center">
-              <span>Explore</span>
-              {exploreGroups.length > 0 && (
-                <span className="bg-primary/10 text-primary rounded-full px-2 text-xs">
-                  {exploreGroups.length}
-                </span>
-              )}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        
-        {activeTab === "my-groups" ? (
-          isLoadingGroups ? (
-            <div className="space-y-6">
-              <GroupCardSkeleton />
-              <GroupCardSkeleton />
-            </div>
-          ) : error ? (
-            <p className="text-center text-destructive py-8">Failed to load groups</p>
-          ) : myGroups.length === 0 ? (
-            <div className="text-center py-10 border rounded-lg border-dashed">
-              <h3 className="font-medium mb-2">You haven't joined any groups yet</h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                Create a new group to start sharing weekly videos with friends, or join an existing group with an invite code.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button onClick={() => setCreateDialogOpen(true)}>
-                  <PlusCircle className="mr-2 h-4 w-4" /> 
-                  Create Group
-                </Button>
-                <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Join Group
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:gap-6">
-              {myGroups.map((group) => (
-                <GroupCard key={group.id} group={group} />
-              ))}
-            </div>
-          )
-        ) : (
-          // Explore tab content
-          isLoadingGroups ? (
-            <div className="space-y-6">
-              <GroupCardSkeleton />
-              <GroupCardSkeleton />
-            </div>
-          ) : error ? (
-            <p className="text-center text-destructive py-8">Failed to load groups</p>
-          ) : exploreGroups.length === 0 ? (
-            <div className="text-center py-10 border rounded-lg border-dashed">
-              <h3 className="font-medium mb-2">No available groups to explore</h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                Create your own group or join an existing one using an invite code.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button onClick={() => setCreateDialogOpen(true)}>
-                  <PlusCircle className="mr-2 h-4 w-4" /> 
-                  Create Group
-                </Button>
-                <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Join With Code
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:gap-6">
-              {exploreGroups.map((group) => (
-                <GroupCard key={group.id} group={group} />
-              ))}
-            </div>
-          )
-        )}
         
         {/* Create Group Dialog */}
         <CreateGroupDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
