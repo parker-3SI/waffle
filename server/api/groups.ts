@@ -13,11 +13,36 @@ const ensureUser = (req: express.Request, res: express.Response, next: express.N
   next();
 };
 
-// Get all groups the user is a member of
+// Get all groups the user is a member of and public groups
 router.get('/', ensureUser, async (req, res) => {
   try {
-    const groups = await storage.getGroupsByUserId(req.user!.id);
-    res.json(groups);
+    // Get all groups the user is a member of
+    const userGroups = await storage.getGroupsByUserId(req.user!.id);
+    
+    // Get all public groups
+    const publicGroups = await storage.getPublicGroups();
+    
+    // Combine and mark which ones the user is a member of
+    const allGroups = [...publicGroups];
+    const userGroupIds = new Set(userGroups.map(g => g.id));
+    
+    // Start with user's groups, including private ones
+    for (const group of userGroups) {
+      // If not already in allGroups (because it's private), add it
+      if (!allGroups.some(g => g.id === group.id)) {
+        allGroups.push(group);
+      }
+    }
+    
+    // Mark membership status
+    const groupsWithMembership = await Promise.all(
+      allGroups.map(async (group) => ({
+        ...group,
+        isMember: userGroupIds.has(group.id)
+      }))
+    );
+    
+    res.json(groupsWithMembership);
   } catch (error) {
     console.error('Error fetching groups:', error);
     res.status(500).json({ error: 'Failed to fetch groups' });
@@ -38,6 +63,7 @@ router.post('/', ensureUser, async (req, res) => {
       name: data.name,
       description: data.description || null,
       waffleDay: data.waffleDay,
+      isPrivate: data.isPrivate ?? false, // Default to public if not specified
       createdBy: req.user!.id,
       currentPromptId: null
     });

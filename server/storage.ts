@@ -23,11 +23,13 @@ export interface IStorage {
 
   // Group methods
   getGroups(): Promise<Group[]>;
+  getPublicGroups(): Promise<Group[]>;
   getGroupsByUserId(userId: number): Promise<Group[]>;
   getGroup(id: number): Promise<Group | undefined>;
   createGroup(group: Omit<Group, "id" | "createdAt" | "inviteCode">): Promise<Group>;
   updateGroupPrompt(groupId: number, promptId: number): Promise<Group>;
   getGroupByInviteCode(inviteCode: string): Promise<Group | undefined>;
+  updateGroupPrivacy(groupId: number, isPrivate: boolean): Promise<Group>;
 
   // Group Member methods
   joinGroup(groupId: number, userId: number, role?: string): Promise<GroupMember>;
@@ -151,6 +153,11 @@ export class MemStorage implements IStorage {
     return Array.from(this.groups.values());
   }
   
+  async getPublicGroups(): Promise<Group[]> {
+    return Array.from(this.groups.values())
+      .filter(group => !group.isPrivate);
+  }
+  
   async getGroupsByUserId(userId: number): Promise<Group[]> {
     // Find all group IDs where user is a member
     const memberGroupIds = Array.from(this.groupMembers.values())
@@ -204,6 +211,21 @@ export class MemStorage implements IStorage {
     return Array.from(this.groups.values()).find(
       (group) => group.inviteCode === inviteCode
     );
+  }
+  
+  async updateGroupPrivacy(groupId: number, isPrivate: boolean): Promise<Group> {
+    const group = this.groups.get(groupId);
+    if (!group) {
+      throw new Error(`Group with ID ${groupId} not found`);
+    }
+    
+    const updatedGroup: Group = {
+      ...group,
+      isPrivate
+    };
+    
+    this.groups.set(groupId, updatedGroup);
+    return updatedGroup;
   }
 
   // GROUP MEMBER METHODS

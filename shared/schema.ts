@@ -24,6 +24,7 @@ export const groups = pgTable("groups", {
   waffleDay: integer("waffle_day").notNull(), // 0=Sun to 6=Sat
   currentPromptId: integer("current_prompt_id").references(() => prompts.id),
   inviteCode: text("invite_code").notNull(),
+  isPrivate: boolean("is_private").notNull().default(false),
   createdBy: integer("created_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -77,6 +78,7 @@ export const insertGroupSchema = createInsertSchema(groups).pick({
   name: true,
   description: true,
   waffleDay: true,
+  isPrivate: true,
 });
 
 export const insertGroupMemberSchema = createInsertSchema(groupMembers).pick({
