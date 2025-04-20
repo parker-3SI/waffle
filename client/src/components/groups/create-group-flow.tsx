@@ -48,8 +48,15 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   const { data: prompts = [], isLoading: isLoadingPrompts } = useQuery<Prompt[]>({
     queryKey: ['/api/prompts'],
     // Only fetch prompts when needed in step 3
-    enabled: step === 3 && (groupData.promptMode === "single" || groupData.promptMode === "rotate"),
+    enabled: step === 3 && (groupData.promptMode === "single" || groupData.promptMode === "rotate")
   });
+  
+  // Add debug log when prompts load
+  React.useEffect(() => {
+    if (prompts.length > 0) {
+      console.log("Prompts loaded successfully:", prompts);
+    }
+  }, [prompts]);
 
   // Create group mutation
   const createMutation = useMutation({
@@ -64,8 +71,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
         description: "Your new waffle group is ready"
       });
       onClose();
-      // Navigate to the new group page
-      navigate(`/groups/${newGroup.id}`);
+      // Redirecting to the home page instead of group page (which doesn't exist yet)
+      navigate('/');
     },
     onError: (error) => {
       console.error("Failed to create group:", error);
@@ -147,6 +154,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
   // Create the group
   const createGroup = () => {
+    console.log("Creating group with data:", groupData);
     createMutation.mutate(groupData);
   };
 
@@ -293,7 +301,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pb-2">
-                {prompts.map(prompt => (
+                {(prompts as Prompt[]).map((prompt: Prompt) => (
                   <Card 
                     key={prompt.id}
                     className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow ${
@@ -398,9 +406,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                     {groupData.promptMode === 'single' ? 'Selected Prompt' : 'Selected Prompts'}
                   </h3>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {prompts
-                      .filter(p => groupData.promptIds.includes(p.id))
-                      .map(prompt => (
+                    {(prompts as Prompt[])
+                      .filter((p: Prompt) => groupData.promptIds.includes(p.id))
+                      .map((prompt: Prompt) => (
                         <div key={prompt.id} className="bg-primary/10 text-primary text-sm px-2 py-0.5 rounded-full">
                           {prompt.name}
                         </div>
