@@ -63,27 +63,25 @@ export default function HomePage() {
   const { user } = useAuth();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
-  const [handPreference, setHandPreference] = useState<HandPreference>('right');
-  const [handSettingsOpen, setHandSettingsOpen] = useState(false);
+  const [handPreference, setHandPreference] = useState<HandPreference>(() => {
+    // Load from localStorage on mount
+    const saved = localStorage.getItem('handPreference');
+    return (saved === 'left' || saved === 'right') ? saved as HandPreference : 'right';
+  });
   const { toast } = useToast();
   
-  // Load saved hand preference
+  // Listen for hand preference changes from profile page
   useEffect(() => {
-    const savedPreference = localStorage.getItem('handPreference');
-    if (savedPreference === 'left' || savedPreference === 'right') {
-      setHandPreference(savedPreference);
-    }
+    const handleHandPreferenceChange = (e: any) => {
+      setHandPreference(e.detail.preference);
+    };
+    
+    window.addEventListener('handPreferenceChanged', handleHandPreferenceChange);
+    
+    return () => {
+      window.removeEventListener('handPreferenceChanged', handleHandPreferenceChange);
+    };
   }, []);
-  
-  // Save hand preference when changed
-  const updateHandPreference = (preference: HandPreference) => {
-    setHandPreference(preference);
-    localStorage.setItem('handPreference', preference);
-    toast({ 
-      title: `${preference === 'right' ? 'Right' : 'Left'}-handed mode activated`,
-      description: "Button positions have been adjusted for your preference",
-    });
-  };
   
   // Fetch all groups
   const { data: allGroups, isLoading: isLoadingGroups, error } = useQuery<GroupWithMembership[]>({
@@ -157,16 +155,7 @@ export default function HomePage() {
     <PageLayout>
       <div className="p-4 space-y-6">
         {/* Header */}
-        <div className="flex flex-col items-center mb-8 relative">
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`absolute top-0 ${handPreference === 'right' ? 'right-0' : 'left-0'}`}
-            onClick={() => setHandSettingsOpen(true)}
-          >
-            <Settings className="h-5 w-5" />
-          </Button>
-          
+        <div className="flex flex-col items-center mb-8">
           <div className="h-16 w-16 bg-transparent mb-2">
             <svg viewBox="0 0 100 100" className="w-full h-full">
               <rect x="10" y="10" width="80" height="80" rx="15" fill="black" />
@@ -181,56 +170,6 @@ export default function HomePage() {
             </svg>
           </div>
           <h1 className="text-3xl font-bold mb-2">Weekly Waffle</h1>
-          
-          {/* Hand Preference Dialog */}
-          <Dialog open={handSettingsOpen} onOpenChange={setHandSettingsOpen}>
-            <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
-              <DialogHeader>
-                <DialogTitle>Accessibility Settings</DialogTitle>
-                <DialogDescription>
-                  Configure the app for your hand preference
-                </DialogDescription>
-              </DialogHeader>
-              
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Hand Preference</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Choose which hand you typically use to interact with your phone
-                  </p>
-                  
-                  <div className="flex gap-4 pt-2">
-                    <Button
-                      variant={handPreference === 'left' ? 'default' : 'outline'}
-                      className="flex-1"
-                      onClick={() => updateHandPreference('left')}
-                    >
-                      Left-handed
-                    </Button>
-                    <Button
-                      variant={handPreference === 'right' ? 'default' : 'outline'}
-                      className="flex-1"
-                      onClick={() => updateHandPreference('right')}
-                    >
-                      Right-handed
-                    </Button>
-                  </div>
-                </div>
-                
-                <div className="space-y-2 border-t pt-4">
-                  <p className="text-sm text-muted-foreground">
-                    This setting adjusts button positions to be more accessible based on your dominant hand.
-                  </p>
-                </div>
-              </div>
-              
-              <DialogFooter>
-                <Button onClick={() => setHandSettingsOpen(false)}>
-                  Done
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
         
         {/* Groups List */}
