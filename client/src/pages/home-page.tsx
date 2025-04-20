@@ -37,7 +37,7 @@ import { PlusCircle, UserPlus, Users, LogOut, Plus, Loader2 } from "lucide-react
 type GroupWithMembership = Group & { isMember: boolean };
 
 export default function HomePage() {
-  const { user, logoutMutation } = useAuth();
+  const { user } = useAuth();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"my-groups" | "explore">("my-groups");
@@ -53,42 +53,35 @@ export default function HomePage() {
 
   return (
     <PageLayout>
-      <div className="p-4 md:p-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold">Weekly Waffle</h1>
-            <p className="text-muted-foreground">Share your weekly video updates with friends</p>
-          </div>
-          <div className="flex space-x-2 w-full md:w-auto">
-            <Button 
-              className="flex-1 md:flex-auto"
-              onClick={() => setCreateDialogOpen(true)}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" /> 
-              Create Group
-            </Button>
-            <Button 
-              variant="outline" 
-              className="flex-1 md:flex-auto"
-              onClick={() => setJoinDialogOpen(true)}
-            >
-              <UserPlus className="mr-2 h-4 w-4" />
-              Join Group
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={() => logoutMutation && logoutMutation.mutate()}
-              title="Log out"
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
+      <div className="p-4">
+        {/* Welcome Message */}
+        <div className="mb-4">
+          <h2 className="text-lg font-bold">Welcome, {user?.username}</h2>
+          <p className="text-muted-foreground text-sm">Share your weekly updates with friends</p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "my-groups" | "explore")} className="mb-6">
-          <TabsList className="w-full md:w-auto">
-            <TabsTrigger value="my-groups" className="flex gap-2">
+        {/* Action Buttons - Mobile Friendly */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <Button 
+            className="h-auto py-3 flex flex-col items-center justify-center"
+            onClick={() => setCreateDialogOpen(true)}
+          >
+            <PlusCircle className="h-5 w-5 mb-1" /> 
+            <span className="text-xs">Create Group</span>
+          </Button>
+          <Button 
+            variant="outline" 
+            className="h-auto py-3 flex flex-col items-center justify-center"
+            onClick={() => setJoinDialogOpen(true)}
+          >
+            <UserPlus className="h-5 w-5 mb-1" />
+            <span className="text-xs">Join Group</span>
+          </Button>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "my-groups" | "explore")} className="mb-4">
+          <TabsList className="w-full grid grid-cols-2">
+            <TabsTrigger value="my-groups" className="flex gap-2 items-center justify-center">
               <Users className="h-4 w-4" />
               <span>My Groups</span>
               {myGroups.length > 0 && (
@@ -97,7 +90,7 @@ export default function HomePage() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="explore" className="flex gap-2">
+            <TabsTrigger value="explore" className="flex gap-2 items-center justify-center">
               <span>Explore</span>
               {exploreGroups.length > 0 && (
                 <span className="bg-primary/10 text-primary rounded-full px-2 text-xs">
