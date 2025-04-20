@@ -132,6 +132,24 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
     }
   });
   
+  // Update group privacy mutation
+  const updatePrivacyMutation = useMutation({
+    mutationFn: async (isPrivate: boolean) => {
+      return await apiRequest("PATCH", `/api/groups/${group.id}/privacy`, { isPrivate });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${group.id}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
+      toast({ title: `Group is now ${group.isPrivate ? 'public' : 'private'}` });
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to update privacy setting", 
+        variant: "destructive" 
+      });
+    }
+  });
+  
   // Join by invite code
   const joinByInviteMutation = useMutation({
     mutationFn: async (inviteCode: string) => {
@@ -164,7 +182,14 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
       <CardHeader className="pb-3">
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-xl mb-1">{group.name}</CardTitle>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <CardTitle className="text-xl">{group.name}</CardTitle>
+              {group.isPrivate && (
+                <Badge variant="secondary" className="text-xs">
+                  Private
+                </Badge>
+              )}
+            </div>
             <CardDescription>
               {group.description || `A group for sharing weekly updates`}
             </CardDescription>
@@ -321,6 +346,20 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                   <p className="text-sm text-muted-foreground">
                     {group.description || "No description provided"}
                   </p>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-medium">Group Privacy</h4>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge variant={group.isPrivate ? "secondary" : "outline"}>
+                      {group.isPrivate ? "Private" : "Public"}
+                    </Badge>
+                    <p className="text-xs text-muted-foreground">
+                      {group.isPrivate 
+                        ? "Only accessible via invite code" 
+                        : "Visible to everyone in Explore"}
+                    </p>
+                  </div>
                 </div>
                 
                 <div>
