@@ -55,17 +55,29 @@ router.post('/', ensureUser, async (req, res) => {
     // Add validation for the group data
     const validationSchema = insertGroupSchema.extend({
       waffleDay: z.number().min(0).max(6),
+      promptMode: z.enum(['single', 'rotate', 'random', 'firstWaffler']),
+      promptIds: z.array(z.number()).optional(),
     });
     
     const data = validationSchema.parse(req.body);
+    
+    // Set initial currentPromptId based on promptMode
+    let currentPromptId = null;
+    
+    // If mode is single and promptIds is provided with at least one ID, use the first ID
+    if (data.promptMode === 'single' && data.promptIds && data.promptIds.length > 0) {
+      currentPromptId = data.promptIds[0];
+    }
     
     const group = await storage.createGroup({
       name: data.name,
       description: data.description || null,
       waffleDay: data.waffleDay,
-      isPrivate: data.isPrivate ?? false, // Default to public if not specified
+      promptMode: data.promptMode,
+      promptIds: data.promptIds || [],
+      isPrivate: data.isPrivate ?? true, // Default to private if not specified
       createdBy: req.user!.id,
-      currentPromptId: null
+      currentPromptId
     });
     
     res.status(201).json(group);
