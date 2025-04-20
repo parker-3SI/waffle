@@ -222,29 +222,32 @@ export default function HomePage() {
         </div>
         
         {/* Groups List */}
-        <div className="space-y-3 max-w-md mx-auto">
+        <div className="space-y-2 max-w-md mx-auto">
           {sortedGroups.map((group) => (
-            <div key={group.id} className="border border-gray-200 rounded-lg p-4">
-              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-start gap-4`}>
+            <div key={group.id} className="border border-gray-200 rounded-lg py-2.5 px-3">
+              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-center gap-2`}>
                 <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1`}>
-                  <h2 className="text-lg font-bold leading-tight">{group.name}</h2>
-                  <div className="mt-1 space-y-0.5">
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Waffle Day:</span> {getDayName(group.waffleDay)}
-                    </p>
-                    <p className="text-sm text-gray-700">
+                  <div className="flex items-center">
+                    <h2 className="text-base font-bold leading-tight">{group.name}</h2>
+                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 ml-2">
+                      {getDayName(group.waffleDay).substring(0, 3)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center mt-0.5">
+                    <span className="text-xs text-gray-700 truncate max-w-[60%]">
                       <span className="font-medium">Prompt:</span> {group.prompt}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {group.postsCount} of {group.totalMembers} posted
-                    </p>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {group.postsCount}/{group.totalMembers} posted
+                    </span>
                   </div>
                 </div>
                 <Button
+                  size="sm"
                   className={
                     group.postsCount < group.totalMembers 
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-4 py-2 h-auto min-w-[110px] whitespace-nowrap" 
-                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-4 py-2 h-auto min-w-[110px] whitespace-nowrap"
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs" 
+                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs"
                   }
                   onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
                 >
