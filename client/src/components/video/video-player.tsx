@@ -201,7 +201,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                   
                   {/* Comments list */}
                   <div className="space-y-3">
-                    {video.commentsBySection[section]?.length ? (
+                    {video.commentsBySection && video.commentsBySection[section]?.length ? (
                       video.commentsBySection[section].map(comment => (
                         <div key={comment.id} className="flex gap-2 group">
                           <Avatar className="h-8 w-8">
