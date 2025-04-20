@@ -328,8 +328,12 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                 </p>
                 
                 <div className="flex gap-2">
-                  <Input value={group.inviteCode} readOnly className="font-mono text-sm" />
-                  <Button size="sm" onClick={copyInviteCode}>
+                  <Input 
+                    value={group.inviteCode ? "••••••••••••" : "No invite code available"} 
+                    readOnly 
+                    className="font-mono text-sm" 
+                  />
+                  <Button size="sm" onClick={copyInviteCode} disabled={!group.inviteCode}>
                     {copiedInvite ? "Copied!" : <Copy className="h-4 w-4" />}
                   </Button>
                 </div>
