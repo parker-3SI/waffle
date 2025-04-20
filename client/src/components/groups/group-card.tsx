@@ -1,22 +1,103 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { VideoUpload } from "@/components/video/video-upload";
-import { VideoPlayer } from "@/components/video/video-player";
+import { VideoPlayer, SimpleVideoPlayer } from "@/components/video/video-player";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Group, Video } from "@shared/schema";
+import { Group, Video, Prompt, User } from "@shared/schema";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
-type GroupWithMembership = Group & { isMember: boolean };
+// Get the day name from number (0 = Sunday, 1 = Monday, etc.)
+const getDayName = (dayNum: number): string => {
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return days[dayNum] || "Unknown";
+};
+
+type GroupWithMembership = Group & { 
+  isMember: boolean;
+  currentPrompt?: Prompt | null;
+  isAdmin?: boolean;
+  members?: Array<GroupMember & { username?: string }>;
+};
+
+type GroupMember = {
+  userId: number;
+  groupId: number;
+  role: string;
+  joinedAt: Date | null;
+};
+
+// Skeleton loading state
+export function GroupCardSkeleton() {
+  return (
+    <Card className="w-full">
+      <CardHeader className="pb-3">
+        <div className="flex justify-between items-start">
+          <div className="space-y-1">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <Skeleton className="h-9 w-24" />
+        </div>
+      </CardHeader>
+      <CardContent className="pb-3">
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-full md:w-48" />
+          <div className="space-y-3">
+            <Skeleton className="w-full h-48 rounded-md" />
+            <div className="flex justify-between">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-16" />
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function GroupCard({ group }: { group: GroupWithMembership }) {
   const { toast } = useToast();
-  const { data: videos } = useQuery<Video[]>({
-    queryKey: [`/api/groups/${group.id}/videos`],
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [promptsDialogOpen, setPromptsDialogOpen] = useState(false);
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  
+  // Fetch group details including members and current prompt
+  const { data: groupDetails, isLoading: isLoadingDetails } = useQuery<GroupWithMembership>({
+    queryKey: [`/api/groups/${group.id}`],
+    enabled: group.isMember && showDetailsDialog
   });
-
+  
+  // Fetch videos for this group
+  const { data: videos, isLoading: isLoadingVideos } = useQuery<Video[]>({
+    queryKey: [`/api/videos/group/${group.id}`],
+    enabled: group.isMember,
+  });
+  
+  // Fetch prompts for selection
+  const { data: prompts } = useQuery<Prompt[]>({
+    queryKey: [`/api/groups/${group.id}/prompts`],
+    enabled: promptsDialogOpen && group.isAdmin,
+  });
+  
+  // Join group mutation
   const joinMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", `/api/groups/${group.id}/join`);
@@ -32,44 +113,309 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
       });
     }
   });
+  
+  // Update group prompt mutation
+  const updatePromptMutation = useMutation({
+    mutationFn: async (promptId: number) => {
+      return await apiRequest("PATCH", `/api/groups/${group.id}/prompt`, { promptId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${group.id}`] });
+      toast({ title: "Weekly prompt updated" });
+      setPromptsDialogOpen(false);
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to update prompt", 
+        variant: "destructive" 
+      });
+    }
+  });
+  
+  // Join by invite code
+  const joinByInviteMutation = useMutation({
+    mutationFn: async (inviteCode: string) => {
+      return await apiRequest("POST", `/api/groups/join`, { inviteCode });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
+      toast({ title: "Successfully joined group" });
+    },
+    onError: () => {
+      toast({ 
+        title: "Invalid invite code", 
+        variant: "destructive" 
+      });
+    }
+  });
+  
+  // Copy invite code to clipboard
+  const copyInviteCode = () => {
+    if (group.inviteCode) {
+      navigator.clipboard.writeText(group.inviteCode);
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2000);
+      toast({ title: "Invite code copied to clipboard" });
+    }
+  };
 
   return (
     <Card className="w-full">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <div>
-          <CardTitle className="text-xl">{group.name}</CardTitle>
-          <p className="text-sm text-muted-foreground">{group.description}</p>
-        </div>
-        {!group.isMember && (
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => joinMutation.mutate()}
-            disabled={joinMutation.isPending}
-          >
-            <UserPlus className="h-4 w-4 mr-2" />
-            {joinMutation.isPending ? "Joining..." : "Join Group"}
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {group.isMember && <VideoUpload groupId={group.id} />}
-
-          <div className="space-y-6">
-            {videos?.map((video) => (
-              <div key={video.id} className="space-y-2">
-                <VideoPlayer url={video.videoUrl} />
-                <div className="flex justify-between items-center px-1">
-                  <span className="text-sm text-muted-foreground">
-                    {format(new Date(video.postedAt), 'MMM d, yyyy')}
-                  </span>
-                </div>
-              </div>
-            ))}
+      <CardHeader className="pb-3">
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-xl mb-1">{group.name}</CardTitle>
+            <CardDescription>
+              {group.description || `A group for sharing weekly updates`}
+            </CardDescription>
+            <div className="flex items-center mt-1 text-sm text-muted-foreground">
+              <Calendar className="h-3.5 w-3.5 mr-1" />
+              <span>Waffle Day: <strong>{getDayName(group.waffleDay)}</strong></span>
+              
+              {group.currentPrompt && (
+                <Badge variant="outline" className="ml-3">
+                  {group.currentPrompt.name}
+                </Badge>
+              )}
+            </div>
           </div>
+          
+          {!group.isMember ? (
+            <Button 
+              variant="default" 
+              size="sm"
+              onClick={() => joinMutation.mutate()}
+              disabled={joinMutation.isPending}
+            >
+              <UserPlus className="h-4 w-4 mr-2" />
+              {joinMutation.isPending ? "Joining..." : "Join Group"}
+            </Button>
+          ) : (
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowDetailsDialog(true)}
+              >
+                <Users className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">Group Details</span>
+              </Button>
+              
+              {group.isAdmin && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setPromptsDialogOpen(true)}
+                >
+                  <Settings className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Settings</span>
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </CardHeader>
+      
+      <CardContent className="pb-3">
+        <div className="space-y-4">
+          {group.isMember && (
+            <VideoUpload groupId={group.id} promptId={group.currentPrompt?.id} />
+          )}
+
+          {isLoadingVideos ? (
+            <div className="space-y-6">
+              <Skeleton className="w-full h-48 rounded-md" />
+              <Skeleton className="w-full h-48 rounded-md" />
+            </div>
+          ) : videos && videos.length > 0 ? (
+            <div className="space-y-6">
+              {videos.map((video) => (
+                <div key={video.id} className="space-y-2">
+                  <VideoPlayer 
+                    video={{
+                      ...video,
+                      prompt: video.prompt,
+                      username: "User" // In a real app, fetch the username
+                    }} 
+                  />
+                </div>
+              ))}
+            </div>
+          ) : group.isMember ? (
+            <div className="text-center py-8 text-muted-foreground border border-dashed rounded-md">
+              <p>No videos shared in this group yet</p>
+              <p className="text-sm mt-1">Be the first to share your weekly waffle!</p>
+            </div>
+          ) : null}
         </div>
       </CardContent>
+      
+      {/* Group Details Dialog */}
+      <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{group.name}</DialogTitle>
+            <DialogDescription>
+              Group details and members
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Tabs defaultValue="members">
+            <TabsList className="w-full">
+              <TabsTrigger value="members" className="flex-1">Members</TabsTrigger>
+              <TabsTrigger value="invite" className="flex-1">Invite</TabsTrigger>
+              <TabsTrigger value="info" className="flex-1">Info</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="members" className="space-y-3 pt-3">
+              {isLoadingDetails ? (
+                Array(3).fill(0).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 py-2">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-5 w-16 ml-auto" />
+                  </div>
+                ))
+              ) : groupDetails?.members && groupDetails.members.length > 0 ? (
+                groupDetails.members.map((member) => (
+                  <div key={member.userId} className="flex items-center gap-3 py-2 border-b last:border-0">
+                    <div className="h-8 w-8 bg-primary/10 rounded-full flex items-center justify-center text-primary font-medium">
+                      {member.username?.[0] || 'U'}
+                    </div>
+                    <div className="font-medium">{member.username || `User ${member.userId}`}</div>
+                    <Badge variant={member.role === 'admin' ? 'default' : 'outline'} className="ml-auto">
+                      {member.role}
+                    </Badge>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-4 text-muted-foreground">
+                  <p>No members found</p>
+                </div>
+              )}
+            </TabsContent>
+            
+            <TabsContent value="invite" className="pt-3">
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Share this invite code with friends to let them join this group:
+                </p>
+                
+                <div className="flex gap-2">
+                  <Input value={group.inviteCode} readOnly className="font-mono text-sm" />
+                  <Button size="sm" onClick={copyInviteCode}>
+                    {copiedInvite ? "Copied!" : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+                
+                <p className="text-xs text-muted-foreground">
+                  Anyone with this code can join your group
+                </p>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="info" className="pt-3">
+              <div className="space-y-3">
+                <div>
+                  <h4 className="text-sm font-medium">Group Description</h4>
+                  <p className="text-sm text-muted-foreground">
+                    {group.description || "No description provided"}
+                  </p>
+                </div>
+                
+                <div>
+                  <h4 className="text-sm font-medium">Waffle Day</h4>
+                  <p className="text-sm text-muted-foreground">
+                    {getDayName(group.waffleDay)}
+                  </p>
+                </div>
+                
+                <div>
+                  <h4 className="text-sm font-medium">Current Prompt</h4>
+                  <p className="text-sm text-muted-foreground">
+                    {groupDetails?.currentPrompt?.name || "No prompt set"}
+                  </p>
+                  {groupDetails?.currentPrompt?.sections && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {groupDetails.currentPrompt.sections.map(section => (
+                        <Badge key={section} variant="outline" className="text-xs">
+                          {section}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                <div>
+                  <h4 className="text-sm font-medium">Created</h4>
+                  <p className="text-sm text-muted-foreground">
+                    {group.createdAt ? format(new Date(group.createdAt), 'MMMM d, yyyy') : 'Unknown'}
+                  </p>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Change Prompt Dialog for Admins */}
+      <Dialog open={promptsDialogOpen} onOpenChange={setPromptsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Update Weekly Prompt</DialogTitle>
+            <DialogDescription>
+              Choose a new prompt for your group's weekly waffles
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-2">
+            {prompts ? (
+              prompts.length > 0 ? (
+                <div className="grid gap-3">
+                  {prompts.map(prompt => (
+                    <Card 
+                      key={prompt.id}
+                      className={`cursor-pointer transition-all hover:border-primary ${
+                        prompt.id === group.currentPromptId ? 'border-primary bg-primary/5' : ''
+                      }`}
+                      onClick={() => updatePromptMutation.mutate(prompt.id)}
+                    >
+                      <CardHeader className="py-3">
+                        <CardTitle className="text-base">{prompt.name}</CardTitle>
+                      </CardHeader>
+                      <CardFooter className="pt-0 pb-3">
+                        <div className="flex flex-wrap gap-1">
+                          {prompt.sections.map(section => (
+                            <Badge key={section} variant="outline" className="text-xs">
+                              {section}
+                            </Badge>
+                          ))}
+                        </div>
+                      </CardFooter>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center py-4 text-muted-foreground">
+                  No prompts available
+                </p>
+              )
+            ) : (
+              <div className="space-y-3">
+                <Skeleton className="w-full h-24" />
+                <Skeleton className="w-full h-24" />
+                <Skeleton className="w-full h-24" />
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPromptsDialogOpen(false)}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
