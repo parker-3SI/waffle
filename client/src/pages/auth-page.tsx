@@ -24,7 +24,14 @@ export default function AuthPage() {
       >
         <div className="w-full h-full bg-black/50 p-12 flex items-center">
           <div className="text-white max-w-xl">
-            <h1 className="text-4xl font-bold mb-4">Welcome to Weekly Waffle</h1>
+            <div className="flex items-center gap-4 mb-6">
+              <img 
+                src="/images/weekly_waffle_logo.png" 
+                alt="Weekly Waffle Logo" 
+                className="h-16 w-16"
+              />
+              <h1 className="text-4xl font-bold">Weekly Waffle</h1>
+            </div>
             <p className="text-lg opacity-90">
               Share your weekly life updates with friends through short videos. 
               Join waffle groups to stay connected and see what everyone's been up to!
@@ -37,6 +44,13 @@ export default function AuthPage() {
       <div className="flex-1 flex flex-col items-center justify-center p-4">
         {/* Mobile-only welcome text */}
         <div className="lg:hidden text-center mb-8">
+          <div className="flex justify-center mb-3">
+            <img 
+              src="/images/weekly_waffle_logo.png" 
+              alt="Weekly Waffle Logo" 
+              className="h-14 w-14"
+            />
+          </div>
           <h1 className="text-2xl font-bold mb-2">Weekly Waffle</h1>
           <p className="text-sm text-muted-foreground">Share your weekly updates with friends</p>
         </div>

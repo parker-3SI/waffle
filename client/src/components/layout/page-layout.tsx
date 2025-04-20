@@ -20,11 +20,11 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background">
       <header className="border-b">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <img 
-              src="https://images.unsplash.com/photo-1586953208448-b95a79798f07" 
-              alt="Weekly Waffle" 
-              className="h-8 w-8 rounded-full"
+              src="/images/weekly_waffle_logo.png" 
+              alt="Weekly Waffle Logo" 
+              className="h-10 w-10"
             />
             <h1 className="text-xl font-bold">Weekly Waffle</h1>
           </div>
