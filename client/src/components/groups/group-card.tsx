@@ -179,84 +179,92 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-3">
-        <div className="flex justify-between items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <CardTitle className="text-xl">{group.name}</CardTitle>
+    <Card className="w-full border-primary/10 shadow-sm">
+      <CardHeader className="pb-2 pt-3 px-3">
+        <div className="flex flex-col gap-2">
+          {/* Group header with name, badge and buttons */}
+          <div className="flex justify-between items-start">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-base sm:text-lg">{group.name}</CardTitle>
               {group.isPrivate && (
                 <Badge variant="secondary" className="text-xs flex items-center gap-1">
                   <Lock className="h-3 w-3" /> Private
                 </Badge>
               )}
             </div>
-            <CardDescription>
-              {group.description || `A group for sharing weekly updates`}
-            </CardDescription>
-            <div className="flex items-center mt-1 text-sm text-muted-foreground">
-              <Calendar className="h-3.5 w-3.5 mr-1" />
-              <span>Waffle Day: <strong>{getDayName(group.waffleDay)}</strong></span>
-              
-              {group.currentPrompt && (
-                <Badge variant="outline" className="ml-3">
-                  {group.currentPrompt.name}
-                </Badge>
-              )}
-            </div>
-          </div>
-          
-          {!group.isMember ? (
-            <Button 
-              variant="default" 
-              size="sm"
-              onClick={() => joinMutation.mutate()}
-              disabled={joinMutation.isPending}
-            >
-              <UserPlus className="h-4 w-4 mr-2" />
-              {joinMutation.isPending ? "Joining..." : "Join Group"}
-            </Button>
-          ) : (
-            <div className="flex gap-2">
+            
+            {!group.isMember ? (
               <Button 
-                variant="outline" 
+                variant="default" 
                 size="sm"
-                onClick={() => setShowDetailsDialog(true)}
+                className="h-7 px-2 text-xs"
+                onClick={() => joinMutation.mutate()}
+                disabled={joinMutation.isPending}
               >
-                <Users className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">Group Details</span>
+                <UserPlus className="h-3.5 w-3.5 mr-1" />
+                {joinMutation.isPending ? "Joining..." : "Join"}
               </Button>
-              
-              {group.isAdmin && (
+            ) : (
+              <div className="flex gap-1">
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => setPromptsDialogOpen(true)}
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setShowDetailsDialog(true)}
                 >
-                  <Settings className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline">Settings</span>
+                  <Users className="h-3.5 w-3.5" />
                 </Button>
-              )}
+                
+                {group.isAdmin && (
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => setPromptsDialogOpen(true)}
+                  >
+                    <Settings className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+          
+          {/* Group description */}
+          <CardDescription className="text-xs line-clamp-2">
+            {group.description || `A group for sharing weekly updates`}
+          </CardDescription>
+          
+          {/* Group metadata */}
+          <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-muted-foreground">
+            <div className="flex items-center">
+              <Calendar className="h-3 w-3 mr-1" />
+              <span>Waffle: <strong>{getDayName(group.waffleDay)}</strong></span>
             </div>
-          )}
+            
+            {group.currentPrompt && (
+              <Badge variant="outline" className="text-xs h-5 px-1.5">
+                {group.currentPrompt.name}
+              </Badge>
+            )}
+          </div>
         </div>
       </CardHeader>
       
-      <CardContent className="pb-3">
-        <div className="space-y-4">
+      <CardContent className="p-3 pt-1">
+        <div className="space-y-3">
           {group.isMember && (
             <VideoUpload groupId={group.id} promptId={group.currentPrompt?.id} />
           )}
 
           {isLoadingVideos ? (
-            <div className="space-y-6">
-              <Skeleton className="w-full h-48 rounded-md" />
-              <Skeleton className="w-full h-48 rounded-md" />
+            <div className="space-y-3">
+              <Skeleton className="w-full h-32 rounded-md" />
+              <Skeleton className="w-full h-32 rounded-md" />
             </div>
           ) : videos && videos.length > 0 ? (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {videos.map((video) => (
-                <div key={video.id} className="space-y-2">
+                <div key={video.id} className="space-y-1 rounded-md overflow-hidden">
                   <VideoPlayer 
                     video={{
                       ...video,
@@ -268,9 +276,9 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
               ))}
             </div>
           ) : group.isMember ? (
-            <div className="text-center py-8 text-muted-foreground border border-dashed rounded-md">
-              <p>No videos shared in this group yet</p>
-              <p className="text-sm mt-1">Be the first to share your weekly waffle!</p>
+            <div className="text-center py-6 text-muted-foreground border border-dashed rounded-md">
+              <p className="text-sm">No videos shared yet</p>
+              <p className="text-xs mt-1">Be the first to share your weekly waffle!</p>
             </div>
           ) : null}
         </div>
@@ -278,19 +286,19 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
       
       {/* Group Details Dialog */}
       <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{group.name}</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md mx-auto">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="text-base">{group.name}</DialogTitle>
+            <DialogDescription className="text-xs">
               Group details and members
             </DialogDescription>
           </DialogHeader>
           
           <Tabs defaultValue="members">
-            <TabsList className="w-full">
-              <TabsTrigger value="members" className="flex-1">Members</TabsTrigger>
-              <TabsTrigger value="invite" className="flex-1">Invite</TabsTrigger>
-              <TabsTrigger value="info" className="flex-1">Info</TabsTrigger>
+            <TabsList className="w-full grid grid-cols-3">
+              <TabsTrigger value="members" className="text-xs">Members</TabsTrigger>
+              <TabsTrigger value="invite" className="text-xs">Invite</TabsTrigger>
+              <TabsTrigger value="info" className="text-xs">Info</TabsTrigger>
             </TabsList>
             
             <TabsContent value="members" className="space-y-3 pt-3">
@@ -404,18 +412,18 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
       
       {/* Group Settings Dialog for Admins */}
       <Dialog open={promptsDialogOpen} onOpenChange={setPromptsDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Group Settings</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md mx-auto">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="text-base">Group Settings</DialogTitle>
+            <DialogDescription className="text-xs">
               Manage your group settings
             </DialogDescription>
           </DialogHeader>
           
           <Tabs defaultValue="prompt">
-            <TabsList className="w-full">
-              <TabsTrigger value="prompt" className="flex-1">Weekly Prompt</TabsTrigger>
-              <TabsTrigger value="settings" className="flex-1">Settings</TabsTrigger>
+            <TabsList className="w-full grid grid-cols-2">
+              <TabsTrigger value="prompt" className="text-xs">Weekly Prompt</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
             
             <TabsContent value="prompt" className="pt-3">

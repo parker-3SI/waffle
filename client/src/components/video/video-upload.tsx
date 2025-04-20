@@ -170,38 +170,38 @@ export function VideoUpload({ groupId, promptId }: VideoUploadProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full md:w-auto" onClick={() => setIsOpen(true)}>
-          <VideoIcon className="mr-2 h-4 w-4" />
-          <span>Record Weekly Waffle</span>
+        <Button className="w-full text-xs h-8 px-2.5" onClick={() => setIsOpen(true)}>
+          <VideoIcon className="mr-1.5 h-3.5 w-3.5" />
+          <span>Record Waffle</span>
         </Button>
       </DialogTrigger>
       
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Share Your Weekly Waffle</DialogTitle>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md mx-auto">
+        <DialogHeader className="pb-2">
+          <DialogTitle className="text-base">Share Your Weekly Waffle</DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-4 mt-4">
+        <div className="space-y-3 mt-2">
           {/* Prompt selection */}
-          <div className="space-y-2">
-            <Label htmlFor="prompt">Choose a prompt (optional)</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="prompt" className="text-xs">Choose a prompt (optional)</Label>
             <Select 
               value={selectedPromptId?.toString() || ""} 
               onValueChange={(val) => setSelectedPromptId(val ? parseInt(val) : null)}
             >
-              <SelectTrigger id="prompt">
+              <SelectTrigger id="prompt" className="h-8 text-xs">
                 <SelectValue placeholder="Select a prompt" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">No prompt</SelectItem>
+                <SelectItem value="" className="text-xs">No prompt</SelectItem>
                 {isLoadingPrompts ? (
-                  <SelectItem value="" disabled>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                  <SelectItem value="" disabled className="text-xs">
+                    <Loader2 className="h-3 w-3 animate-spin mr-1" />
                     Loading prompts...
                   </SelectItem>
                 ) : (
                   prompts?.map(prompt => (
-                    <SelectItem key={prompt.id} value={prompt.id.toString()}>
+                    <SelectItem key={prompt.id} value={prompt.id.toString()} className="text-xs">
                       {prompt.name}
                     </SelectItem>
                   ))
@@ -211,30 +211,33 @@ export function VideoUpload({ groupId, promptId }: VideoUploadProps) {
           </div>
           
           {/* Video preview */}
-          <div className="rounded-md bg-muted aspect-video flex items-center justify-center overflow-hidden">
+          <div className="rounded-md bg-muted aspect-video flex items-center justify-center overflow-hidden border">
             {previewUrl ? (
               <video 
                 src={previewUrl} 
                 controls 
                 className="w-full h-full object-cover"
+                playsInline
               />
             ) : (
               <div className="text-center p-4">
                 {isRecording ? (
                   <div className="flex flex-col items-center">
-                    <div className="animate-pulse text-red-500 mb-2">
+                    <div className="animate-pulse text-red-500 mb-2 text-xs">
                       ● Recording
                     </div>
                     <Button 
                       variant="destructive" 
                       onClick={stopRecording}
+                      size="sm"
+                      className="text-xs h-8"
                     >
                       Stop Recording
                     </Button>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground">
-                    Record or upload your weekly update video
+                  <p className="text-muted-foreground text-xs">
+                    Record or upload your weekly update
                   </p>
                 )}
               </div>
@@ -249,17 +252,21 @@ export function VideoUpload({ groupId, promptId }: VideoUploadProps) {
                   variant="secondary" 
                   onClick={startRecording}
                   disabled={isUploading}
+                  size="sm"
+                  className="text-xs h-8"
                 >
-                  <VideoIcon className="mr-2 h-4 w-4" />
-                  Record Video
+                  <VideoIcon className="mr-1.5 h-3.5 w-3.5" />
+                  Record
                 </Button>
                 
                 <Button
                   variant="outline"
                   disabled={isUploading}
+                  size="sm"
+                  className="text-xs h-8"
                 >
                   <label className="flex items-center cursor-pointer">
-                    <span>Upload Video</span>
+                    <span>Upload</span>
                     <input
                       type="file"
                       accept="video/*"
@@ -282,6 +289,8 @@ export function VideoUpload({ groupId, promptId }: VideoUploadProps) {
                     setPreviewUrl(null);
                   }}
                   disabled={isUploading}
+                  size="sm"
+                  className="text-xs h-8"
                 >
                   Discard
                 </Button>
@@ -289,10 +298,12 @@ export function VideoUpload({ groupId, promptId }: VideoUploadProps) {
                 <Button
                   onClick={uploadVideo}
                   disabled={isUploading}
+                  size="sm"
+                  className="text-xs h-8"
                 >
                   {isUploading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                       Uploading...
                     </>
                   ) : (
