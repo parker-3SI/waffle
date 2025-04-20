@@ -32,7 +32,19 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusCircle, UserPlus, Users, LogOut, Plus, Loader2, Settings } from "lucide-react";
+import { 
+  PlusCircle, 
+  UserPlus, 
+  Users, 
+  LogOut, 
+  Plus, 
+  Loader2, 
+  Settings, 
+  Calendar, 
+  MessageSquare, 
+  UserCheck, 
+  Video
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -229,16 +241,19 @@ export default function HomePage() {
                 <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1`}>
                   <div className="flex items-center">
                     <h2 className="text-base font-bold leading-tight">{group.name}</h2>
-                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 ml-2">
+                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 ml-2 flex items-center">
+                      <Calendar className="h-3 w-3 mr-1" />
                       {getDayName(group.waffleDay).substring(0, 3)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center mt-0.5">
-                    <span className="text-xs text-gray-700 truncate max-w-[60%]">
-                      <span className="font-medium">Prompt:</span> {group.prompt}
+                    <span className="text-xs text-gray-700 truncate max-w-[60%] flex items-center">
+                      <MessageSquare className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <span className="truncate">{group.prompt}</span>
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {group.postsCount}/{group.totalMembers} posted
+                    <span className="text-xs text-muted-foreground flex items-center">
+                      <UserCheck className="h-3 w-3 mr-1" />
+                      {group.postsCount}/{group.totalMembers}
                     </span>
                   </div>
                 </div>
@@ -246,11 +261,15 @@ export default function HomePage() {
                   size="sm"
                   className={
                     group.postsCount < group.totalMembers 
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs" 
-                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs"
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs flex items-center justify-center gap-1" 
+                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-3 py-1 h-auto min-w-[90px] whitespace-nowrap text-xs flex items-center justify-center gap-1"
                   }
                   onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
                 >
+                  {group.postsCount < group.totalMembers 
+                    ? <Video className="h-3 w-3" /> 
+                    : <UserCheck className="h-3 w-3" />
+                  }
                   {getButtonText(group.postsCount, group.totalMembers)}
                 </Button>
               </div>
