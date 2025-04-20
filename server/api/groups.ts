@@ -218,4 +218,38 @@ router.get('/:groupId/prompts', ensureUser, async (req, res) => {
   }
 });
 
+// Update group privacy setting
+router.patch('/:groupId/privacy', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is an admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Only group admins can update privacy settings' });
+    }
+    
+    const schema = z.object({
+      isPrivate: z.boolean()
+    });
+    
+    const { isPrivate } = schema.parse(req.body);
+    
+    // Update group privacy
+    const updatedGroup = await storage.updateGroupPrivacy(groupId, isPrivate);
+    
+    res.json(updatedGroup);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Invalid privacy setting', details: error.errors });
+    }
+    
+    console.error('Error updating group privacy:', error);
+    res.status(500).json({ error: 'Failed to update group privacy' });
+  }
+});
+
 export default router;
