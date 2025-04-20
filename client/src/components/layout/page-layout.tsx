@@ -20,75 +20,102 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   
   return (
-    <div className="min-h-screen bg-background flex flex-col max-w-md mx-auto border-x border-border/30">
-      {/* Mobile phone frame styling */}
-      <header className="border-b sticky top-0 z-50 bg-background">
-        <div className="px-4 py-3 flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <img 
-              src="/images/weekly_waffle_logo.png" 
-              alt="Weekly Waffle Logo" 
-              className="h-8 w-8"
-            />
-            <h1 className="text-lg font-bold">Weekly Waffle</h1>
-          </div>
-
-          <div className="flex items-center">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={avatarUrl} />
-              <AvatarFallback>{user?.username[0]?.toUpperCase()}</AvatarFallback>
-            </Avatar>
-          </div>
+    <div className="flex items-center justify-center min-h-screen bg-slate-100 p-4">
+      {/* Outer phone frame */}
+      <div className="relative w-[320px] h-[650px] bg-black rounded-[3rem] p-3 shadow-xl overflow-hidden">
+        {/* Notch */}
+        <div className="absolute top-0 left-0 right-0 flex justify-center z-50">
+          <div className="w-[120px] h-[25px] bg-black rounded-b-2xl"></div>
         </div>
-      </header>
+        
+        {/* Screen container */}
+        <div className="w-full h-full bg-background rounded-[2.5rem] overflow-hidden flex flex-col relative">
+          {/* Status bar */}
+          <div className="bg-background h-6 w-full flex justify-between items-center px-6 pt-1">
+            <div className="text-[10px] font-medium">9:41</div>
+            <div className="flex items-center space-x-1">
+              <div className="w-4 h-2.5">
+                <svg viewBox="0 0 100 100" className="w-full h-full">
+                  <rect x="0" y="40" width="15" height="60" rx="5" fill="currentColor" />
+                  <rect x="25" y="30" width="15" height="70" rx="5" fill="currentColor" />
+                  <rect x="50" y="20" width="15" height="80" rx="5" fill="currentColor" />
+                  <rect x="75" y="10" width="15" height="90" rx="5" fill="currentColor" />
+                </svg>
+              </div>
+              <div className="text-[10px] font-medium">100%</div>
+            </div>
+          </div>
+          
+          {/* App header */}
+          <header className="border-b sticky top-0 z-40 bg-background">
+            <div className="px-4 py-2 flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <img 
+                  src="/images/weekly_waffle_logo.png" 
+                  alt="Weekly Waffle Logo" 
+                  className="h-7 w-7"
+                />
+                <h1 className="text-base font-bold">Weekly Waffle</h1>
+              </div>
 
-      <main className="flex-1 overflow-y-auto pb-16">
-        {children}
-      </main>
+              <div className="flex items-center">
+                <Avatar className="h-7 w-7">
+                  <AvatarImage src={avatarUrl} />
+                  <AvatarFallback>{user?.username[0]?.toUpperCase()}</AvatarFallback>
+                </Avatar>
+              </div>
+            </div>
+          </header>
 
-      {/* Mobile bottom navigation bar */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-background border-t p-2 flex justify-around items-center max-w-md mx-auto">
-        <Link to="/">
-          <Button 
-            variant={location === "/" ? "default" : "ghost"} 
-            size="icon" 
-            className="flex flex-col items-center h-auto py-1 px-3 gap-1"
-          >
-            <Home className="h-5 w-5" />
-            <span className="text-xs">Home</span>
-          </Button>
-        </Link>
-        <Link to="/groups">
-          <Button 
-            variant={location.startsWith("/groups") ? "default" : "ghost"} 
-            size="icon" 
-            className="flex flex-col items-center h-auto py-1 px-3 gap-1"
-          >
-            <Users className="h-5 w-5" />
-            <span className="text-xs">Groups</span>
-          </Button>
-        </Link>
-        <Link to="/videos">
-          <Button 
-            variant={location.startsWith("/videos") ? "default" : "ghost"} 
-            size="icon" 
-            className="flex flex-col items-center h-auto py-1 px-3 gap-1"
-          >
-            <Video className="h-5 w-5" />
-            <span className="text-xs">Videos</span>
-          </Button>
-        </Link>
-        <Link to="/profile">
-          <Button 
-            variant={location.startsWith("/profile") ? "default" : "ghost"} 
-            size="icon" 
-            className="flex flex-col items-center h-auto py-1 px-3 gap-1"
-          >
-            <User className="h-5 w-5" />
-            <span className="text-xs">Profile</span>
-          </Button>
-        </Link>
-      </nav>
+          <main className="flex-1 overflow-y-auto pb-16">
+            {children}
+          </main>
+
+          {/* Mobile bottom navigation bar */}
+          <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 bg-background border-t p-1.5 flex justify-around items-center w-[290px] rounded-b-[2.5rem]">
+            <Link to="/">
+              <Button 
+                variant={location === "/" ? "default" : "ghost"} 
+                size="icon" 
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+              >
+                <Home className="h-5 w-5" />
+                <span className="text-xs">Home</span>
+              </Button>
+            </Link>
+            <Link to="/groups">
+              <Button 
+                variant={location.startsWith("/groups") ? "default" : "ghost"} 
+                size="icon" 
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+              >
+                <Users className="h-5 w-5" />
+                <span className="text-xs">Groups</span>
+              </Button>
+            </Link>
+            <Link to="/videos">
+              <Button 
+                variant={location.startsWith("/videos") ? "default" : "ghost"} 
+                size="icon" 
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+              >
+                <Video className="h-5 w-5" />
+                <span className="text-xs">Videos</span>
+              </Button>
+            </Link>
+            <Link to="/profile">
+              <Button 
+                variant={location.startsWith("/profile") ? "default" : "ghost"} 
+                size="icon" 
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+              >
+                <User className="h-5 w-5" />
+                <span className="text-xs">Profile</span>
+              </Button>
+            </Link>
+          </nav>
+        </div>
+      </div>
     </div>
   );
 }
