@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/layout/page-layout";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Group } from "@shared/schema";
 import { GroupCard, GroupCardSkeleton } from "@/components/groups/group-card";
@@ -32,15 +32,46 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusCircle, UserPlus, Users, LogOut, Plus, Loader2 } from "lucide-react";
+import { PlusCircle, UserPlus, Users, LogOut, Plus, Loader2, Settings } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type GroupWithMembership = Group & { isMember: boolean };
+
+// User preference type for hand dominance
+type HandPreference = 'right' | 'left';
 
 export default function HomePage() {
   const { user } = useAuth();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
+  const [handPreference, setHandPreference] = useState<HandPreference>('right');
+  const [handSettingsOpen, setHandSettingsOpen] = useState(false);
   const { toast } = useToast();
+  
+  // Load saved hand preference
+  useEffect(() => {
+    const savedPreference = localStorage.getItem('handPreference');
+    if (savedPreference === 'left' || savedPreference === 'right') {
+      setHandPreference(savedPreference);
+    }
+  }, []);
+  
+  // Save hand preference when changed
+  const updateHandPreference = (preference: HandPreference) => {
+    setHandPreference(preference);
+    localStorage.setItem('handPreference', preference);
+    toast({ 
+      title: `${preference === 'right' ? 'Right' : 'Left'}-handed mode activated`,
+      description: "Button positions have been adjusted for your preference",
+    });
+  };
   
   // Fetch all groups
   const { data: allGroups, isLoading: isLoadingGroups, error } = useQuery<GroupWithMembership[]>({
@@ -114,7 +145,16 @@ export default function HomePage() {
     <PageLayout>
       <div className="p-4 space-y-6">
         {/* Header */}
-        <div className="flex flex-col items-center mb-6">
+        <div className="flex flex-col items-center mb-8 relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`absolute top-0 ${handPreference === 'right' ? 'right-0' : 'left-0'}`}
+            onClick={() => setHandSettingsOpen(true)}
+          >
+            <Settings className="h-5 w-5" />
+          </Button>
+          
           <div className="h-16 w-16 bg-transparent mb-2">
             <svg viewBox="0 0 100 100" className="w-full h-full">
               <rect x="10" y="10" width="80" height="80" rx="15" fill="black" />
@@ -128,27 +168,77 @@ export default function HomePage() {
               <line x1="70" y1="10" x2="70" y2="90" stroke="black" strokeWidth="4" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold">Weekly Waffle</h1>
+          <h1 className="text-3xl font-bold mb-2">Weekly Waffle</h1>
+          
+          {/* Hand Preference Dialog */}
+          <Dialog open={handSettingsOpen} onOpenChange={setHandSettingsOpen}>
+            <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto">
+              <DialogHeader>
+                <DialogTitle>Accessibility Settings</DialogTitle>
+                <DialogDescription>
+                  Configure the app for your hand preference
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-medium">Hand Preference</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Choose which hand you typically use to interact with your phone
+                  </p>
+                  
+                  <div className="flex gap-4 pt-2">
+                    <Button
+                      variant={handPreference === 'left' ? 'default' : 'outline'}
+                      className="flex-1"
+                      onClick={() => updateHandPreference('left')}
+                    >
+                      Left-handed
+                    </Button>
+                    <Button
+                      variant={handPreference === 'right' ? 'default' : 'outline'}
+                      className="flex-1"
+                      onClick={() => updateHandPreference('right')}
+                    >
+                      Right-handed
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="space-y-2 border-t pt-4">
+                  <p className="text-sm text-muted-foreground">
+                    This setting adjusts button positions to be more accessible based on your dominant hand.
+                  </p>
+                </div>
+              </div>
+              
+              <DialogFooter>
+                <Button onClick={() => setHandSettingsOpen(false)}>
+                  Done
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
         
         {/* Groups List */}
-        <div className="space-y-4">
+        <div className="space-y-3 max-w-md mx-auto">
           {sortedGroups.map((group) => (
-            <div key={group.id} className="border rounded-lg p-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h2 className="text-xl font-bold">{group.name}</h2>
-                  <p className="text-sm">Waffle Day: {getDayName(group.waffleDay)}</p>
-                  <p className="text-sm">Prompt: {group.prompt}</p>
-                  <p className="text-sm text-muted-foreground mt-1">
+            <div key={group.id} className="border border-gray-200 rounded-lg p-4">
+              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-start`}>
+                <div className={`${handPreference === 'right' ? '' : 'text-right'}`}>
+                  <h2 className="text-xl font-bold mb-0.5">{group.name}</h2>
+                  <p className="text-sm mb-0.5">Waffle Day: {getDayName(group.waffleDay)}</p>
+                  <p className="text-sm mb-1">Prompt: {group.prompt}</p>
+                  <p className="text-sm text-muted-foreground">
                     {group.postsCount} of {group.totalMembers} posted
                   </p>
                 </div>
                 <Button
                   className={
                     group.postsCount < group.totalMembers 
-                      ? "bg-yellow-400 hover:bg-yellow-500 text-black" 
-                      : "bg-white hover:bg-gray-100 text-black border border-gray-300"
+                      ? "bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-md px-4 py-2 h-auto" 
+                      : "bg-white hover:bg-gray-100 text-black border border-gray-300 font-medium rounded-md px-4 py-2 h-auto"
                   }
                   onClick={() => toast({ title: `${getButtonText(group.postsCount, group.totalMembers)} for ${group.name}` })}
                 >
@@ -159,8 +249,8 @@ export default function HomePage() {
           ))}
         </div>
         
-        {/* Bottom Action Buttons */}
-        <div className="fixed bottom-20 right-5 flex flex-col space-y-3">
+        {/* Bottom Action Buttons - Position based on hand preference */}
+        <div className={`fixed bottom-20 ${handPreference === 'right' ? 'right-5' : 'left-5'} flex flex-col space-y-3`}>
           <Button 
             className="h-12 w-12 rounded-full shadow-lg bg-yellow-400 hover:bg-yellow-500 text-black"
             onClick={() => setJoinDialogOpen(true)}
