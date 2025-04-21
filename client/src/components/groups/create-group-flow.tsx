@@ -65,13 +65,22 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       return await response.json();
     },
     onSuccess: (newGroup) => {
+      console.log("Group created successfully:", newGroup);
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       toast({ 
         title: "Group created",
         description: "Your new waffle group is ready"
       });
-      // Navigate directly to the group view with invite friends option
-      navigate(`/group/${newGroup.id}`);
+      
+      // Make sure we have a valid group ID before navigating
+      if (newGroup && newGroup.id) {
+        // Navigate directly to the group view with invite friends option
+        navigate(`/group/${newGroup.id}`);
+      } else {
+        console.error("Error: Created group does not have an ID", newGroup);
+        // Fallback to home page if we don't have a group ID
+        navigate('/');
+      }
     },
     onError: (error) => {
       console.error("Failed to create group:", error);
