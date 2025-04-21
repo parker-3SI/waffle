@@ -91,15 +91,13 @@ export default function VideoRecordPage() {
         }
       });
       
-      // Log form data entries for debugging
+      // Log form data entries for debugging - simple version due to TS compatibility
       console.log("Form data entries:");
-      for (const entry of formData.entries()) {
-        if (entry[1] instanceof Blob) {
-          console.log(`${entry[0]}: [Blob size: ${(entry[1] as Blob).size}]`);
-        } else {
-          console.log(`${entry[0]}: ${entry[1]}`);
-        }
-      }
+      console.log(`data: ${formData.get('data')}`);
+      
+      // Check if sections were added
+      const hasVideoFiles = formData.has('sections');
+      console.log(`Contains video files: ${hasVideoFiles}`);
       
       // Submit to API
       try {
@@ -391,10 +389,10 @@ export default function VideoRecordPage() {
         </div>
         
         {/* Content */}
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto mb-16"> {/* Added mb-16 to ensure content doesn't get hidden by footer */}
           {stage === 'overview' && (
             <div className="px-3 py-2">
-              <div className="space-y-3 mb-14">
+              <div className="space-y-3">
                 {promptSections.map((section, index) => (
                   <div key={index} className="border border-white/20 p-3 rounded-lg">
                     <div className="flex items-center mb-1">
@@ -419,7 +417,7 @@ export default function VideoRecordPage() {
               </div>
               
               {/* Camera preview */}
-              <div className="bg-black/30 border border-white/10 rounded-lg overflow-hidden aspect-[9/16] mb-14">
+              <div className="bg-black/30 border border-white/10 rounded-lg overflow-hidden aspect-[9/16]">
                 {!stream ? (
                   <div className="h-full flex items-center justify-center">
                     <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#FFEA00' }} />
@@ -448,7 +446,7 @@ export default function VideoRecordPage() {
           
           {stage === 'preview' && (
             <div className="px-3 py-2">
-              <div className="space-y-3 mb-14">
+              <div className="space-y-3">
                 {promptSections.map((section, index) => (
                   <div key={index} className="border border-white/20 rounded-lg overflow-hidden">
                     <div className="p-2 border-b border-white/20 flex items-center">
@@ -478,8 +476,8 @@ export default function VideoRecordPage() {
           )}
         </div>
         
-        {/* Fixed Footer */}
-        <div className="sticky bottom-0 left-0 right-0 px-3 py-3 bg-black border-t border-white/10">
+        {/* Fixed Footer - reduced height */}
+        <div className="sticky bottom-0 left-0 right-0 px-3 py-2 bg-black border-t border-white/10">
           {stage === 'overview' && (
             <Button
               onClick={() => setStage('recording')}
