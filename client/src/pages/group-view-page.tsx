@@ -34,7 +34,8 @@ import {
   Globe, 
   Copy, 
   Check,
-  UserPlus
+  UserPlus,
+  MessageSquare
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -158,39 +159,26 @@ export default function GroupViewPage() {
           )}
         </div>
 
-        {/* Add the Invite Friends Card with prominent placement */}
-        <Card className="mb-6 border-2 border-primary waffle-neon-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center">
-              <UserPlus className="h-5 w-5 mr-2 text-primary" />
-              Invite Friends
-            </CardTitle>
-            <CardDescription>
-              Share this link to invite friends to your group
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <Input 
-                value={inviteUrl} 
-                readOnly 
-                className="bg-muted/50 font-mono text-sm"
-              />
-              <Button 
-                variant="outline" 
-                size="icon" 
-                className="flex-shrink-0 border-primary/50 hover:border-primary"
-                onClick={copyInviteLink}
-              >
-                {copied ? (
-                  <Check className="h-4 w-4 text-primary" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Add Member Button - Opens SMS with invite link */}
+        <Button 
+          variant="outline" 
+          className="mb-6 w-full py-4 border-2 border-primary rounded-xl text-primary 
+            text-lg font-medium transition-all duration-300 waffle-selection"
+          onClick={() => {
+            // This would open the SMS app in a real mobile implementation
+            // For web, we'll simulate it with a toast and copy to clipboard
+            navigator.clipboard.writeText(inviteUrl);
+            toast({
+              title: "Invite link copied",
+              description: "Now you can paste it in a text message to add members"
+            });
+            // In a real mobile app, we would use something like:
+            // window.open(`sms:?body=${encodeURIComponent('Join my waffle group: ' + inviteUrl)}`, '_system');
+          }}
+        >
+          <UserPlus className="h-5 w-5 mr-2 text-primary waffle-icon-glow" />
+          Add Members
+        </Button>
 
         <Tabs defaultValue={tabFromURL || "members"} className="w-full">
           <TabsList className="w-full grid grid-cols-3 mb-4">
@@ -221,23 +209,56 @@ export default function GroupViewPage() {
               <CardContent>
                 {group?.members && group.members.length > 0 ? (
                   <div className="space-y-3">
-                    {group.members.map((member: any) => (
-                      <div key={member.userId} className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-                            {member.username?.charAt(0).toUpperCase() || '?'}
+                    {group.members.map((member: any) => {
+                      // Mock submission status for demo purposes
+                      const hasSubmitted = member.userId % 2 === 0; // Just for demo
+                      
+                      return (
+                        <div 
+                          key={member.userId} 
+                          className={`flex items-center justify-between p-3 rounded-xl border-2 
+                            ${hasSubmitted ? 'border-primary waffle-selection cursor-pointer' : 'border-primary/30'}
+                            transition-all duration-300`}
+                          onClick={() => {
+                            if (hasSubmitted) {
+                              // Would navigate to video player in a real implementation
+                              toast({
+                                title: `Playing ${member.username}'s video`,
+                                description: "This would play the member's video in a real implementation"
+                              });
+                              // Example navigation that would be used:
+                              // setLocation(`/group/${id}/videos/${member.userId}`)
+                            }
+                          }}
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className={`h-10 w-10 rounded-full flex items-center justify-center
+                              ${hasSubmitted ? 'bg-primary waffle-glow text-black' : 'bg-primary/20 text-primary'}`}>
+                              {member.username?.charAt(0).toUpperCase() || '?'}
+                            </div>
+                            <div>
+                              <p className={`font-medium flex items-center gap-1
+                                ${hasSubmitted ? 'text-primary' : 'text-primary/70'}`}>
+                                {member.username || 'Unknown User'}
+                                {hasSubmitted && <Video className="h-3 w-3 ml-1 text-primary waffle-icon-glow" />}
+                              </p>
+                              <p className="text-xs text-muted-foreground flex items-center">
+                                <span className="capitalize">{member.role}</span>
+                                {hasSubmitted ? (
+                                  <span className="ml-2 text-primary text-xs">• Video submitted</span>
+                                ) : (
+                                  <span className="ml-2 text-muted-foreground text-xs">• No video yet</span>
+                                )}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-medium">{member.username || 'Unknown User'}</p>
-                            <p className="text-xs text-muted-foreground capitalize">{member.role}</p>
-                          </div>
+                          
+                          {member.role === 'admin' && (
+                            <Badge variant="secondary" className="text-xs ml-2">Admin</Badge>
+                          )}
                         </div>
-                        
-                        {member.role === 'admin' && (
-                          <Badge variant="secondary" className="text-xs">Admin</Badge>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">No members yet.</p>
@@ -278,14 +299,59 @@ export default function GroupViewPage() {
               <CardHeader>
                 <CardTitle className="text-lg">Weekly Videos</CardTitle>
                 <CardDescription>
-                  Videos shared by group members
+                  Videos shared by group members this week
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">No videos yet.</p>
+              <CardContent className="space-y-6">
+                {/* We'll create mock video data for demo purposes */}
+                {group?.members?.some((member: any) => member.userId % 2 === 0) ? (
+                  <div className="space-y-4">
+                    {group.members
+                      .filter((member: any) => member.userId % 2 === 0) // Only show members with videos
+                      .map((member: any) => (
+                        <div key={member.userId} className="border-2 border-primary rounded-xl p-3 waffle-selection cursor-pointer"
+                          onClick={() => {
+                            toast({
+                              title: `Playing ${member.username}'s video`,
+                              description: "This would play the member's video in a real implementation"
+                            });
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="h-8 w-8 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
+                              {member.username?.charAt(0).toUpperCase() || '?'}
+                            </div>
+                            <div className="flex-1">
+                              <p className="font-medium text-primary">{member.username || 'Unknown User'}</p>
+                              <p className="text-xs text-muted-foreground">Posted yesterday</p>
+                            </div>
+                            <Video className="h-5 w-5 text-primary" />
+                          </div>
+                          
+                          {/* Video thumbnail placeholder */}
+                          <div className="relative rounded-lg bg-black/50 aspect-video flex items-center justify-center overflow-hidden border border-primary/40">
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                                <Video className="h-6 w-6 text-primary waffle-icon-glow" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <div className="mb-2">
+                      <Video className="h-12 w-12 mx-auto text-primary/40" />
+                    </div>
+                    <p className="text-muted-foreground">No videos yet this week</p>
+                    <p className="text-xs text-muted-foreground mt-1">Videos will appear here when members record them</p>
+                  </div>
+                )}
               </CardContent>
               <CardFooter>
-                <Button className="w-full">
+                <Button className="w-full py-3">
+                  <Video className="h-5 w-5 mr-2" />
                   Record Your Waffle
                 </Button>
               </CardFooter>
