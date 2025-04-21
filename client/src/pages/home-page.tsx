@@ -293,12 +293,10 @@ function CreateGroupDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent 
-        className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-0 h-[90vh] max-h-[800px] flex flex-col overflow-hidden" 
-        aria-labelledby="dialog-title" 
-        aria-describedby="dialog-description"
+        className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-0 h-[90vh] max-h-[800px] flex flex-col overflow-hidden"
       >
-        <DialogTitle className="sr-only" id="dialog-title">Create a New Group</DialogTitle>
-        <DialogDescription className="sr-only" id="dialog-description">Form to create a new waffle group</DialogDescription>
+        <DialogTitle className="sr-only">Create a New Group</DialogTitle>
+        <DialogDescription className="sr-only">Form to create a new waffle group</DialogDescription>
         <div className="flex-1 overflow-hidden">
           <CreateGroupFlow onClose={() => onOpenChange(false)} />
         </div>

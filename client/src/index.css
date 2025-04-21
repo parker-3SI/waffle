@@ -24,3 +24,13 @@
     scrollbar-width: none;  /* Firefox */
   }
 }
+
+/* Global scrollbar hiding for all elements */
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
