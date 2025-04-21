@@ -3,6 +3,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/layout/page-layout";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Group } from "@shared/schema";
 import { GroupCard, GroupCardSkeleton } from "@/components/groups/group-card";
@@ -61,7 +62,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CreateGroupFlow } from "@/components/groups/create-group-flow";
+
 
 type GroupWithMembership = Group & { isMember: boolean };
 
@@ -70,7 +71,7 @@ type HandPreference = 'right' | 'left';
 
 export default function HomePage() {
   const { user } = useAuth();
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [_, setLocation] = useLocation();
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
   // Get settings from global context
   const { handPreference } = useSettings();
@@ -183,7 +184,7 @@ export default function HomePage() {
             </Button>
             <Button 
               className="px-4 py-2 rounded-full shadow-sm bg-gradient-to-r from-primary/90 to-primary hover:opacity-90"
-              onClick={() => setCreateDialogOpen(true)}
+              onClick={() => setLocation("/create-group")}
             >
               <Plus className="h-4 w-4 mr-2" />
               Create Group
@@ -272,9 +273,6 @@ export default function HomePage() {
         
         {/* No bottom action buttons anymore since they're at the top */}
         
-        {/* Create Group Dialog */}
-        <CreateGroupDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
-        
         {/* Join Group Dialog */}
         <JoinGroupDialog open={joinDialogOpen} onOpenChange={setJoinDialogOpen} />
       </div>
@@ -282,28 +280,7 @@ export default function HomePage() {
   );
 }
 
-// CreateGroupDialog component with multi-step flow
-function CreateGroupDialog({ 
-  open, 
-  onOpenChange 
-}: { 
-  open: boolean; 
-  onOpenChange: (open: boolean) => void 
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent 
-        className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-0 h-[90vh] max-h-[800px] flex flex-col overflow-hidden"
-      >
-        <DialogTitle className="sr-only">Create a New Group</DialogTitle>
-        <DialogDescription className="sr-only">Form to create a new waffle group</DialogDescription>
-        <div className="flex-1 overflow-hidden">
-          <CreateGroupFlow onClose={() => onOpenChange(false)} />
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
+
 
 function JoinGroupDialog({ 
   open, 
