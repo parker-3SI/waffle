@@ -30,7 +30,8 @@ import {
   Copy, 
   Check,
   UserPlus,
-  MessageSquare
+  MessageSquare,
+  Calendar
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -137,8 +138,8 @@ export default function GroupViewPage() {
   return (
     <PageLayout>
       <div className="p-4">
-        {/* Back button and page header */}
-        <div className="flex items-center mb-2">
+        {/* Back button */}
+        <div className="flex items-center mb-3">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -147,27 +148,38 @@ export default function GroupViewPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold">{group?.name || "Wednesday Waffle"}</h1>
         </div>
         
-        {/* Group description and status */}
-        <div className="mb-5">
-          <div className="flex items-center mb-1">
+        {/* Group name and details */}
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-primary mb-2 waffle-glow">
+            {group?.name || "Wednesday Waffle"}
+          </h1>
+          
+          <div className="flex flex-wrap gap-2 mb-2.5">
             {group?.isPrivate ? (
-              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary mr-2">
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
                 <Lock className="h-3 w-3" />
-                <span>Private</span>
+                <span>Private Group</span>
               </Badge>
             ) : (
-              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary mr-2">
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
                 <Globe className="h-3 w-3" />
-                <span>Public</span>
+                <span>Public Group</span>
               </Badge>
             )}
-            <p className="text-sm text-muted-foreground">
-              Waffle Day: <span className="text-primary">Wednesday</span>
-            </p>
+            
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
+              <Calendar className="h-3 w-3" />
+              <span>Waffle Day: Wednesday</span>
+            </Badge>
+            
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
+              <Users className="h-3 w-3" />
+              <span>{group?.members?.length || 3} members</span>
+            </Badge>
           </div>
+          
           <p className="text-sm text-muted-foreground">
             Share your weekly highlights with friends in a fun, low-pressure way
           </p>
