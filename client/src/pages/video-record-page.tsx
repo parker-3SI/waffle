@@ -322,36 +322,37 @@ export default function VideoRecordPage() {
   const currentSection = promptSections[currentSectionIndex];
     
   return (
-    <div className="fixed inset-0 bg-black flex flex-col h-[100dvh]">
-      {/* Fixed header at top */}
-      <div className="p-4 border-b border-white/10 bg-black flex justify-between items-center">
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="h-10 w-10 text-white"
-          onClick={handleClose}
-        >
-          <ArrowLeft className="h-6 w-6" />
-        </Button>
-        <div className="text-center">
-          <h1 className="font-semibold text-lg" style={{ color: '#FFEA00' }}>
-            {stage === 'overview' ? 'Prompt Overview' : 
-             stage === 'recording' ? currentSection?.name : 
-             'Preview'}
-          </h1>
-          <p className="text-xs text-gray-400">
-            {group.name} • {prompt.name}
-          </p>
+    <div className="min-h-screen bg-black">
+      {/* Header */}
+      <div className="fixed top-0 left-0 right-0 p-4 border-b border-white/10 bg-black z-10">
+        <div className="flex justify-between items-center">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-10 w-10 text-white"
+            onClick={handleClose}
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+          <div className="text-center">
+            <h1 className="font-semibold text-lg" style={{ color: '#FFEA00' }}>
+              {stage === 'overview' ? 'Prompt Overview' : 
+               stage === 'recording' ? currentSection?.name : 
+               'Preview'}
+            </h1>
+            <p className="text-xs text-gray-400">
+              {group.name} • {prompt.name}
+            </p>
+          </div>
+          <div className="w-10" />
         </div>
-        <div className="w-10" />
       </div>
       
-      {/* Stage-dependent content */}
-      {stage === 'overview' && (
-        <>
-          {/* Scrollable prompt info */}
-          <div className="overflow-auto p-4 flex-1">
-            <div className="space-y-3 w-full mb-20">
+      {/* Content - adjust top padding to account for header */}
+      <div className="pt-20 pb-20">
+        {stage === 'overview' && (
+          <div className="px-4">
+            <div className="space-y-3 mb-2">
               {promptSections.map((section, index) => (
                 <div key={index} className="border border-white/20 p-3 rounded-lg">
                   <div className="flex items-center mb-1">
@@ -365,41 +366,25 @@ export default function VideoRecordPage() {
               ))}
             </div>
           </div>
-          
-          {/* Fixed footer with start button */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 bg-black border-t border-white/10">
-            <Button
-              onClick={() => setStage('recording')}
-              className="w-full py-5 text-lg font-bold"
-              style={{ backgroundColor: '#FFEA00', color: 'black' }}
-            >
-              <Camera className="h-6 w-6 mr-2" />
-              Start Recording
-            </Button>
-          </div>
-        </>
-      )}
-      
-      {stage === 'recording' && (
-        <>
-          {/* Camera area */}
-          <div className="flex-1 flex flex-col p-4">
+        )}
+        
+        {stage === 'recording' && (
+          <div className="px-4">
             {/* Section info */}
             <div className="text-center mb-2">
               <span className="text-3xl mb-2 block">{currentSection.emoji}</span>
-              <p className="text-gray-400 text-sm mb-4">{currentSection.description}</p>
+              <p className="text-gray-400 text-sm mb-2">{currentSection.description}</p>
             </div>
             
             {/* Camera preview */}
-            <div className="bg-black/30 border border-white/10 rounded-lg overflow-hidden w-full" 
-                 style={{ height: 'calc(100% - 140px)' }}>
+            <div className="bg-black/30 border border-white/10 rounded-lg overflow-hidden aspect-[9/16] mb-4">
               {!stream ? (
                 <div className="h-full flex items-center justify-center">
                   <Loader2 className="h-10 w-10 animate-spin" style={{ color: '#FFEA00' }} />
                   <p className="text-gray-400 absolute mt-20">Accessing camera...</p>
                 </div>
               ) : (
-                <div className="h-full">
+                <div className="h-full relative">
                   <video 
                     ref={videoRef} 
                     autoPlay 
@@ -417,59 +402,11 @@ export default function VideoRecordPage() {
               )}
             </div>
           </div>
-          
-          {/* Fixed control buttons at bottom */}
-          <div className="bg-black border-t border-white/10 p-4 flex justify-center gap-8">
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (currentSectionIndex > 0) {
-                  setCurrentSectionIndex(currentSectionIndex - 1);
-                }
-              }}
-              disabled={currentSectionIndex === 0 || isRecording}
-              className="h-16 w-16 rounded-full"
-            >
-              <ArrowLeft className="h-8 w-8" />
-            </Button>
-            
-            <Button
-              onClick={toggleRecording}
-              className="h-20 w-20 rounded-full"
-              style={{ 
-                backgroundColor: isRecording ? 'white' : '#FFEA00', 
-                color: isRecording ? 'red' : 'black' 
-              }}
-              disabled={!stream}
-            >
-              {isRecording ? (
-                <StopCircle className="h-10 w-10" />
-              ) : (
-                <Camera className="h-10 w-10" />
-              )}
-            </Button>
-            
-            <Button
-              variant="outline"
-              onClick={handleNext}
-              disabled={isRecording || !recordings[currentSection.id]}
-              className="h-16 w-16 rounded-full"
-            >
-              {currentSectionIndex < promptSections.length - 1 ? (
-                <Play className="h-8 w-8 ml-1" />
-              ) : (
-                <Check className="h-8 w-8" />
-              )}
-            </Button>
-          </div>
-        </>
-      )}
-      
-      {stage === 'preview' && (
-        <>
-          {/* Scrollable video preview */}
-          <div className="overflow-auto p-4 flex-1">
-            <div className="space-y-4 mb-20">
+        )}
+        
+        {stage === 'preview' && (
+          <div className="px-4">
+            <div className="space-y-4 mb-2">
               {promptSections.map((section, index) => (
                 <div key={index} className="border border-white/20 rounded-lg overflow-hidden">
                   <div className="p-3 border-b border-white/20 flex items-center">
@@ -496,32 +433,91 @@ export default function VideoRecordPage() {
               ))}
             </div>
           </div>
-          
-          {/* Fixed footer with action buttons */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 bg-black border-t border-white/10">
-            <div className="flex gap-4">
-              <Button
-                variant="outline"
-                onClick={() => setStage('recording')}
-                className="flex-1 py-4"
-              >
-                <RefreshCw className="h-5 w-5 mr-2" />
-                Retake
-              </Button>
-              
-              <Button
-                onClick={handleSubmit}
-                className="flex-1 py-4"
-                style={{ backgroundColor: '#FFEA00', color: 'black' }}
-                disabled={Object.keys(recordedBlobs).length < promptSections.length}
-              >
-                <Check className="h-5 w-5 mr-2" />
-                Post Waffle
-              </Button>
-            </div>
+        )}
+      </div>
+      
+      {/* Fixed Footer */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-black border-t border-white/10 z-10">
+        {stage === 'overview' && (
+          <Button
+            onClick={() => setStage('recording')}
+            className="w-full py-4 text-base font-bold"
+            style={{ backgroundColor: '#FFEA00', color: 'black' }}
+          >
+            <Camera className="h-5 w-5 mr-2" />
+            Start Recording
+          </Button>
+        )}
+        
+        {stage === 'recording' && (
+          <div className="flex justify-center gap-6">
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (currentSectionIndex > 0) {
+                  setCurrentSectionIndex(currentSectionIndex - 1);
+                }
+              }}
+              disabled={currentSectionIndex === 0 || isRecording}
+              className="h-14 w-14 rounded-full"
+            >
+              <ArrowLeft className="h-7 w-7" />
+            </Button>
+            
+            <Button
+              onClick={toggleRecording}
+              className="h-16 w-16 rounded-full"
+              style={{ 
+                backgroundColor: isRecording ? 'white' : '#FFEA00', 
+                color: isRecording ? 'red' : 'black' 
+              }}
+              disabled={!stream}
+            >
+              {isRecording ? (
+                <StopCircle className="h-8 w-8" />
+              ) : (
+                <Camera className="h-8 w-8" />
+              )}
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={handleNext}
+              disabled={isRecording || !recordings[currentSection.id]}
+              className="h-14 w-14 rounded-full"
+            >
+              {currentSectionIndex < promptSections.length - 1 ? (
+                <Play className="h-7 w-7 ml-1" />
+              ) : (
+                <Check className="h-7 w-7" />
+              )}
+            </Button>
           </div>
-        </>
-      )}
+        )}
+        
+        {stage === 'preview' && (
+          <div className="flex gap-4">
+            <Button
+              variant="outline"
+              onClick={() => setStage('recording')}
+              className="flex-1 py-3"
+            >
+              <RefreshCw className="h-5 w-5 mr-2" />
+              Retake
+            </Button>
+            
+            <Button
+              onClick={handleSubmit}
+              className="flex-1 py-3"
+              style={{ backgroundColor: '#FFEA00', color: 'black' }}
+              disabled={Object.keys(recordedBlobs).length < promptSections.length}
+            >
+              <Check className="h-5 w-5 mr-2" />
+              Post Waffle
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
