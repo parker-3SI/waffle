@@ -245,8 +245,10 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-2 gap-3">
             {/* Single Prompt Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
-                groupData.promptMode === 'single' ? 'border-primary shadow-md' : 'border-border'
+              className={`cursor-pointer border-2 transition-all rounded-lg ${
+                groupData.promptMode === 'single' 
+                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'single', promptIds: []})}
             >
@@ -254,15 +256,17 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                   <Target className="h-5 w-5" />
                 </div>
-                <h3 className="font-medium">Use one</h3>
-                <p className="text-xs text-muted-foreground">prompt weekly</p>
+                <h3 className={`font-medium ${groupData.promptMode === 'single' ? 'text-primary font-semibold' : ''}`}>Use one</h3>
+                <p className={`text-xs ${groupData.promptMode === 'single' ? 'text-primary/70' : 'text-muted-foreground'}`}>prompt weekly</p>
               </div>
             </div>
 
             {/* Rotate Prompts Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
-                groupData.promptMode === 'rotate' ? 'border-primary shadow-md' : 'border-border'
+              className={`cursor-pointer border-2 transition-all rounded-lg ${
+                groupData.promptMode === 'rotate' 
+                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'rotate', promptIds: []})}
             >
@@ -270,15 +274,17 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
                   <RotateCw className="h-5 w-5" />
                 </div>
-                <h3 className="font-medium">Rotate</h3>
-                <p className="text-xs text-muted-foreground">from selected prompts</p>
+                <h3 className={`font-medium ${groupData.promptMode === 'rotate' ? 'text-primary font-semibold' : ''}`}>Rotate</h3>
+                <p className={`text-xs ${groupData.promptMode === 'rotate' ? 'text-primary/70' : 'text-muted-foreground'}`}>from selected prompts</p>
               </div>
             </div>
 
             {/* Random Prompt Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
-                groupData.promptMode === 'random' ? 'border-primary shadow-md' : 'border-border'
+              className={`cursor-pointer border-2 transition-all rounded-lg ${
+                groupData.promptMode === 'random' 
+                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'random', promptIds: []})}
             >
@@ -293,8 +299,10 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
             {/* First Waffler Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
-                groupData.promptMode === 'firstWaffler' ? 'border-primary shadow-md' : 'border-border'
+              className={`cursor-pointer border-2 transition-all rounded-lg ${
+                groupData.promptMode === 'firstWaffler' 
+                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'firstWaffler', promptIds: []})}
             >
@@ -334,20 +342,24 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   <button 
                     key={prompt.id}
                     type="button"
-                    className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg w-full bg-transparent ${
-                      groupData.promptIds.includes(prompt.id) ? 'border-primary shadow-md' : 'border-border'
+                    className={`cursor-pointer relative border-2 transition-all rounded-lg w-full ${
+                      groupData.promptIds.includes(prompt.id) 
+                        ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                        : 'border-border bg-transparent hover:border-primary/70 hover:shadow hover:bg-primary/5'
                     }`}
                     onClick={(e) => togglePrompt(e, prompt.id)}
                   >
                     <div className="p-3 flex flex-col items-center text-center">
                       {groupData.promptIds.includes(prompt.id) && (
-                        <div className="absolute top-2 right-2 h-5 w-5 bg-primary rounded-full text-primary-foreground flex items-center justify-center">
-                          <Check className="h-3 w-3" />
+                        <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full text-primary-foreground flex items-center justify-center animate-pulse">
+                          <Check className="h-4 w-4" />
                         </div>
                       )}
                       
                       {/* Simple icons matching the prompt */}
-                      <div className="mb-1 flex justify-center">
+                      <div className={`mb-2 flex justify-center ${
+                        groupData.promptIds.includes(prompt.id) ? 'scale-125 transform transition-transform' : ''
+                      }`}>
                         {prompt.name.includes("Rose") && (
                           <span className="text-xl">🌹</span>
                         )}
@@ -377,10 +389,12 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         )}
                       </div>
 
-                      <h3 className="font-medium text-sm">{prompt.name}</h3>
+                      <h3 className={`font-medium text-sm ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
+                        {prompt.name}
+                      </h3>
                       
                       {Array.isArray(prompt.sections) && (
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className={`text-xs mt-1 ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
                           {prompt.sections.join(' / ')}
                         </p>
                       )}
