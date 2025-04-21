@@ -167,14 +167,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between sticky top-0 bg-background z-20 p-4 border-b">
-        <h2 className="text-xl font-semibold">Create a New Group</h2>
-        <DialogClose asChild>
-          <Button variant="ghost" size="icon">
-            <X className="h-4 w-4" />
-          </Button>
-        </DialogClose>
-      </div>
+      {/* Removed header since it's now in the parent page */}
 
       <div className="flex-1 overflow-y-auto touch-pan-y px-4 pt-4 pb-28 h-full">
         {validationErrors.length > 0 && (
