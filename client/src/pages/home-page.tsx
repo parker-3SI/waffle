@@ -35,8 +35,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { 
-  PlusCircle, 
-  UserPlus, 
+  PlusCircle,
   Users, 
   LogOut, 
   Plus, 
@@ -192,21 +191,12 @@ export default function HomePage() {
             Waffle
           </h1>
           
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-6 w-full">
+          {/* Action Button - Only Create Group */}
+          <div className="w-full">
             <Button 
               variant="outline"
               className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium transition-all duration-300"
-              onClick={() => setLocation("/join")}
-            >
-              <Plus className="h-5 w-5 mr-2 text-primary" />
-              Join Group
-            </Button>
-            <Button 
-              variant="outline"
-              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium transition-all duration-300"
+                text-lg font-medium transition-all duration-300 w-full"
               onClick={() => setLocation("/create-group")}
             >
               <Plus className="h-5 w-5 mr-2 text-primary" />
