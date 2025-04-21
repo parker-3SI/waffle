@@ -552,8 +552,8 @@ export default function VideoRecordPage() {
           )}
         </div>
         
-        {/* Fixed Footer - positioned within the phone frame */}
-        <div className="fixed bottom-9 left-1/2 transform -translate-x-1/2 px-3 py-2 bg-black/90 border-t border-white/10 z-50 w-[290px] rounded-b-[2rem]">
+        {/* Fixed Footer - standard positioning */}
+        <div className="fixed bottom-0 left-0 right-0 px-4 py-3 bg-black border-t border-white/10 z-50">
           {stage === 'overview' && (
             <Button
               onClick={() => setStage('recording')}
