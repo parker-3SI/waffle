@@ -24,15 +24,15 @@ export default function VideoRecordPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Check if we need to parse the query parameters
-  const [match, params] = useRoute('/group/:id/record');
-  const parsedId = params?.id ? parseInt(params.id) : groupId;
-
+  // Get the group ID from the route parameter
+  // If groupId is not available or invalid, use default fallback
+  const finalGroupId = !isNaN(groupId) ? groupId : 0;
+  
   // Log for debugging
-  console.log('VideoRecordPage: Route match:', match, 'params:', params, 'groupId:', groupId, 'parsedId:', parsedId);
-
+  console.log('VideoRecordPage: Using group ID:', finalGroupId);
+  
   // Guard against invalid group ID
-  if (!parsedId || isNaN(parsedId)) {
+  if (!finalGroupId) {
     console.log('VideoRecordPage: Invalid group ID, redirecting to home');
     setLocation('/');
     return null;
@@ -40,8 +40,8 @@ export default function VideoRecordPage() {
 
   // Fetch the group
   const { data: group, isLoading: isLoadingGroup, error: groupError } = useQuery<Group>({
-    queryKey: ['/api/groups', parsedId],
-    enabled: !!parsedId,
+    queryKey: ['/api/groups', finalGroupId],
+    enabled: !!finalGroupId,
   });
 
   // Fetch the prompt
@@ -61,7 +61,7 @@ export default function VideoRecordPage() {
       
       // Add the metadata
       formData.append('data', JSON.stringify({
-        groupId: parsedId,
+        groupId: finalGroupId,
         promptId: group?.currentPromptId,
         sections: sectionData.map(section => ({
           sectionId: section.sectionId
