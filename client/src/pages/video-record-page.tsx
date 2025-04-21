@@ -89,8 +89,8 @@ export default function VideoRecordPage() {
     },
     onSuccess: () => {
       // Invalidate the group videos query to refresh the list
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId, 'videos'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/groups', finalGroupId, 'videos'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/groups', finalGroupId] });
       
       toast({
         title: 'Video uploaded successfully',
@@ -98,7 +98,7 @@ export default function VideoRecordPage() {
       });
       
       // Redirect to the group page
-      setLocation(`/group/${parsedId}?tab=videos`);
+      setLocation(`/group/${finalGroupId}?tab=videos`);
     },
     onError: (error) => {
       console.error('Error submitting video:', error);
@@ -133,17 +133,17 @@ export default function VideoRecordPage() {
           description: `Today is not ${getDayName(group.waffleDay)} (your group's waffle day)`,
           variant: 'destructive',
         });
-        setLocation(`/group/${parsedId}`);
+        setLocation(`/group/${finalGroupId}`);
       } else if (hasPostedToday()) {
         toast({
           title: 'Already posted',
           description: 'You have already posted your waffle for today',
           variant: 'destructive',
         });
-        setLocation(`/group/${parsedId}`);
+        setLocation(`/group/${finalGroupId}`);
       }
     }
-  }, [group, isLoadingGroup, parsedId, setLocation, toast]);
+  }, [group, isLoadingGroup, finalGroupId, setLocation, toast]);
 
   // Function to parse the prompt sections
   function parsePromptSections(prompt: Prompt): { id: string; name: string; emoji: string; description?: string }[] {
@@ -182,7 +182,7 @@ export default function VideoRecordPage() {
   // Handle close
   const handleClose = () => {
     setIsRecordingOpen(false);
-    setLocation(`/group/${parsedId}`);
+    setLocation(`/group/${finalGroupId}`);
   };
 
   // Show loading state
@@ -210,7 +210,7 @@ export default function VideoRecordPage() {
           <button 
             className="px-4 py-2 rounded-md bg-primary text-black"
             style={{ backgroundColor: '#FFEA00' }}
-            onClick={() => setLocation(`/group/${parsedId}`)}
+            onClick={() => setLocation(`/group/${finalGroupId}`)}
           >
             Back to Group
           </button>
@@ -223,7 +223,7 @@ export default function VideoRecordPage() {
     <>
       {isRecordingOpen && (
         <RecordingFlow
-          groupId={parsedId}
+          groupId={finalGroupId}
           groupName={group.name}
           promptId={group.currentPromptId || 0}
           promptName={prompt.name}
