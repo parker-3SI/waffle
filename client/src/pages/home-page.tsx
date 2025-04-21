@@ -178,36 +178,33 @@ export default function HomePage() {
   return (
     <PageLayout>
       <div className="p-4 space-y-6 pb-16">
-        {/* Header with Waffle Logo and Definition */}
-        <div className="flex flex-col items-center mb-8">
-          {/* Waffle Text */}
-          <h1 className="text-6xl font-bold mb-8" style={{ color: '#FFEA00' }}>
-            Waffle
-          </h1>
-          
+        {/* Header with Waffle Definition */}
+        <div className="flex flex-col items-center mb-5">
           {/* Waffle Definition */}
-          <div className="text-center mb-8">
-            <p className="text-xl mb-1" style={{ color: '#FFEA00' }}>waffle (verb):</p>
-            <p className="text-xl mb-1" style={{ color: '#FFEA00' }}>to talk at length, especially</p>
-            <p className="text-xl" style={{ color: '#FFEA00' }}>in a friendly or informal way</p>
+          <div className="text-center mb-5">
+            <p className="text-lg mb-1">
+              <span style={{ color: '#FFEA00', fontWeight: 'bold' }}>waffle</span> <span style={{ color: '#FFEA00' }}>(verb):</span>
+            </p>
+            <p className="text-lg mb-1" style={{ color: '#FFEA00' }}>to talk at length, especially</p>
+            <p className="text-lg" style={{ color: '#FFEA00' }}>in a friendly or informal way</p>
           </div>
           
           {/* Action Button - Only Create Group */}
-          <div className="w-full max-w-md mx-auto mt-4">
+          <div className="w-full max-w-sm mx-auto">
             <Button 
-              className="w-full py-6 border-2 bg-primary text-black hover:bg-primary/90
-                font-semibold text-lg transition-all duration-300"
+              className="w-full py-3 border-2 bg-primary text-black hover:bg-primary/90
+                font-semibold text-base transition-all duration-300"
               style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
               onClick={() => setLocation("/create-group")}
             >
-              <Plus className="h-5 w-5 mr-2 text-black" />
+              <Plus className="h-4 w-4 mr-2 text-black" />
               Create Group
             </Button>
           </div>
         </div>
         
         {/* Groups List */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           {sortedGroups.map((group) => {
             const isToday = isWaffleDay(group.waffleDay);
             const unwatchedCount = getUnwatchedCount(group);
@@ -219,11 +216,11 @@ export default function HomePage() {
               <div 
                 key={group.id} 
                 className={`border-2 ${needsAction ? 'border-primary waffle-selection' : 'border-primary/30'} 
-                  rounded-xl p-4 hover:border-primary cursor-pointer transition-all duration-300
+                  rounded-xl p-3 hover:border-primary cursor-pointer transition-all duration-300
                   ${!needsAction && 'hover:shadow-[0_0_15px_rgba(255,215,0,0.15)]'}`}
                 style={{ 
                   borderColor: needsAction ? '#FFEA00' : 'rgba(255, 234, 0, 0.3)',
-                  minHeight: '120px', // Fixed height for uniform sizing
+                  minHeight: '90px', // Reduced height for more compact design
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between'
@@ -231,10 +228,10 @@ export default function HomePage() {
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
                 {/* First row: Camera, Group Name, Waffle Day - all vertically centered */}
-                <div className="flex items-center mb-3">
+                <div className="flex items-center mb-2">
                   {/* Left: Camera Button */}
                   <button
-                    className={`w-12 h-12 mr-3 relative rounded-xl z-10 border-2 flex-shrink-0
+                    className={`w-10 h-10 mr-3 relative rounded-lg z-10 border-2 flex-shrink-0
                       ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer waffle-glow'}
                       transition-all duration-300`}
                     style={{ 
@@ -263,7 +260,7 @@ export default function HomePage() {
                   >
                     <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
                       <Camera 
-                        size={24} 
+                        size={20} 
                         style={{ color: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)' }} 
                       />
                     </div>
