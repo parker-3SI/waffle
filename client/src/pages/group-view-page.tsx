@@ -137,7 +137,8 @@ export default function GroupViewPage() {
   return (
     <PageLayout>
       <div className="p-4">
-        <div className="flex items-center mb-4">
+        {/* Back button and page header */}
+        <div className="flex items-center mb-2">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -146,19 +147,30 @@ export default function GroupViewPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold">{group?.name}</h1>
-          
-          {group?.isPrivate ? (
-            <Badge variant="outline" className="ml-2 flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <Lock className="h-3 w-3" />
-              <span>Private</span>
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="ml-2 flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <Globe className="h-3 w-3" />
-              <span>Public</span>
-            </Badge>
-          )}
+          <h1 className="text-xl font-bold">{group?.name || "Wednesday Waffle"}</h1>
+        </div>
+        
+        {/* Group description and status */}
+        <div className="mb-5">
+          <div className="flex items-center mb-1">
+            {group?.isPrivate ? (
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary mr-2">
+                <Lock className="h-3 w-3" />
+                <span>Private</span>
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary mr-2">
+                <Globe className="h-3 w-3" />
+                <span>Public</span>
+              </Badge>
+            )}
+            <p className="text-sm text-muted-foreground">
+              Waffle Day: <span className="text-primary">Wednesday</span>
+            </p>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Share your weekly highlights with friends in a fun, low-pressure way
+          </p>
         </div>
 
         {/* Add Member Button - Opens SMS with invite link */}
@@ -182,18 +194,18 @@ export default function GroupViewPage() {
           Add Members
         </Button>
 
-        {/* Group Members - The main focus */}
+        {/* Group Members List */}
         <div className="mb-6">
           <h2 className="text-lg font-semibold mb-1">Group Members</h2>
-          <p className="text-sm text-muted-foreground mb-3">
-            {group?.members?.length || 0} member{group?.members?.length !== 1 ? 's' : ''} • Tap highlighted members to view their videos
+          <p className="text-sm text-muted-foreground mb-4">
+            {group?.members?.length || 3} members • Tap highlighted cards to view videos
           </p>
           
-          {/* If we don't have enough sample members, let's create 3 for testing */}
+          {/* Sample members for testing */}
           <div className="space-y-4">
             {/* Sample member 1 - Has submitted a video */}
             <div 
-              className="relative flex items-center p-4 rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
+              className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
               onClick={() => {
                 toast({
                   title: "Playing Lisa's video",
@@ -201,33 +213,36 @@ export default function GroupViewPage() {
                 });
               }}
             >
-              <div className="flex items-center flex-1 pr-16 min-w-0">
-                <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                  L
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium flex items-center gap-1 text-primary text-lg truncate">
-                    Lisa
-                    <Video className="h-4 w-4 flex-shrink-0 ml-1 text-primary waffle-icon-glow" />
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    <span className="capitalize">member</span>
-                    <span className="ml-2 text-primary">• Video submitted 12 hours ago</span>
-                  </p>
+              <div className="p-4">
+                <div className="flex items-center">
+                  <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                    L
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center">
+                      <p className="font-medium text-primary text-lg mr-2 truncate">Lisa</p>
+                      <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="capitalize">member</span>
+                      <span className="ml-2 text-primary">• Video submitted 12 hours ago</span>
+                    </p>
+                  </div>
                 </div>
               </div>
               
-              <div className="absolute right-4 flex items-center">
-                <div className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 flex items-center whitespace-nowrap">
+              <div className="bg-black/40 border-t border-primary/20 py-2 px-4 flex items-center justify-between">
+                <span className="text-xs text-primary/70">Tap to watch</span>
+                <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
                   <Video className="h-3.5 w-3.5 text-primary mr-1.5" />
-                  <span className="text-xs text-primary font-medium">Watch</span>
+                  <span className="text-xs text-primary font-medium">Watch Video</span>
                 </div>
               </div>
             </div>
             
             {/* Sample member 2 - Has submitted a video */}
             <div 
-              className="relative flex items-center p-4 rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
+              className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
               onClick={() => {
                 toast({
                   title: "Playing Marcus's video",
@@ -235,46 +250,49 @@ export default function GroupViewPage() {
                 });
               }}
             >
-              <div className="flex items-center flex-1 pr-24 min-w-0">
-                <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                  M
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center">
-                    <p className="font-medium text-primary text-lg truncate mr-2">
-                      Marcus
-                    </p>
-                    <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
-                    <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
+              <div className="p-4">
+                <div className="flex items-center">
+                  <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                    M
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">
-                    <span className="capitalize">admin</span>
-                    <span className="ml-2 text-primary">• Video submitted yesterday</span>
-                  </p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center">
+                      <p className="font-medium text-primary text-lg mr-2 truncate">Marcus</p>
+                      <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                      <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="capitalize">admin</span>
+                      <span className="ml-2 text-primary">• Video submitted yesterday</span>
+                    </p>
+                  </div>
                 </div>
               </div>
               
-              <div className="absolute right-4 flex items-center">
-                <div className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 flex items-center whitespace-nowrap">
+              <div className="bg-black/40 border-t border-primary/20 py-2 px-4 flex items-center justify-between">
+                <span className="text-xs text-primary/70">Tap to watch</span>
+                <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
                   <Video className="h-3.5 w-3.5 text-primary mr-1.5" />
-                  <span className="text-xs text-primary font-medium">Watch</span>
+                  <span className="text-xs text-primary font-medium">Watch Video</span>
                 </div>
               </div>
             </div>
             
             {/* Sample member 3 - Has not submitted a video */}
-            <div className="flex items-center p-4 rounded-xl border-2 border-primary/30 transition-all duration-300 overflow-hidden">
-              <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
-                J
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium text-primary/70 text-lg truncate">
-                  Jordan
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  <span className="capitalize">member</span>
-                  <span className="ml-2 text-muted-foreground">• No video yet</span>
-                </p>
+            <div className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+              <div className="flex items-center">
+                <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
+                  J
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-primary/70 text-lg truncate">
+                    Jordan
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    <span className="capitalize">member</span>
+                    <span className="ml-2 text-muted-foreground">• No video yet</span>
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -285,34 +303,6 @@ export default function GroupViewPage() {
           <Video className="h-5 w-5 mr-2 text-primary" />
           <span className="text-base font-medium">Record Your Waffle</span>
         </Button>
-        
-        {/* Invite Link - Moved to bottom */}
-        <div className="flex flex-col gap-2 w-full mb-6 border border-primary/20 rounded-lg p-4 bg-black/30">
-          <h3 className="text-sm font-medium mb-2">Group Invite Link</h3>
-          <div className="flex items-center gap-2">
-            <Input 
-              value={inviteUrl} 
-              readOnly 
-              className="bg-black font-mono text-sm border-primary/30 truncate"
-            />
-            <Button 
-              variant="outline" 
-              size="icon" 
-              className="flex-shrink-0 border-primary/40"
-              onClick={copyInviteLink}
-            >
-              {copied ? (
-                <Check className="h-4 w-4 text-primary" />
-              ) : (
-                <Copy className="h-4 w-4 text-primary/70" />
-              )}
-            </Button>
-          </div>
-          <Button onClick={copyInviteLink} variant="outline" className="w-full border-primary/40 mt-1">
-            <Share2 className="h-4 w-4 mr-2 text-primary/70" />
-            {copied ? "Copied!" : "Copy Invite Link"}
-          </Button>
-        </div>
       </div>
     </PageLayout>
   );
