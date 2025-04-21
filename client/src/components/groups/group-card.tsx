@@ -168,13 +168,19 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
     }
   });
   
-  // Copy invite code to clipboard
+  // Copy invite URL to clipboard
   const copyInviteCode = () => {
     if (group.inviteCode) {
-      navigator.clipboard.writeText(group.inviteCode);
+      const baseUrl = window.location.origin;
+      const inviteUrl = `${baseUrl}/join/${group.inviteCode}`;
+      
+      navigator.clipboard.writeText(inviteUrl);
       setCopiedInvite(true);
       setTimeout(() => setCopiedInvite(false), 2000);
-      toast({ title: "Invite code copied to clipboard" });
+      toast({ 
+        title: "Invite link copied",
+        description: "Share this link to invite friends" 
+      });
     }
   };
 
@@ -268,7 +274,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                   <VideoPlayer 
                     video={{
                       ...video,
-                      prompt: video.prompt,
+                      prompt: video.promptId,
                       username: "User" // In a real app, fetch the username
                     }} 
                   />
@@ -332,22 +338,22 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
             <TabsContent value="invite" className="pt-3">
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Share this invite code with friends to let them join this group:
+                  Share this invite link with friends to let them join this group:
                 </p>
                 
                 <div className="flex gap-2">
                   <Input 
-                    value={group.inviteCode ? "••••••••••••" : "No invite code available"} 
+                    value={group.inviteCode ? `${window.location.origin}/join/•••••••` : "No invite link available"} 
                     readOnly 
-                    className="font-mono text-sm" 
+                    className="text-sm text-ellipsis" 
                   />
                   <Button size="sm" onClick={copyInviteCode} disabled={!group.inviteCode}>
-                    {copiedInvite ? "Copied!" : <Copy className="h-4 w-4" />}
+                    {copiedInvite ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 </div>
                 
                 <p className="text-xs text-muted-foreground">
-                  Anyone with this code can join your group
+                  Anyone with this link can join your group
                 </p>
               </div>
             </TabsContent>
