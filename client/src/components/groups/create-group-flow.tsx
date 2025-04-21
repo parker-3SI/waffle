@@ -19,7 +19,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Prompt } from "@shared/schema";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { DialogClose, DialogTitle } from "@/components/ui/dialog";
+import { DialogClose, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 // Type definitions
 type PromptMode = "single" | "rotate" | "random" | "firstWaffler";
@@ -175,6 +175,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
           </Button>
         </DialogClose>
       </div>
+      <DialogDescription className="sr-only">
+        Create a new Weekly Waffle group with customized prompt settings
+      </DialogDescription>
 
       <div className="overflow-y-auto -mr-2 pr-4 pb-20">
         {validationErrors.length > 0 && (
@@ -218,8 +221,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   className={`
                     border rounded-md py-2 transition-all duration-200
                     ${groupData.waffleDay === index 
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'hover:border-primary/50 hover:bg-primary/5'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-md scale-105 transform font-medium'
+                      : 'hover:border-primary/50 hover:bg-primary/5 hover:shadow'
                     }
                   `}
                   onClick={() => setGroupData({...groupData, waffleDay: index})}
