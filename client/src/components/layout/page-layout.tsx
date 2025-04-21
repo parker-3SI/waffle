@@ -17,7 +17,6 @@ const AVATAR_URLS = [
 export function PageLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const avatarUrl = AVATAR_URLS[Math.floor(Math.random() * AVATAR_URLS.length)];
-  const [location] = useLocation();
   
   return (
     <div className="flex items-center justify-center min-h-screen bg-slate-100 p-4">
@@ -82,63 +81,9 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto pb-16">
+          <main className="flex-1 overflow-y-auto">
             {children}
           </main>
-
-          {/* Mobile bottom navigation bar */}
-          <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 bg-black border-t border-gray-800 p-1.5 flex justify-around items-center w-[290px] rounded-b-[2.5rem]">
-            <Link to="/">
-              <Button 
-                variant="ghost"
-                size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
-                style={{ color: location === "/" ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
-              >
-                <Home className="h-5 w-5" />
-                <span className="text-xs">Home</span>
-              </Button>
-            </Link>
-            <Link to="/groups">
-              <Button 
-                variant="ghost"
-                size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
-                style={{ color: location.startsWith("/groups") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
-              >
-                <Users className="h-5 w-5" />
-                <span className="text-xs">Groups</span>
-              </Button>
-            </Link>
-            <Link to="/videos">
-              <Button 
-                variant="ghost"
-                size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
-                style={{ color: location.startsWith("/videos") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
-              >
-                <Video className="h-5 w-5" />
-                <span className="text-xs">Videos</span>
-              </Button>
-            </Link>
-            <Link to="/profile">
-              <Button 
-                variant="ghost"
-                size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900 relative"
-                style={{ color: location.startsWith("/profile") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
-              >
-                <User className="h-5 w-5" />
-                <span className="text-xs">Profile</span>
-                {!location.startsWith("/profile") && 
-                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFEA00] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-[#FFEA00]"></span>
-                  </span>
-                }
-              </Button>
-            </Link>
-          </nav>
         </div>
       </div>
     </div>
