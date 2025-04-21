@@ -271,7 +271,7 @@ export default function HomePage() {
                       {/* If it's waffle day and user hasn't posted, show a recording indicator */}
                       {canPost && (
                         <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
-                          flex items-center justify-center animate-[pulse_3s_ease-in-out_infinite]">
+                          flex items-center justify-center">
                           <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                       )}
@@ -313,8 +313,7 @@ export default function HomePage() {
                       {/* Notification indicator for unwatched videos */}
                       {unwatchedCount > 0 && (
                         <div className="absolute -right-1 -top-1 bg-red-600 text-white w-5 h-5 rounded-full 
-                          flex items-center justify-center text-xs font-bold z-10
-                          animate-[pulse_3s_ease-in-out_infinite]">
+                          flex items-center justify-center text-xs font-bold z-10">
                           {unwatchedCount}
                         </div>
                       )}
