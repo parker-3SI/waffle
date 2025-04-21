@@ -14,15 +14,7 @@ import {
   CardHeader, 
   CardTitle 
 } from "@/components/ui/card";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from "@/components/ui/dialog";
+// Removed dialog imports to favor direct page flow
 import { 
   Tabs, 
   TabsContent, 
@@ -242,48 +234,31 @@ export default function GroupViewPage() {
                 )}
               </CardContent>
               <CardFooter>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full">
-                      <Share2 className="h-4 w-4 mr-2" />
-                      Invite More Friends
+                <div className="flex flex-col gap-2 w-full">
+                  <div className="flex items-center gap-2">
+                    <Input 
+                      value={inviteUrl} 
+                      readOnly 
+                      className="bg-muted/50 font-mono text-sm"
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="icon" 
+                      className="flex-shrink-0"
+                      onClick={copyInviteLink}
+                    >
+                      {copied ? (
+                        <Check className="h-4 w-4 text-primary" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
                     </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Invite to {group?.name}</DialogTitle>
-                      <DialogDescription>
-                        Share this link with friends to invite them to join your group
-                      </DialogDescription>
-                    </DialogHeader>
-                    
-                    <div className="flex items-center gap-2 mt-2">
-                      <Input 
-                        value={inviteUrl} 
-                        readOnly 
-                        className="bg-muted/50 font-mono text-sm"
-                      />
-                      <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="flex-shrink-0"
-                        onClick={copyInviteLink}
-                      >
-                        {copied ? (
-                          <Check className="h-4 w-4 text-primary" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                    
-                    <DialogFooter className="mt-4">
-                      <Button onClick={copyInviteLink} className="w-full">
-                        {copied ? "Copied!" : "Copy Invite Link"}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                  </div>
+                  <Button onClick={copyInviteLink} className="w-full">
+                    <Share2 className="h-4 w-4 mr-2" />
+                    {copied ? "Copied!" : "Copy Invite Link"}
+                  </Button>
+                </div>
               </CardFooter>
             </Card>
           </TabsContent>

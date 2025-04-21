@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy, Check, Lock, Globe } from "lucide-react";
+import { useLocation } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
@@ -75,27 +76,14 @@ export function GroupCardSkeleton() {
 
 export function GroupCard({ group }: { group: GroupWithMembership }) {
   const { toast } = useToast();
-  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-  const [promptsDialogOpen, setPromptsDialogOpen] = useState(false);
-  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  // Using direct navigation instead of dialogs
   const [copiedInvite, setCopiedInvite] = useState(false);
-  
-  // Fetch group details including members and current prompt
-  const { data: groupDetails, isLoading: isLoadingDetails } = useQuery<GroupWithMembership>({
-    queryKey: [`/api/groups/${group.id}`],
-    enabled: group.isMember && showDetailsDialog
-  });
+  const [_, setLocation] = useLocation();
   
   // Fetch videos for this group
   const { data: videos, isLoading: isLoadingVideos } = useQuery<Video[]>({
     queryKey: [`/api/videos/group/${group.id}`],
     enabled: group.isMember,
-  });
-  
-  // Fetch prompts for selection
-  const { data: prompts } = useQuery<Prompt[]>({
-    queryKey: [`/api/groups/${group.id}/prompts`],
-    enabled: promptsDialogOpen && group.isAdmin,
   });
   
   // Join group mutation
@@ -216,7 +204,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                   variant="outline" 
                   size="sm"
                   className="h-7 px-2 text-xs"
-                  onClick={() => setShowDetailsDialog(true)}
+                  onClick={() => setLocation(`/group/${group.id}`)}
                 >
                   <Users className="h-3.5 w-3.5" />
                 </Button>
@@ -226,7 +214,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                     variant="outline" 
                     size="sm"
                     className="h-7 px-2 text-xs"
-                    onClick={() => setPromptsDialogOpen(true)}
+                    onClick={() => setLocation(`/group/${group.id}?tab=settings`)}
                   >
                     <Settings className="h-3.5 w-3.5" />
                   </Button>
