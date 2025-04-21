@@ -182,7 +182,7 @@ export default function HomePage() {
           {/* Waffle Logo Grid */}
           <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6">
             {[...Array(9)].map((_, i) => (
-              <div key={i} className="bg-primary rounded-md"></div>
+              <div key={i} className="bg-primary rounded-lg"></div>
             ))}
           </div>
           
@@ -195,7 +195,7 @@ export default function HomePage() {
           <div className="w-full">
             <Button 
               variant="outline"
-              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
+              className="py-4 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
                 text-lg font-medium transition-all duration-300 w-full"
               onClick={() => setLocation("/create-group")}
             >
@@ -218,16 +218,16 @@ export default function HomePage() {
               <div 
                 key={group.id} 
                 className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/30'} 
-                  rounded-3xl p-4 hover:border-primary cursor-pointer transition-all duration-500
-                  ${needsAction ? 'shadow-[0_0_6px_rgba(255,234,0,0.25)]' : 'hover:shadow-[0_0_4px_rgba(255,234,0,0.15)]'}`}
+                  rounded-[32px] p-5 hover:border-primary cursor-pointer transition-all duration-300
+                  ${needsAction ? 'border-primary' : 'border-primary/40'}`}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
                 <div className="flex justify-between items-center">
                   <div className="flex items-center">
                     {/* Group Icon (Waffle Logo) - Clickable to record */}
                     <button
-                      className={`w-14 h-14 mr-4 relative rounded-lg z-10
-                        ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer hover:border-primary'}
+                      className={`w-14 h-14 mr-4 relative rounded-xl z-10 border-2
+                        ${!canPost ? 'cursor-not-allowed border-primary/40' : 'cursor-pointer border-primary hover:border-primary'}
                         transition-all duration-300`}
                       onClick={(e) => {
                         e.stopPropagation(); // Prevent triggering parent div's onClick
@@ -250,11 +250,11 @@ export default function HomePage() {
                         }
                       }}
                     >
-                      <div className="flex items-center justify-center w-full h-full bg-black rounded-lg border border-primary/30">
+                      <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
                         {canPost ? (
-                          <Camera size={32} className="text-primary" />
+                          <Camera size={28} className="text-primary" />
                         ) : (
-                          <Camera size={32} className="text-primary/40" />
+                          <Camera size={28} className="text-primary/40" />
                         )}
                       </div>
                       
@@ -285,7 +285,7 @@ export default function HomePage() {
                     {/* User/Day badge */}
                     <div className={`rounded-full 
                       ${isToday ? 'bg-primary' : 'bg-primary/30'} 
-                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold transition-all duration-300`}>
+                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold`}>
                       <span>{getDayName(group.waffleDay)}</span>
                     </div>
                     
@@ -310,7 +310,7 @@ export default function HomePage() {
                     </div>
                     
                     {/* Day text below bookmark */}
-                    <div className={`text-sm font-bold mt-1 transition-all duration-500
+                    <div className={`text-sm font-bold mt-1
                       ${isToday ? 'text-primary' : 'text-primary/50'}`}>
                       {isToday ? 'Today!' : `in ${getDaysUntilWaffle(group.waffleDay)} days`}
                     </div>

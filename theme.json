@@ -1,6 +1,6 @@
 {
   "variant": "vibrant",
-  "primary": "#FFFF00",
+  "primary": "#FFD700",
   "appearance": "dark",
-  "radius": 0.75
+  "radius": 1
 }
