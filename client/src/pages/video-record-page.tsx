@@ -159,18 +159,8 @@ export default function VideoRecordPage() {
           if (videoRef.current) {
             videoRef.current.srcObject = mediaStream;
           }
-          
-          toast({
-            title: "Camera access granted",
-            description: "You can now record your video"
-          });
         } catch (error) {
           console.error('Error accessing camera:', error);
-          toast({
-            title: "Camera access denied",
-            description: "Please allow camera access to record videos",
-            variant: "destructive"
-          });
         }
       }
     }
@@ -185,6 +175,25 @@ export default function VideoRecordPage() {
     };
   }, [stage, stream, toast]);
   
+  // Check supported MIME types for MediaRecorder
+  const getSupportedMimeType = () => {
+    const types = [
+      'video/webm',
+      'video/webm;codecs=vp8',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=h264',
+      'video/mp4',
+      'video/mp4;codecs=h264'
+    ];
+    
+    for (const type of types) {
+      if (MediaRecorder.isTypeSupported(type)) {
+        return type;
+      }
+    }
+    return '';
+  };
+  
   // Handle starting/stopping recording
   const toggleRecording = () => {
     if (isRecording) {
@@ -195,33 +204,40 @@ export default function VideoRecordPage() {
     } else {
       // Start recording
       if (stream) {
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        const chunks: BlobPart[] = [];
-        
-        recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) {
-            chunks.push(e.data);
-          }
-        };
-        
-        recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
+        try {
+          const mimeType = getSupportedMimeType();
+          const options = mimeType ? { mimeType } : undefined;
+          const recorder = new MediaRecorder(stream, options);
+          const chunks: BlobPart[] = [];
           
-          // Save recording for current section
-          const sectionId = promptSections[currentSectionIndex].id;
-          setRecordings(prev => ({ ...prev, [sectionId]: url }));
-          setRecordedBlobs(prev => ({ ...prev, [sectionId]: blob }));
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) {
+              chunks.push(e.data);
+            }
+          };
           
-          // Clean up
-          chunks.length = 0;
-          setIsRecording(false);
-        };
-        
-        // Start recording
-        recorder.start();
-        mediaRecorderRef.current = recorder;
-        setIsRecording(true);
+          recorder.onstop = () => {
+            // Default to webm, but the browser will figure out the correct format
+            const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            
+            // Save recording for current section
+            const sectionId = promptSections[currentSectionIndex].id;
+            setRecordings(prev => ({ ...prev, [sectionId]: url }));
+            setRecordedBlobs(prev => ({ ...prev, [sectionId]: blob }));
+            
+            // Clean up
+            chunks.length = 0;
+            setIsRecording(false);
+          };
+          
+          // Request data every second to ensure we get data even if stop fails
+          recorder.start(1000);
+          mediaRecorderRef.current = recorder;
+          setIsRecording(true);
+        } catch (error) {
+          console.error('Error starting recorder:', error);
+        }
       }
     }
   };
