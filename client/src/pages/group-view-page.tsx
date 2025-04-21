@@ -66,6 +66,28 @@ export default function GroupViewPage() {
     enabled: !!id // Only run the query if we have an ID
   });
   
+  // Fetch group videos
+  const { data: videos } = useQuery({
+    queryKey: [`/api/groups/${id}/videos`],
+    queryFn: async () => {
+      console.log("Fetching videos for group:", id);
+      try {
+        const res = await fetch(`/api/groups/${id}/videos`);
+        if (!res.ok) {
+          console.error("Failed to fetch group videos:", await res.text());
+          return [];
+        }
+        const videoData = await res.json();
+        console.log("Group videos:", videoData);
+        return videoData;
+      } catch (error) {
+        console.error("Error fetching videos:", error);
+        return [];
+      }
+    },
+    enabled: !!id
+  });
+  
   // Update the tab parameter when location changes
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -244,7 +266,9 @@ export default function GroupViewPage() {
         {/* Actual group members from database */}
         <div className="space-y-4 mb-6">
           {group?.members?.map((member: any) => {
-            const hasVideo = false; // In a real app, we would check if this member has videos
+            // Check if this member has uploaded any videos
+            const memberVideos = videos?.filter((video: any) => video.userId === member.userId) || [];
+            const hasVideo = memberVideos.length > 0;
             const isCurrentUser = user?.id === member.userId;
             const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
             const initial = displayName.charAt(0);
