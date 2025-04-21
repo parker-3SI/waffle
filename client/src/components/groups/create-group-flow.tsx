@@ -9,7 +9,9 @@ import React, { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronLeft, Target, RotateCw, Dice1, Trophy, X, AlertCircle } from "lucide-react";
+import { Check, ChevronLeft, Target, RotateCw, Dice1, Trophy, X, 
+  AlertCircle, Flower2, TrendingUp, TrendingDown, Candy, Heart, 
+  Lightbulb, MessageSquare } from "lucide-react";
 
 // UI Components
 import { Button } from "@/components/ui/button";
@@ -217,7 +219,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   key={day}
                   type="button"
                   className={`
-                    border rounded-md py-2 transition-all duration-200
+                    border rounded-md py-2 transition-all duration-200 text-sm
                     ${groupData.waffleDay === index 
                       ? 'bg-primary text-primary-foreground border-primary shadow-md scale-110 transform font-semibold'
                       : 'hover:border-primary/70 hover:bg-primary/10 hover:shadow'
@@ -362,7 +364,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <p className="text-sm text-muted-foreground">Loading prompts...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto scrollbar-hide pb-2">
+              <div className="grid grid-cols-2 gap-3 pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
                   <button 
                     key={prompt.id}
@@ -381,39 +383,49 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         </div>
                       )}
                       
-                      {/* Simple icons matching the prompt */}
-                      <div className={`mb-2 flex justify-center ${
+                      {/* Monochrome icons matching the prompt */}
+                      <div className={`mb-2 ${
                         groupData.promptIds.includes(prompt.id) 
-                        ? 'scale-125 transform transition-transform shadow-[0_0_8px_rgba(255,215,0,0.4)] rounded-full p-2 bg-primary/20' 
-                        : 'p-2'
+                        ? 'scale-110 transform transition-transform' 
+                        : ''
                       }`}>
-                        {prompt.name.includes("Rose") && (
-                          <span className="text-xl">🌹</span>
-                        )}
-                        {(prompt.name.includes("High") || prompt.name.includes("Highlight")) && (
-                          <span className="text-xl">🏔️</span>
-                        )}
-                        {prompt.name.includes("Sweet") && (
-                          <span className="text-xl">🍬</span>
-                        )}
-                        {prompt.name.includes("Win") && (
-                          <span className="text-xl">🏆</span>
-                        )}
-                        {prompt.name.includes("Grateful") && (
-                          <span className="text-xl">❤️</span>
-                        )}
-                        {prompt.name.includes("Learned") && (
-                          <span className="text-xl">🧠</span>
-                        )}
-                        {!prompt.name.includes("Rose") && 
-                         !prompt.name.includes("High") && 
-                         !prompt.name.includes("Highlight") && 
-                         !prompt.name.includes("Sweet") && 
-                         !prompt.name.includes("Win") && 
-                         !prompt.name.includes("Grateful") && 
-                         !prompt.name.includes("Learned") && (
-                          <span className="text-xl">📝</span>
-                        )}
+                        <div className={`h-10 w-10 rounded-full ${
+                          groupData.promptIds.includes(prompt.id)
+                            ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
+                            : 'bg-primary/10 text-primary'
+                        } flex items-center justify-center transition-all duration-300`}>
+                          {prompt.name.includes("Rose") && (
+                            <Flower2 className="h-5 w-5" />
+                          )}
+                          {(prompt.name.includes("High") || prompt.name.includes("Highlight")) && (
+                            <TrendingUp className="h-5 w-5" />
+                          )}
+                          {prompt.name.includes("Low") && (
+                            <TrendingDown className="h-5 w-5" />
+                          )}
+                          {prompt.name.includes("Sweet") && (
+                            <Candy className="h-5 w-5" />
+                          )}
+                          {prompt.name.includes("Win") && (
+                            <Trophy className="h-5 w-5" />
+                          )}
+                          {prompt.name.includes("Grateful") && (
+                            <Heart className="h-5 w-5" />
+                          )}
+                          {prompt.name.includes("Learned") && (
+                            <Lightbulb className="h-5 w-5" />
+                          )}
+                          {!prompt.name.includes("Rose") && 
+                           !prompt.name.includes("High") && 
+                           !prompt.name.includes("Highlight") && 
+                           !prompt.name.includes("Low") && 
+                           !prompt.name.includes("Sweet") && 
+                           !prompt.name.includes("Win") && 
+                           !prompt.name.includes("Grateful") && 
+                           !prompt.name.includes("Learned") && (
+                            <MessageSquare className="h-5 w-5" />
+                          )}
+                        </div>
                       </div>
 
                       <h3 className={`font-medium text-sm ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
