@@ -1,24 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import RecordingFlow from '@/components/video/recording-flow';
+import RecordingFlow, { PromptSection, VideoSectionData } from '@/components/video/recording-flow';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
 import { Group, Prompt } from '@shared/schema';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PageLayout } from '@/components/layout/page-layout';
-
-// Promise return type for async wrapper
-type AsyncReturnType<T extends (...args: any) => Promise<any>> = 
-  T extends (...args: any) => Promise<infer R> ? R : any;
-
-// Type definitions
-type PromptSection = {
-  id: string;
-  name: string;
-  emoji: string;
-  description?: string;
-};
 
 /**
  * VideoRecordPage - Handles the video recording flow
@@ -51,7 +39,7 @@ export default function VideoRecordPage() {
   
   // Video upload mutation
   const { mutate: submitVideo } = useMutation({
-    mutationFn: async (sectionData: any[]) => {
+    mutationFn: async (sectionData: VideoSectionData[]) => {
       const formData = new FormData();
       
       // Add metadata
@@ -171,7 +159,7 @@ export default function VideoRecordPage() {
       promptName={prompt.name}
       promptSections={getPromptSections(prompt)}
       onClose={handleClose}
-      onSubmit={async (data: any[]) => {
+      onSubmit={async (data: VideoSectionData[]) => {
         return new Promise<void>((resolve, reject) => {
           try {
             submitVideo(data);
