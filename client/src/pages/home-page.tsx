@@ -72,7 +72,7 @@ type HandPreference = 'right' | 'left';
 export default function HomePage() {
   const { user } = useAuth();
   const [_, setLocation] = useLocation();
-  const [joinDialogOpen, setJoinDialogOpen] = useState(false);
+  // Removed dialog state for direct navigation
   // Get settings from global context
   const { handPreference } = useSettings();
   const { toast } = useToast();
@@ -177,7 +177,7 @@ export default function HomePage() {
             <Button 
               variant="outline"
               className="px-4 py-2 rounded-full shadow-sm border-amber-400 hover:bg-amber-50 text-amber-700"
-              onClick={() => setJoinDialogOpen(true)}
+              onClick={() => setLocation("/join")}
             >
               <UserPlus className="h-4 w-4 mr-2" />
               Join Group
@@ -273,8 +273,6 @@ export default function HomePage() {
         
         {/* No bottom action buttons anymore since they're at the top */}
         
-        {/* Join Group Dialog */}
-        <JoinGroupDialog open={joinDialogOpen} onOpenChange={setJoinDialogOpen} />
       </div>
     </PageLayout>
   );
@@ -282,116 +280,4 @@ export default function HomePage() {
 
 
 
-function JoinGroupDialog({ 
-  open, 
-  onOpenChange 
-}: { 
-  open: boolean; 
-  onOpenChange: (open: boolean) => void 
-}) {
-  const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = useState("");
-  
-  // Fetch all available groups the user is not already a member of
-  const { data: availableGroups, isLoading: isLoadingGroups } = useQuery<GroupWithMembership[]>({
-    queryKey: ['/api/groups'],
-    select: (data) => data.filter(group => !group.isMember)
-  });
-
-  // Filtered groups based on search term
-  const filteredGroups = availableGroups?.filter(group => {
-    // Filter by search term
-    if (!searchTerm) return true;
-    return group.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-           (group.description && group.description.toLowerCase().includes(searchTerm.toLowerCase()));
-  }) || [];
-
-  // Join group mutation
-  const joinMutation = useMutation({
-    mutationFn: async (groupId: number) => {
-      return await apiRequest("POST", `/api/groups/${groupId}/join`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
-      toast({ title: "Successfully joined group" });
-      onOpenChange(false);
-    },
-    onError: () => {
-      toast({ 
-        title: "Failed to join group", 
-        variant: "destructive" 
-      });
-    }
-  });
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-xl mx-auto">
-        <DialogHeader>
-          <DialogTitle>Join a group</DialogTitle>
-          <DialogDescription>
-            Browse available groups and join ones that interest you
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div className="space-y-4">
-          <div className="relative">
-            <Input
-              placeholder="Search groups..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pr-10"
-            />
-            {searchTerm && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="absolute right-0 top-0 h-full" 
-                onClick={() => setSearchTerm("")}
-              >
-                ✕
-              </Button>
-            )}
-          </div>
-          
-          <div className="max-h-[400px] overflow-y-auto space-y-4 scrollbar-hide">
-            {isLoadingGroups ? (
-              <div className="flex justify-center items-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : filteredGroups.length > 0 ? (
-              filteredGroups.map(group => (
-                <div key={group.id} className="border rounded-lg p-4 space-y-2">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-medium">{group.name}</h3>
-                      <p className="text-sm text-muted-foreground">{group.description || 'No description'}</p>
-                    </div>
-                    <Button 
-                      size="sm" 
-                      onClick={() => joinMutation.mutate(group.id)}
-                      disabled={joinMutation.isPending}
-                    >
-                      <UserPlus className="h-4 w-4 mr-1" />
-                      Join
-                    </Button>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                {searchTerm ? 'No groups match your search' : 'No groups available'}
-              </div>
-            )}
-          </div>
-        </div>
-        
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// Join page now handles this functionality
