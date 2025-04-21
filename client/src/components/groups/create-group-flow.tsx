@@ -364,7 +364,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <p className="text-sm text-muted-foreground">Loading prompts...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 pb-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
                   <button 
                     key={prompt.id}
@@ -428,13 +428,13 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         </div>
                       </div>
 
-                      <h3 className={`font-medium text-xs ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
+                      <h3 className={`font-medium text-xs break-words w-24 mx-auto ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
                         {prompt.name}
                       </h3>
                       
-                      {Array.isArray(prompt.sections) && (
-                        <p className={`text-xs mt-1 truncate max-w-[120px] ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
-                          {prompt.sections.join(' / ')}
+                      {Array.isArray(prompt.sections) && prompt.sections.length > 0 && (
+                        <p className={`text-[10px] mt-1 break-words w-24 mx-auto line-clamp-2 ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
+                          {prompt.sections[0]}
                         </p>
                       )}
                     </div>
