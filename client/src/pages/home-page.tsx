@@ -188,15 +188,16 @@ export default function HomePage() {
           </div>
           
           {/* Waffle Text */}
-          <h1 className="text-primary text-5xl font-bold mb-6">
+          <h1 className="text-5xl font-bold mb-6" style={{ color: '#FFEA00' }}>
             Waffle
           </h1>
           
           {/* Action Button - Only Create Group */}
           <div className="w-full">
             <Button 
-              className="w-full py-5 bg-primary text-black hover:bg-primary/90 border-2 border-primary
+              className="w-full py-5 border-2 bg-primary text-black hover:bg-primary/90
                 font-semibold text-lg transition-all duration-300"
+              style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
               onClick={() => setLocation("/create-group")}
             >
               <Plus className="h-5 w-5 mr-2 text-black" />
@@ -220,100 +221,122 @@ export default function HomePage() {
                 className={`border-2 ${needsAction ? 'border-primary waffle-selection' : 'border-primary/30'} 
                   rounded-xl p-4 hover:border-primary cursor-pointer transition-all duration-300
                   ${!needsAction && 'hover:shadow-[0_0_15px_rgba(255,215,0,0.15)]'}`}
+                style={{ borderColor: needsAction ? '#FFEA00' : 'rgba(255, 234, 0, 0.3)' }}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center">
-                    {/* Group Icon (Waffle Logo) - Clickable to record */}
-                    <button
-                      className={`w-14 h-14 mr-4 relative rounded-xl z-10 border-2
-                        ${!canPost ? 'cursor-not-allowed border-primary/40' : 'cursor-pointer border-primary hover:border-primary waffle-glow'}
-                        transition-all duration-300`}
-                      onClick={(e) => {
-                        e.stopPropagation(); // Prevent triggering parent div's onClick
-                        if (canPost) {
-                          toast({ 
-                            title: `Recording for ${group.name}`,
-                            description: `Using prompt: ${group.promptName}`
-                          });
-                          setLocation(`/group/${group.id}?tab=record`);
-                        } else if (isToday) {
-                          toast({ 
-                            title: "Already posted",
-                            description: "You've already posted your waffle for today!"
-                          });
-                        } else {
-                          toast({ 
-                            title: "Not waffle day",
-                            description: `Waffle day is on ${getDayName(group.waffleDay)}`
-                          });
-                        }
-                      }}
-                    >
-                      <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
-                        {canPost ? (
-                          <Camera size={28} className="text-primary waffle-icon-glow" />
-                        ) : (
-                          <Camera size={28} className="text-primary/40" />
-                        )}
-                      </div>
-                      
-                      {/* If it's waffle day and user hasn't posted, show a recording indicator */}
-                      {canPost && (
-                        <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
-                          flex items-center justify-center">
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
-                        </div>
-                      )}
-                    </button>
+                <div className="flex justify-between items-start">
+                  {/* Left: Camera Button */}
+                  <button
+                    className={`w-14 h-14 mr-3 relative rounded-xl z-10 border-2 flex-shrink-0
+                      ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer waffle-glow'}
+                      transition-all duration-300`}
+                    style={{ 
+                      borderColor: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)'
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent triggering parent div's onClick
+                      if (canPost) {
+                        toast({ 
+                          title: `Recording for ${group.name}`,
+                          description: `Using prompt: ${group.promptName}`
+                        });
+                        setLocation(`/group/${group.id}?tab=record`);
+                      } else if (isToday) {
+                        toast({ 
+                          title: "Already posted",
+                          description: "You've already posted your waffle for today!"
+                        });
+                      } else {
+                        toast({ 
+                          title: "Not waffle day",
+                          description: `Waffle day is on ${getDayName(group.waffleDay)}`
+                        });
+                      }
+                    }}
+                  >
+                    <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
+                      <Camera 
+                        size={28} 
+                        style={{ color: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)' }} 
+                      />
+                    </div>
                     
-                    {/* Group Info */}
-                    <div className="flex-1">
-                      <h3 className={`text-xl font-bold mb-1
-                        ${needsAction ? 'text-primary' : 'text-primary/80'}`}>
+                    {/* Recording indicator */}
+                    {canPost && (
+                      <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
+                        flex items-center justify-center">
+                        <div className="w-2 h-2 bg-white rounded-full"></div>
+                      </div>
+                    )}
+                  </button>
+                  
+                  {/* Middle: Group Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-start mb-2">
+                      {/* Group Name */}
+                      <h3 className="text-xl font-bold truncate pr-2"
+                        style={{ color: '#FFEA00' }}>
                         {group.name}
                       </h3>
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary text-xs h-5 px-1.5">
-                          <Calendar className="h-3 w-3" />
-                          <span>{getDayName(group.waffleDay)}</span>
-                        </Badge>
-                        
-                        <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary text-xs h-5 px-1.5">
-                          {getPromptModeIcon(group.promptMode)}
-                          <span>
-                            {group.promptMode === "fixed" ? "Fixed Prompt" : 
-                             group.promptMode === "random" ? "Random Prompts" : 
-                             "First Waffler Chooses"}
-                          </span>
-                        </Badge>
+                      
+                      {/* Right: Waffle Day */}
+                      <div className="flex-shrink-0">
+                        {isToday ? (
+                          <Badge 
+                            className="bg-primary text-black font-bold"
+                            style={{ backgroundColor: '#FFEA00' }}
+                          >
+                            Today!
+                          </Badge>
+                        ) : (
+                          <Badge 
+                            variant="outline" 
+                            className="border-primary/70 bg-primary/10"
+                            style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                          >
+                            {getDayName(group.waffleDay)}
+                          </Badge>
+                        )}
                       </div>
                     </div>
-                  </div>
-                  
-                  {/* Right side with status indicators */}
-                  <div className="flex flex-col items-end">
-                    {/* Day indicator */}
-                    {isToday && (
-                      <div className="rounded-full bg-primary text-black px-3 py-1 flex items-center justify-center mb-2 font-bold text-sm">
-                        <span>Today!</span>
-                      </div>
-                    )}
                     
-                    {/* Notification indicator for unwatched videos */}
-                    {unwatchedCount > 0 && (
-                      <div className="flex items-center gap-1 text-primary">
-                        <Video className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-medium">{unwatchedCount} new</span>
-                      </div>
-                    )}
-                    
-                    {/* Post reminder if it's waffle day and user hasn't posted */}
-                    {canPost && (
-                      <Badge className="bg-primary/10 border border-primary/30 text-primary mt-1">
-                        Record today
+                    {/* Group Details */}
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {/* Prompt Setting Badge */}
+                      <Badge 
+                        variant="outline" 
+                        className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
+                        style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                      >
+                        {getPromptModeIcon(group.promptMode)}
+                        <span>
+                          {group.promptMode === "fixed" ? "Fixed Prompt" : 
+                           group.promptMode === "random" ? "Random Prompts" : 
+                           "First Waffler Chooses"}
+                        </span>
                       </Badge>
-                    )}
+                      
+                      {/* Members Count Badge */}
+                      <Badge 
+                        variant="outline" 
+                        className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
+                        style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                      >
+                        <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                        <span>{group.totalMembers} members</span>
+                      </Badge>
+                      
+                      {/* New Videos Indicator */}
+                      {unwatchedCount > 0 && (
+                        <Badge 
+                          className="flex gap-1 items-center text-xs h-5 px-1.5"
+                          style={{ color: '#FFEA00', backgroundColor: 'rgba(255, 234, 0, 0.1)', borderColor: 'rgba(255, 234, 0, 0.3)' }}
+                        >
+                          <Video className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                          <span>{unwatchedCount} new</span>
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
