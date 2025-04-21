@@ -364,81 +364,85 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <p className="text-sm text-muted-foreground">Loading prompts...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
+              <div className="grid grid-cols-2 gap-3 pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
-                  <button 
+                  <div 
                     key={prompt.id}
-                    type="button"
-                    className={`cursor-pointer relative border-2 transition-all duration-300 rounded-lg w-full ${
+                    className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
                       groupData.promptIds.includes(prompt.id) 
-                        ? 'border-primary bg-background waffle-neon-border z-10' 
-                        : 'border-border bg-transparent hover:border-primary/70 hover:shadow hover:bg-primary/5'
+                        ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
+                        : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
                     }`}
                     onClick={(e) => togglePrompt(e, prompt.id)}
                   >
-                    <div className="p-3 flex flex-col items-center text-center">
-                      {groupData.promptIds.includes(prompt.id) && (
-                        <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full text-primary-foreground flex items-center justify-center shadow-[0_0_8px_rgba(255,215,0,0.5)] border border-primary-foreground">
-                          <Check className="h-4 w-4" />
-                        </div>
-                      )}
-                      
-                      {/* Monochrome icons matching the prompt */}
-                      <div className={`mb-2 ${
-                        groupData.promptIds.includes(prompt.id) 
-                        ? 'scale-110 transform transition-transform' 
-                        : ''
-                      }`}>
-                        <div className={`h-10 w-10 rounded-full ${
-                          groupData.promptIds.includes(prompt.id)
-                            ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
-                            : 'bg-primary/10 text-primary'
-                        } flex items-center justify-center transition-all duration-300`}>
-                          {prompt.name.includes("Rose") && (
-                            <Flower2 className="h-5 w-5" />
-                          )}
-                          {(prompt.name.includes("High") || prompt.name.includes("Highlight")) && (
-                            <TrendingUp className="h-5 w-5" />
-                          )}
-                          {prompt.name.includes("Low") && (
-                            <TrendingDown className="h-5 w-5" />
-                          )}
-                          {prompt.name.includes("Sweet") && (
-                            <Candy className="h-5 w-5" />
-                          )}
-                          {prompt.name.includes("Win") && (
-                            <Trophy className="h-5 w-5" />
-                          )}
-                          {prompt.name.includes("Grateful") && (
-                            <Heart className="h-5 w-5" />
-                          )}
-                          {prompt.name.includes("Learned") && (
-                            <Lightbulb className="h-5 w-5" />
-                          )}
-                          {!prompt.name.includes("Rose") && 
-                           !prompt.name.includes("High") && 
-                           !prompt.name.includes("Highlight") && 
-                           !prompt.name.includes("Low") && 
-                           !prompt.name.includes("Sweet") && 
-                           !prompt.name.includes("Win") && 
-                           !prompt.name.includes("Grateful") && 
-                           !prompt.name.includes("Learned") && (
-                            <MessageSquare className="h-5 w-5" />
-                          )}
-                        </div>
+                    <div className="p-4 flex flex-col items-center text-center">
+                      <div className={`h-10 w-10 rounded-full ${
+                        groupData.promptIds.includes(prompt.id)
+                          ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
+                          : 'bg-primary/10 text-primary'
+                      } flex items-center justify-center mb-2 transition-all duration-300`}>
+                        {prompt.name.includes("Rose") && (
+                          <Flower2 className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {(prompt.name.includes("High") || prompt.name.includes("Highlight")) && (
+                          <TrendingUp className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {prompt.name.includes("Low") && (
+                          <TrendingDown className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {prompt.name.includes("Sweet") && (
+                          <Candy className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {prompt.name.includes("Win") && (
+                          <Trophy className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {prompt.name.includes("Grateful") && (
+                          <Heart className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {prompt.name.includes("Learned") && (
+                          <Lightbulb className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
+                        {!prompt.name.includes("Rose") && 
+                         !prompt.name.includes("High") && 
+                         !prompt.name.includes("Highlight") && 
+                         !prompt.name.includes("Low") && 
+                         !prompt.name.includes("Sweet") && 
+                         !prompt.name.includes("Win") && 
+                         !prompt.name.includes("Grateful") && 
+                         !prompt.name.includes("Learned") && (
+                          <MessageSquare className={`h-5 w-5 ${
+                            groupData.promptIds.includes(prompt.id) ? 'scale-110' : ''
+                          }`} />
+                        )}
                       </div>
-
-                      <h3 className={`font-medium text-xs break-words w-24 mx-auto ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
-                        {prompt.name}
+                      
+                      <h3 className={`font-medium ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
+                        {Array.isArray(prompt.name.split('/')) && prompt.name.split('/').length > 1 
+                          ? prompt.name.split('/')[0] 
+                          : prompt.name}
                       </h3>
                       
-                      {Array.isArray(prompt.sections) && prompt.sections.length > 0 && (
-                        <p className={`text-[10px] mt-1 break-words w-24 mx-auto line-clamp-2 ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
-                          {prompt.sections[0]}
-                        </p>
-                      )}
+                      <p className={`text-xs ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
+                        {Array.isArray(prompt.sections) && prompt.sections.length > 0 
+                          ? prompt.sections[0].split(' ')[0]
+                          : ''}
+                      </p>
                     </div>
-                  </button>
+                  </div>
                 ))}
               </div>
             )}
