@@ -198,6 +198,11 @@ export default function GroupViewPage() {
               <Users className="h-3 w-3" />
               <span>{group?.members?.length || 3} members</span>
             </Badge>
+            
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
+              <MessageSquare className="h-3 w-3" />
+              <span>Rose/Thorn Format</span>
+            </Badge>
           </div>
           
           <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
