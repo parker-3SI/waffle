@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 // import RecordingFlow, { PromptSection, VideoSectionData } from '@/components/video/recording-flow';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
 import { Group, Prompt } from '@shared/schema';
-import { ArrowLeft, Loader2, Video, Camera } from 'lucide-react';
+import { ArrowLeft, Loader2, Video, Camera, RefreshCw, StopCircle, Play, Check } from 'lucide-react';
 import { PageLayout } from '@/components/layout/page-layout';
 import { Button } from '@/components/ui/button';
 
@@ -136,6 +136,127 @@ export default function VideoRecordPage() {
   const [stage, setStage] = useState<'overview' | 'recording' | 'preview'>('overview');
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   
+  // Recording state
+  const [recordings, setRecordings] = useState<Record<string, string>>({});
+  const [recordedBlobs, setRecordedBlobs] = useState<Record<string, Blob>>({});
+  const [isRecording, setIsRecording] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  
+  // Setup camera when entering recording stage
+  useEffect(() => {
+    async function setupCamera() {
+      if (stage === 'recording' && !stream) {
+        try {
+          const mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' },
+            audio: true
+          });
+          
+          setStream(mediaStream);
+          
+          if (videoRef.current) {
+            videoRef.current.srcObject = mediaStream;
+          }
+          
+          toast({
+            title: "Camera access granted",
+            description: "You can now record your video"
+          });
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          toast({
+            title: "Camera access denied",
+            description: "Please allow camera access to record videos",
+            variant: "destructive"
+          });
+        }
+      }
+    }
+    
+    setupCamera();
+    
+    // Cleanup function
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [stage, stream, toast]);
+  
+  // Handle starting/stopping recording
+  const toggleRecording = () => {
+    if (isRecording) {
+      // Stop recording
+      if (mediaRecorderRef.current) {
+        mediaRecorderRef.current.stop();
+      }
+    } else {
+      // Start recording
+      if (stream) {
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks: BlobPart[] = [];
+        
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            chunks.push(e.data);
+          }
+        };
+        
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          
+          // Save recording for current section
+          const sectionId = promptSections[currentSectionIndex].id;
+          setRecordings(prev => ({ ...prev, [sectionId]: url }));
+          setRecordedBlobs(prev => ({ ...prev, [sectionId]: blob }));
+          
+          // Clean up
+          chunks.length = 0;
+          setIsRecording(false);
+        };
+        
+        // Start recording
+        recorder.start();
+        mediaRecorderRef.current = recorder;
+        setIsRecording(true);
+      }
+    }
+  };
+  
+  // Handle moving to next section or preview
+  const handleNext = () => {
+    // If we're recording, stop first
+    if (isRecording && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+    }
+    
+    // Move to next section or preview
+    if (currentSectionIndex < promptSections.length - 1) {
+      setCurrentSectionIndex(currentSectionIndex + 1);
+    } else {
+      // Cleanup camera before going to preview
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        setStream(null);
+      }
+      setStage('preview');
+    }
+  };
+  
+  // Handle submission
+  const handleSubmit = () => {
+    const sectionData: VideoSectionData[] = promptSections.map(section => ({
+      sectionId: section.id,
+      blob: recordedBlobs[section.id],
+      recordingUrl: recordings[section.id]
+    }));
+    
+    submitVideo(sectionData);
+  };
+  
   // Handle going back to group page
   const handleClose = () => {
     setLocation(`/group/${parsedId}`);
@@ -251,8 +372,29 @@ export default function VideoRecordPage() {
                 <p className="text-gray-400">{currentSection.description}</p>
               </div>
               
-              <div className="aspect-video bg-black/30 border border-white/10 w-full max-w-md rounded-lg mb-8 flex items-center justify-center">
-                <Video className="h-12 w-12 opacity-50" />
+              <div className="aspect-video bg-black/30 border border-white/10 w-full max-w-md rounded-lg mb-8 overflow-hidden relative">
+                {!stream ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Loader2 className="h-10 w-10 animate-spin" style={{ color: '#FFEA00' }} />
+                    <p className="text-gray-400 absolute mt-16">Accessing camera...</p>
+                  </div>
+                ) : (
+                  <>
+                    <video 
+                      ref={videoRef} 
+                      autoPlay 
+                      playsInline
+                      muted={!isRecording} 
+                      className="w-full h-full object-cover"
+                    />
+                    {isRecording && (
+                      <div className="absolute top-4 right-4 flex items-center bg-red-500 rounded-full px-3 py-1">
+                        <div className="h-2 w-2 rounded-full bg-white animate-pulse mr-1" />
+                        <span className="text-white text-xs">REC</span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
               
               <div className="flex gap-4">
@@ -263,24 +405,39 @@ export default function VideoRecordPage() {
                       setCurrentSectionIndex(currentSectionIndex - 1);
                     }
                   }}
-                  disabled={currentSectionIndex === 0}
+                  disabled={currentSectionIndex === 0 || isRecording}
                   className="h-12 w-12 rounded-full"
                 >
                   <ArrowLeft className="h-5 w-5" />
                 </Button>
                 
                 <Button
-                  onClick={() => {
-                    if (currentSectionIndex < promptSections.length - 1) {
-                      setCurrentSectionIndex(currentSectionIndex + 1);
-                    } else {
-                      setStage('preview');
-                    }
-                  }}
+                  onClick={toggleRecording}
                   className="h-14 w-14 rounded-full"
-                  style={{ backgroundColor: '#FFEA00', color: 'black' }}
+                  style={{ 
+                    backgroundColor: isRecording ? 'white' : '#FFEA00', 
+                    color: isRecording ? 'red' : 'black' 
+                  }}
+                  disabled={!stream}
                 >
-                  <Camera className="h-6 w-6" />
+                  {isRecording ? (
+                    <StopCircle className="h-6 w-6" />
+                  ) : (
+                    <Camera className="h-6 w-6" />
+                  )}
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  onClick={handleNext}
+                  disabled={isRecording || !recordings[currentSection.id]}
+                  className="h-12 w-12 rounded-full"
+                >
+                  {currentSectionIndex < promptSections.length - 1 ? (
+                    <Play className="h-5 w-5 ml-1" />
+                  ) : (
+                    <Check className="h-5 w-5" />
+                  )}
                 </Button>
               </div>
             </div>
@@ -300,8 +457,18 @@ export default function VideoRecordPage() {
                         {section.emoji} {section.name}
                       </h3>
                     </div>
-                    <div className="p-4 bg-black/20 text-center text-gray-400">
-                      Recording preview
+                    <div className="p-1 bg-black/20">
+                      {recordings[section.id] ? (
+                        <video 
+                          src={recordings[section.id]} 
+                          className="w-full h-full aspect-video object-cover" 
+                          controls
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center aspect-video p-4 text-center text-gray-400">
+                          <p>No recording available</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -317,9 +484,10 @@ export default function VideoRecordPage() {
                 </Button>
                 
                 <Button
-                  onClick={handleClose}
+                  onClick={handleSubmit}
                   className="flex-1"
                   style={{ backgroundColor: '#FFEA00', color: 'black' }}
+                  disabled={Object.keys(recordedBlobs).length < promptSections.length}
                 >
                   Submit Waffle
                 </Button>
