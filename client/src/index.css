@@ -81,6 +81,11 @@
     animation: glowPulse 8s infinite alternate;
   }
   
+  .waffle-glow-light {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+    animation: glowPulse 4s infinite alternate;
+  }
+  
   .waffle-neon-border {
     box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
     animation: glowPulse 8s infinite alternate;
