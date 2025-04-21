@@ -114,10 +114,10 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
           {/* Group header with name, badge and buttons */}
           <div className="flex justify-between items-start">
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-base sm:text-lg">{group.name}</CardTitle>
+              <CardTitle className="text-base sm:text-lg" style={{ color: '#FFEA00' }}>{group.name}</CardTitle>
               {group.isPrivate && (
-                <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-primary/20 text-primary border border-primary/50 shadow-[0_0_5px_rgba(255,215,0,0.2)]">
-                  <Lock className="h-3 w-3" /> Private
+                <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-primary/20 border border-primary/50" style={{ color: '#FFEA00' }}>
+                  <Lock className="h-3 w-3" style={{ color: '#FFEA00' }} /> Private
                 </Badge>
               )}
             </div>
@@ -127,6 +127,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                 variant="default" 
                 size="sm"
                 className="h-7 px-2 text-xs waffle-button"
+                style={{ backgroundColor: '#FFEA00', color: '#000000' }}
                 onClick={() => joinMutation.mutate()}
                 disabled={joinMutation.isPending}
               >
@@ -138,20 +139,22 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  className="h-7 px-2 text-xs"
+                  className="h-7 px-2 text-xs border-primary/50 bg-primary/10"
+                  style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
                   onClick={() => setLocation(`/group/${group.id}?tab=videos`)}
                 >
-                  <Users className="h-3.5 w-3.5" />
+                  <Users className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
                 </Button>
                 
                 {group.isAdmin && (
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="h-7 px-2 text-xs"
+                    className="h-7 px-2 text-xs border-primary/50 bg-primary/10"
+                    style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
                     onClick={() => setLocation(`/group/${group.id}?tab=settings`)}
                   >
-                    <Settings className="h-3.5 w-3.5" />
+                    <Settings className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
                   </Button>
                 )}
               </div>
@@ -166,12 +169,16 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
           {/* Group metadata */}
           <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-muted-foreground">
             <div className="flex items-center">
-              <Calendar className="h-3 w-3 mr-1" />
-              <span>Waffle: <strong>{getDayName(group.waffleDay)}</strong></span>
+              <Calendar className="h-3 w-3 mr-1" style={{ color: '#FFEA00' }} />
+              <span>Waffle: <strong style={{ color: '#FFEA00' }}>{getDayName(group.waffleDay)}</strong></span>
             </div>
             
             {group.currentPrompt && (
-              <Badge variant="outline" className="text-xs h-5 px-1.5">
+              <Badge 
+                variant="outline" 
+                className="text-xs h-5 px-1.5 border-primary/50 bg-primary/10"
+                style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+              >
                 {group.currentPrompt.name}
               </Badge>
             )}
