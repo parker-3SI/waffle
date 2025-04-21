@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basic Upload Test</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: black;
+      color: white;
+    }
+    h1 {
+      color: #FFEA00;
+    }
+    form {
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    button {
+      background-color: #FFEA00;
+      color: black;
+      border: none;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #111;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>Basic Upload Test</h1>
+  <p>The simplest possible form to test file uploads to the test endpoint.</p>
+  
+  <form id="uploadForm" enctype="multipart/form-data">
+    <div>
+      <label for="testFile">Select file:</label>
+      <input type="file" id="testFile" name="sections">
+    </div>
+    
+    <div>
+      <label for="dataField">Metadata:</label>
+      <input type="text" id="dataField" name="data" value='{"test":true}'>
+    </div>
+    
+    <div>
+      <button type="submit">Upload</button>
+    </div>
+  </form>
+  
+  <div id="result"></div>
+  
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const result = document.getElementById('result');
+      result.textContent = 'Uploading...';
+      
+      // Get form data
+      const formData = new FormData(this);
+      
+      try {
+        // Make a simple POST request to our test endpoint
+        const response = await fetch('/api/videos/test', {
+          method: 'POST',
+          body: formData
+        });
+        
+        // Parse the response
+        const responseText = await response.text();
+        let responseData;
+        try {
+          responseData = JSON.parse(responseText);
+          result.textContent = 'Status: ' + response.status + '\n' + JSON.stringify(responseData, null, 2);
+        } catch (e) {
+          result.textContent = 'Status: ' + response.status + '\n' + responseText;
+        }
+      } catch (error) {
+        result.textContent = 'Error: ' + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

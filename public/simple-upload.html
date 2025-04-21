@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Video Upload Test</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: black;
+      color: white;
+    }
+    h1 {
+      color: #FFEA00;
+    }
+    form {
+      background-color: #111;
+      padding: A20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      background-color: #222;
+      color: white;
+      border: 1px solid #333;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #FFEA00;
+      color: black;
+      border: none;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #E6D200;
+    }
+    #status {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #222;
+      border-radius: 4px;
+      min-height: 100px;
+    }
+    .success {
+      color: #4CAF50;
+    }
+    .error {
+      color: #FF5252;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Video Upload Test</h1>
+  <p>Use this page to test uploading a video file without any complex setup.</p>
+  
+  <form id="uploadForm">
+    <label for="videoFile">Select a video file:</label>
+    <input type="file" id="videoFile" name="videoFile" accept="video/*">
+    
+    <button type="button" id="uploadBtn">Upload</button>
+  </form>
+  
+  <div id="status">
+    <p>Status will appear here...</p>
+  </div>
+  
+  <script>
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+      const statusDiv = document.getElementById('status');
+      statusDiv.innerHTML = '<p>Starting upload...</p>';
+      
+      const videoFile = document.getElementById('videoFile').files[0];
+      if (!videoFile) {
+        statusDiv.innerHTML += '<p class="error">Please select a video file</p>';
+        return;
+      }
+      
+      // Create a simple FormData object with just the video file
+      const formData = new FormData();
+      formData.append('video', videoFile);
+      
+      // Add metadata as a simple JSON string
+      const metadata = {
+        groupId: 8,
+        promptId: 1,
+        title: "Test Video"
+      };
+      formData.append('data', JSON.stringify(metadata));
+      
+      statusDiv.innerHTML += `<p>Uploading file: ${videoFile.name} (${videoFile.size} bytes)</p>`;
+      
+      try {
+        // Super basic fetch API call
+        const response = await fetch('/api/videos', {
+          method: 'POST',
+          body: formData
+        });
+        
+        statusDiv.innerHTML += `<p>Response status: ${response.status}</p>`;
+        
+        if (response.ok) {
+          const data = await response.json();
+          statusDiv.innerHTML += `<p class="success">Upload successful!</p>`;
+          statusDiv.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        } else {
+          let errorData;
+          try {
+            errorData = await response.json();
+          } catch (e) {
+            errorData = await response.text();
+          }
+          
+          statusDiv.innerHTML += `<p class="error">Upload failed</p>`;
+          statusDiv.innerHTML += `<pre>${JSON.stringify(errorData, null, 2)}</pre>`;
+        }
+      } catch (error) {
+        statusDiv.innerHTML += `<p class="error">Error: ${error.message}</p>`;
+        console.error('Upload error:', error);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -5,6 +5,15 @@ import fs from 'fs';
 import { storage } from '../storage';
 import { insertVideoSchema } from '@shared/schema';
 
+// Enable more detailed debugging
+const DEBUG = true;
+
+function debug(...args: any[]) {
+  if (DEBUG) {
+    console.log('[VideoAPI Debug]', ...args);
+  }
+}
+
 const router = Router();
 
 // Configure multer for video storage
@@ -94,20 +103,79 @@ router.get('/videos/:videoId', async (req: Request, res: Response) => {
   }
 });
 
+// Simple test upload endpoint for debugging
+router.post('/videos/test', videoUpload, async (req: Request, res: Response) => {
+  try {
+    debug('Test upload endpoint called');
+    
+    // Log the request information
+    debug('Request headers:', req.headers);
+    debug('Request body keys:', Object.keys(req.body));
+    
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    if (files && Object.keys(files).length > 0) {
+      debug('Files received:', Object.keys(files));
+      
+      // Log details of each file
+      Object.keys(files).forEach(field => {
+        files[field].forEach((file, index) => {
+          debug(`File ${field}[${index}]:`, {
+            originalname: file.originalname,
+            mimetype: file.mimetype,
+            size: file.size,
+            path: file.path
+          });
+        });
+      });
+      
+      return res.status(200).json({ 
+        success: true, 
+        message: 'Test upload received successfully',
+        filesReceived: Object.keys(files).map(key => ({
+          field: key,
+          count: files[key].length,
+          files: files[key].map(f => ({ name: f.originalname, size: f.size }))
+        }))
+      });
+    } else {
+      debug('No files received');
+      return res.status(400).json({ 
+        success: false, 
+        message: 'No files were uploaded' 
+      });
+    }
+  } catch (error) {
+    debug('Error in test upload:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return res.status(500).json({ 
+      success: false, 
+      message: 'Test upload failed', 
+      error: errorMessage 
+    });
+  }
+});
+
 // Upload a new video
 router.post('/videos', videoUpload, async (req: Request, res: Response) => {
   try {
-    console.log('Video upload request received');
+    debug('Video upload request received');
     
     // Temporarily allow uploads without authentication for testing
     if (!req.isAuthenticated()) {
-      console.log('User not authenticated, but proceeding for testing');
+      debug('User not authenticated, but proceeding for testing');
       // Continue without returning 401
     }
     
     // Debug request information
-    console.log('Request body keys:', Object.keys(req.body));
-    console.log('Files received:', req.files ? JSON.stringify(Object.keys(req.files)) : 'No files');
+    debug('Request body keys:', Object.keys(req.body));
+    debug('Files received:', req.files ? JSON.stringify(Object.keys(req.files)) : 'No files');
+    
+    // Check if we have any files at all
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    if (!files || Object.keys(files).length === 0) {
+      debug('No files were uploaded');
+      return res.status(400).json({ error: 'No files were uploaded' });
+    }
     
     // Parse the JSON data from the form
     let videoData;
@@ -144,8 +212,7 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       console.log('Skipping group membership check for testing');
     }
     
-    // Get file paths from the uploaded files
-    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    // We already have files from above, no need to redeclare
     
     let url = '';
     let sectionUrls: { sectionId: string, url: string }[] = [];
