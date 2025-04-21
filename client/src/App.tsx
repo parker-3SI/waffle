@@ -23,7 +23,9 @@ function Router() {
       <ProtectedRoute path="/profile" component={ProfilePage} />
       <ProtectedRoute path="/create-group" component={CreateGroupPage} />
       <ProtectedRoute path="/group/:id" component={GroupViewPage} />
-      <ProtectedRoute path="/group/:id/record" component={VideoRecordPage} />
+      <Route path="/group/:id/record">
+        <VideoRecordPage />
+      </Route>
       <ProtectedRoute path="/join/:code" component={JoinGroupPage} />
       <Route component={NotFound} />
     </Switch>
