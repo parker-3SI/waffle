@@ -61,10 +61,17 @@ export default function GroupViewPage() {
   const { data: group, isLoading } = useQuery({
     queryKey: ['/api/groups', id],
     queryFn: async () => {
+      console.log("Fetching group with ID:", id);
       const res = await fetch(`/api/groups/${id}`);
-      if (!res.ok) throw new Error("Failed to fetch group");
-      return res.json();
-    }
+      if (!res.ok) {
+        console.error("Failed to fetch group:", await res.text());
+        throw new Error("Failed to fetch group");
+      }
+      const data = await res.json();
+      console.log("Group data:", data);
+      return data;
+    },
+    enabled: !!id // Only run the query if we have an ID
   });
 
   // Prepare invite link
@@ -210,12 +217,18 @@ export default function GroupViewPage() {
                 {group?.members && group.members.length > 0 ? (
                   <div className="space-y-3">
                     {group.members.map((member: any) => {
+                      // Get the initial from the role (first letter)
+                      const initial = member.role?.charAt(0).toUpperCase() || '?';
+                      
                       // Mock submission status for demo purposes
                       const hasSubmitted = member.userId % 2 === 0; // Just for demo
                       
+                      // This would come from your API in a real implementation
+                      const mockUsername = `User ${member.userId}`;
+                      
                       return (
                         <div 
-                          key={member.userId} 
+                          key={member.userId || member.id} 
                           className={`flex items-center justify-between p-3 rounded-xl border-2 
                             ${hasSubmitted ? 'border-primary waffle-selection cursor-pointer' : 'border-primary/30'}
                             transition-all duration-300`}
@@ -223,7 +236,7 @@ export default function GroupViewPage() {
                             if (hasSubmitted) {
                               // Would navigate to video player in a real implementation
                               toast({
-                                title: `Playing ${member.username}'s video`,
+                                title: `Playing ${mockUsername}'s video`,
                                 description: "This would play the member's video in a real implementation"
                               });
                               // Example navigation that would be used:
@@ -234,12 +247,12 @@ export default function GroupViewPage() {
                           <div className="flex items-center gap-2">
                             <div className={`h-10 w-10 rounded-full flex items-center justify-center
                               ${hasSubmitted ? 'bg-primary waffle-glow text-black' : 'bg-primary/20 text-primary'}`}>
-                              {member.username?.charAt(0).toUpperCase() || '?'}
+                              {initial}
                             </div>
                             <div>
                               <p className={`font-medium flex items-center gap-1
                                 ${hasSubmitted ? 'text-primary' : 'text-primary/70'}`}>
-                                {member.username || 'Unknown User'}
+                                {mockUsername}
                                 {hasSubmitted && <Video className="h-3 w-3 ml-1 text-primary waffle-icon-glow" />}
                               </p>
                               <p className="text-xs text-muted-foreground flex items-center">
@@ -308,36 +321,43 @@ export default function GroupViewPage() {
                   <div className="space-y-4">
                     {group.members
                       .filter((member: any) => member.userId % 2 === 0) // Only show members with videos
-                      .map((member: any) => (
-                        <div key={member.userId} className="border-2 border-primary rounded-xl p-3 waffle-selection cursor-pointer"
-                          onClick={() => {
-                            toast({
-                              title: `Playing ${member.username}'s video`,
-                              description: "This would play the member's video in a real implementation"
-                            });
-                          }}
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="h-8 w-8 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
-                              {member.username?.charAt(0).toUpperCase() || '?'}
+                      .map((member: any) => {
+                        // Get the initial from the role (first letter)
+                        const initial = member.role?.charAt(0).toUpperCase() || '?';
+                        // This would come from your API in a real implementation
+                        const mockUsername = `User ${member.userId}`;
+                        
+                        return (
+                          <div key={member.userId || member.id} className="border-2 border-primary rounded-xl p-3 waffle-selection cursor-pointer"
+                            onClick={() => {
+                              toast({
+                                title: `Playing ${mockUsername}'s video`,
+                                description: "This would play the member's video in a real implementation"
+                              });
+                            }}
+                          >
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="h-8 w-8 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
+                                {initial}
+                              </div>
+                              <div className="flex-1">
+                                <p className="font-medium text-primary">{mockUsername}</p>
+                                <p className="text-xs text-muted-foreground">Posted yesterday</p>
+                              </div>
+                              <Video className="h-5 w-5 text-primary" />
                             </div>
-                            <div className="flex-1">
-                              <p className="font-medium text-primary">{member.username || 'Unknown User'}</p>
-                              <p className="text-xs text-muted-foreground">Posted yesterday</p>
-                            </div>
-                            <Video className="h-5 w-5 text-primary" />
-                          </div>
-                          
-                          {/* Video thumbnail placeholder */}
-                          <div className="relative rounded-lg bg-black/50 aspect-video flex items-center justify-center overflow-hidden border border-primary/40">
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                                <Video className="h-6 w-6 text-primary waffle-icon-glow" />
+                            
+                            {/* Video thumbnail placeholder */}
+                            <div className="relative rounded-lg bg-black/50 aspect-video flex items-center justify-center overflow-hidden border border-primary/40">
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                                  <Video className="h-6 w-6 text-primary waffle-icon-glow" />
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                    ))}
+                        );
+                      })}
                   </div>
                 ) : (
                   <div className="text-center py-6">
