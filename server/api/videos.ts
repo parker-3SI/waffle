@@ -182,13 +182,20 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     try {
       videoData = JSON.parse(req.body.data || '{}');
       console.log('Parsed video data:', JSON.stringify(videoData));
+      
+      // Check if user ID was included in the data
+      if (videoData.userId) {
+        console.log('User ID found in video data:', videoData.userId);
+      }
     } catch (e) {
       console.error('Error parsing JSON data:', e);
       return res.status(400).json({ error: 'Invalid JSON data' });
     }
     
     // Validate the video data
-    const userId = req.user ? req.user.id : 1; // Default to user ID 1 for testing when not authenticated
+    // Use the user ID from the request data if available, otherwise from authenticated user, 
+    // and fall back to user ID 1 for testing
+    const userId = videoData.userId || (req.user ? req.user.id : 1);
     console.log("User ID for video:", userId);
     
     // For testing purposes, ensure required fields are present
