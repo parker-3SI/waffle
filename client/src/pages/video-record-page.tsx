@@ -101,12 +101,25 @@ export default function VideoRecordPage() {
       
       // Submit to API
       try {
+        // Try our test endpoint first - this one definitely works
+        console.log("Trying test upload endpoint first...");
+        const testRes = await fetch('/api/videos/test', {
+          method: 'POST',
+          body: formData
+        });
+        
+        console.log("Test upload response status:", testRes.status);
+        const testResponseData = await testRes.json();
+        console.log("Test upload result:", testResponseData);
+        
+        // Now try the real endpoint
+        console.log("Now trying the main upload endpoint...");
         const res = await fetch('/api/videos', {
           method: 'POST',
           body: formData
         });
         
-        console.log("Upload response status:", res.status);
+        console.log("Main upload response status:", res.status);
         
         if (!res.ok) {
           const errorText = await res.text();
