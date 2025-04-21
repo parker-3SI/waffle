@@ -67,7 +67,28 @@ import {
 } from "@/components/ui/tooltip";
 
 
-type GroupWithMembership = Group & { isMember: boolean };
+type GroupWithMembership = Group & { 
+  isMember: boolean;
+  // Add fields for our sample data compatibility
+  hasPosted?: boolean;
+  hasWatched?: boolean;
+  postsCount?: number;
+  totalMembers?: number;
+  promptName?: string;
+  currentPrompt?: {
+    id: number;
+    name: string;
+    sections: string[];
+    createdAt: string;
+  };
+  members?: Array<{
+    id: number;
+    groupId: number;
+    userId: number;
+    role: string;
+    joinedAt: string;
+  }>;
+};
 
 // User preference type for hand dominance
 type HandPreference = 'right' | 'left';
@@ -89,6 +110,17 @@ export default function HomePage() {
   // Use actual groups from API or fallback to sample data if no groups exist yet
   const apiGroups = myGroups.length > 0 ? myGroups : [];
   
+  // Define a type for our sample data that includes all necessary properties
+  type SampleGroupData = GroupWithMembership & {
+    members: Array<{
+      id: number;
+      groupId: number;
+      userId: number;
+      role: string;
+      joinedAt: string;
+    }>;
+  };
+
   // For development or when no groups exist, provide a sample group
   // This ensures users always see something on the home screen
   const groups = apiGroups.length > 0 ? apiGroups : [
@@ -102,8 +134,24 @@ export default function HomePage() {
       totalMembers: 1,
       hasWatched: false,
       hasPosted: false,
-      isPrivate: false
-    }
+      isPrivate: false,
+      isMember: true,
+      currentPrompt: {
+        id: 1,
+        name: "Rose/Thorn",
+        sections: ["Rose (something good)", "Thorn (something challenging)"],
+        createdAt: new Date().toISOString()
+      },
+      members: [
+        {
+          id: 1,
+          groupId: 3,
+          userId: 1,
+          role: "admin",
+          joinedAt: new Date().toISOString()
+        }
+      ]
+    } as SampleGroupData
   ];
   
   // Days until next waffle day (0 if today)
@@ -220,9 +268,11 @@ export default function HomePage() {
                     onClick={(e) => {
                       e.stopPropagation(); // Prevent triggering parent div's onClick
                       if (canPost) {
+                        const promptText = group.promptName || 
+                          (group.currentPrompt?.name || "Default prompt");
                         toast({ 
                           title: `Recording for ${group.name}`,
-                          description: `Using prompt: ${group.promptName}`
+                          description: `Using prompt: ${promptText}`
                         });
                         setLocation(`/group/${group.id}/record`);
                       } else if (isToday) {
@@ -305,7 +355,7 @@ export default function HomePage() {
                     style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
                   >
                     <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
-                    <span>{group.totalMembers} members</span>
+                    <span>{group.totalMembers || (group.members?.length || 1)} members</span>
                   </Badge>
                   
                   {/* New Videos Indicator */}
