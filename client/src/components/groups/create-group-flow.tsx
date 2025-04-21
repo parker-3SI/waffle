@@ -19,7 +19,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Prompt } from "@shared/schema";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { DialogClose } from "@/components/ui/dialog";
+import { DialogClose, DialogTitle } from "@/components/ui/dialog";
 
 // Type definitions
 type PromptMode = "single" | "rotate" | "random" | "firstWaffler";
@@ -166,9 +166,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="flex flex-col max-h-[80vh]">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold" id="dialog-title">Create a New Group</h2>
+    <div className="flex flex-col h-full">
+      <div className="flex items-center justify-between mb-6 sticky top-0 bg-background z-20 pt-2 pb-3">
+        <DialogTitle className="text-xl font-semibold">Create a New Group</DialogTitle>
         <DialogClose asChild>
           <Button variant="ghost" size="icon">
             <X className="h-4 w-4" />
@@ -176,7 +176,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
         </DialogClose>
       </div>
 
-      <div className="overflow-y-auto pr-2">
+      <div className="overflow-y-auto -mr-2 pr-4 pb-20">
         {validationErrors.length > 0 && (
           <Alert variant="destructive" className="mb-4">
             <AlertCircle className="h-4 w-4" />
@@ -253,8 +253,14 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               onClick={() => setGroupData({...groupData, promptMode: 'single', promptIds: []})}
             >
               <div className="p-4 flex flex-col items-center text-center">
-                <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <Target className="h-5 w-5" />
+                <div className={`h-10 w-10 rounded-full ${
+                  groupData.promptMode === 'single'
+                    ? 'bg-primary/25 text-primary animate-pulse'
+                    : 'bg-primary/10 text-primary'
+                } flex items-center justify-center mb-2 transition-all`}>
+                  <Target className={`h-5 w-5 ${
+                    groupData.promptMode === 'single' ? 'scale-110' : ''
+                  }`} />
                 </div>
                 <h3 className={`font-medium ${groupData.promptMode === 'single' ? 'text-primary font-semibold' : ''}`}>Use one</h3>
                 <p className={`text-xs ${groupData.promptMode === 'single' ? 'text-primary/70' : 'text-muted-foreground'}`}>prompt weekly</p>
@@ -271,8 +277,14 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               onClick={() => setGroupData({...groupData, promptMode: 'rotate', promptIds: []})}
             >
               <div className="p-4 flex flex-col items-center text-center">
-                <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <RotateCw className="h-5 w-5" />
+                <div className={`h-10 w-10 rounded-full ${
+                  groupData.promptMode === 'rotate'
+                    ? 'bg-primary/25 text-primary animate-pulse'
+                    : 'bg-primary/10 text-primary'
+                } flex items-center justify-center mb-2 transition-all`}>
+                  <RotateCw className={`h-5 w-5 ${
+                    groupData.promptMode === 'rotate' ? 'scale-110' : ''
+                  }`} />
                 </div>
                 <h3 className={`font-medium ${groupData.promptMode === 'rotate' ? 'text-primary font-semibold' : ''}`}>Rotate</h3>
                 <p className={`text-xs ${groupData.promptMode === 'rotate' ? 'text-primary/70' : 'text-muted-foreground'}`}>from selected prompts</p>
@@ -289,11 +301,17 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               onClick={() => setGroupData({...groupData, promptMode: 'random', promptIds: []})}
             >
               <div className="p-4 flex flex-col items-center text-center">
-                <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <Dice1 className="h-5 w-5" />
+                <div className={`h-10 w-10 rounded-full ${
+                  groupData.promptMode === 'random'
+                    ? 'bg-primary/25 text-primary animate-pulse'
+                    : 'bg-primary/10 text-primary'
+                } flex items-center justify-center mb-2 transition-all`}>
+                  <Dice1 className={`h-5 w-5 ${
+                    groupData.promptMode === 'random' ? 'scale-110' : ''
+                  }`} />
                 </div>
-                <h3 className="font-medium">Random</h3>
-                <p className="text-xs text-muted-foreground">each week</p>
+                <h3 className={`font-medium ${groupData.promptMode === 'random' ? 'text-primary font-semibold' : ''}`}>Random</h3>
+                <p className={`text-xs ${groupData.promptMode === 'random' ? 'text-primary/70' : 'text-muted-foreground'}`}>each week</p>
               </div>
             </div>
 
@@ -307,11 +325,17 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               onClick={() => setGroupData({...groupData, promptMode: 'firstWaffler', promptIds: []})}
             >
               <div className="p-4 flex flex-col items-center text-center">
-                <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
-                  <Trophy className="h-5 w-5" />
+                <div className={`h-10 w-10 rounded-full ${
+                  groupData.promptMode === 'firstWaffler'
+                    ? 'bg-primary/25 text-primary animate-pulse'
+                    : 'bg-primary/10 text-primary'
+                } flex items-center justify-center mb-2 transition-all`}>
+                  <Trophy className={`h-5 w-5 ${
+                    groupData.promptMode === 'firstWaffler' ? 'scale-110' : ''
+                  }`} />
                 </div>
-                <h3 className="font-medium">First waffler</h3>
-                <p className="text-xs text-muted-foreground">picks</p>
+                <h3 className={`font-medium ${groupData.promptMode === 'firstWaffler' ? 'text-primary font-semibold' : ''}`}>First waffler</h3>
+                <p className={`text-xs ${groupData.promptMode === 'firstWaffler' ? 'text-primary/70' : 'text-muted-foreground'}`}>picks</p>
               </div>
             </div>
           </div>
@@ -424,7 +448,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Footer with action button */}
-      <div className="mt-6 flex justify-end border-t pt-4">
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t pt-4 pb-4 px-6 mt-auto flex justify-end z-10">
         <Button 
           onClick={createGroup}
           disabled={createMutation.isPending}
