@@ -46,7 +46,10 @@ import {
   MessageSquare, 
   UserCheck, 
   Video,
-  Lock
+  Lock,
+  Camera,
+  RefreshCcw,
+  Crown
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -162,13 +165,13 @@ export default function HomePage() {
   const getPromptModeIcon = (mode: string) => {
     switch (mode) {
       case "fixed":
-        return <span className="text-primary">⬤</span>;
+        return <span className="text-primary mr-1"><MessageSquare size={14} className="text-primary fill-primary/10" /></span>;
       case "random":
-        return <span className="text-primary">↻</span>;
+        return <span className="text-primary mr-1"><RefreshCcw size={14} className="text-primary" /></span>;
       case "firstWaffler":
-        return <span className="text-primary">👑</span>;
+        return <span className="text-primary mr-1"><Crown size={14} className="text-primary" /></span>;
       default:
-        return <span className="text-primary">⬤</span>;
+        return <span className="text-primary mr-1"><MessageSquare size={14} className="text-primary" /></span>;
     }
   };
 
@@ -178,14 +181,14 @@ export default function HomePage() {
         {/* Header with Waffle Logo and Name */}
         <div className="flex flex-col items-center mb-10">
           {/* Waffle Logo Grid */}
-          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6 drop-shadow-[0_0_5px_rgba(255,234,0,0.3)]">
+          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6">
             {[...Array(9)].map((_, i) => (
-              <div key={i} className="bg-primary rounded-md shadow-[0_0_3px_rgba(255,234,0,0.3)]"></div>
+              <div key={i} className="bg-primary rounded-md"></div>
             ))}
           </div>
           
           {/* Waffle Text */}
-          <h1 className="text-primary text-6xl font-bold mb-10 drop-shadow-[0_0_4px_rgba(255,234,0,0.4)]">
+          <h1 className="text-primary text-6xl font-bold mb-10">
             Waffle
           </h1>
           
@@ -194,21 +197,19 @@ export default function HomePage() {
             <Button 
               variant="outline"
               className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium shadow-[0_0_4px_rgba(255,234,0,0.2)] hover:shadow-[0_0_8px_rgba(255,234,0,0.4)] 
-                transition-all duration-500"
+                text-lg font-medium transition-all duration-300"
               onClick={() => setLocation("/join")}
             >
-              <Plus className="h-5 w-5 mr-2" />
+              <Plus className="h-5 w-5 mr-2 text-primary" />
               Join Group
             </Button>
             <Button 
               variant="outline"
               className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium shadow-[0_0_4px_rgba(255,234,0,0.2)] hover:shadow-[0_0_8px_rgba(255,234,0,0.4)]
-                transition-all duration-500"
+                text-lg font-medium transition-all duration-300"
               onClick={() => setLocation("/create-group")}
             >
-              <Plus className="h-5 w-5 mr-2" />
+              <Plus className="h-5 w-5 mr-2 text-primary" />
               Create Group
             </Button>
           </div>
@@ -235,12 +236,11 @@ export default function HomePage() {
                   <div className="flex items-center">
                     {/* Group Icon (Waffle Logo) - Clickable to record */}
                     <button
-                      className={`w-14 h-14 mr-4 relative 
-                        ${!canPost && 'opacity-80'}
-                        ${canPost ? 'animate-[pulse_3s_ease-in-out_infinite] shadow-[0_0_6px_rgba(255,234,0,0.4)] rounded-lg' : ''}
-                        transition-all duration-500`}
+                      className={`w-14 h-14 mr-4 relative rounded-lg z-10
+                        ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer hover:border-primary'}
+                        transition-all duration-300`}
                       onClick={(e) => {
-                        e.stopPropagation();
+                        e.stopPropagation(); // Prevent triggering parent div's onClick
                         if (canPost) {
                           toast({ 
                             title: `Recording for ${group.name}`,
@@ -260,19 +260,18 @@ export default function HomePage() {
                         }
                       }}
                     >
-                      <div className="grid grid-cols-3 gap-0.5 w-full h-full">
-                        {[...Array(9)].map((_, i) => (
-                          <div key={i} className={`
-                            ${canPost ? 'bg-primary shadow-[0_0_2px_rgba(255,234,0,0.3)]' : 'bg-primary/70'} 
-                            rounded-sm`}
-                          ></div>
-                        ))}
+                      <div className="flex items-center justify-center w-full h-full bg-black rounded-lg border border-primary/30">
+                        {canPost ? (
+                          <Camera size={32} className="text-primary" />
+                        ) : (
+                          <Camera size={32} className="text-primary/40" />
+                        )}
                       </div>
                       
                       {/* If it's waffle day and user hasn't posted, show a recording indicator */}
                       {canPost && (
                         <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
-                          flex items-center justify-center animate-[pulse_3s_ease-in-out_infinite] shadow-[0_0_3px_rgba(255,0,0,0.4)]">
+                          flex items-center justify-center animate-[pulse_3s_ease-in-out_infinite]">
                           <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                       )}
@@ -295,8 +294,8 @@ export default function HomePage() {
                   <div className="flex flex-col items-end">
                     {/* User/Day badge */}
                     <div className={`rounded-full 
-                      ${isToday ? 'bg-primary shadow-[0_0_4px_rgba(255,234,0,0.3)]' : 'bg-primary/30'} 
-                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold transition-all duration-500`}>
+                      ${isToday ? 'bg-primary' : 'bg-primary/30'} 
+                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold transition-all duration-300`}>
                       <span>{getDayName(group.waffleDay)}</span>
                     </div>
                     
@@ -304,17 +303,17 @@ export default function HomePage() {
                     <div className="relative w-10 h-12 flex items-center justify-center">
                       {/* Bookmark shape */}
                       <div className={`absolute w-8 h-12 
-                        ${isToday ? 'bg-primary shadow-[0_0_4px_rgba(255,234,0,0.3)]' : 'bg-primary/25'} 
-                        rounded-t-md transition-all duration-500`}
+                        ${isToday ? 'bg-primary' : 'bg-primary/25'} 
+                        rounded-t-md transition-all duration-300`}
                       ></div>
                       <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/80'} 
-                        bottom-0 rounded-t-full transition-all duration-500`}
+                        bottom-0 rounded-t-full transition-all duration-300`}
                       ></div>
                       
                       {/* Notification indicator for unwatched videos */}
                       {unwatchedCount > 0 && (
                         <div className="absolute -right-1 -top-1 bg-red-600 text-white w-5 h-5 rounded-full 
-                          flex items-center justify-center text-xs font-bold z-10 shadow-[0_0_4px_rgba(255,0,0,0.4)]
+                          flex items-center justify-center text-xs font-bold z-10
                           animate-[pulse_3s_ease-in-out_infinite]">
                           {unwatchedCount}
                         </div>
