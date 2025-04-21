@@ -1,163 +1,109 @@
 import { useState, useEffect } from 'react';
-import { useLocation, useParams, useRoute } from 'wouter';
+import { useParams, useLocation } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import RecordingFlow from '@/components/video/recording-flow';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest, queryClient } from '@/lib/queryClient';
+import { queryClient } from '@/lib/queryClient';
 import { Group, Prompt } from '@shared/schema';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PageLayout } from '@/components/layout/page-layout';
+
+// Promise return type for async wrapper
+type AsyncReturnType<T extends (...args: any) => Promise<any>> = 
+  T extends (...args: any) => Promise<infer R> ? R : any;
+
+// Type definitions
+type PromptSection = {
+  id: string;
+  name: string;
+  emoji: string;
+  description?: string;
+};
 
 /**
  * VideoRecordPage - Handles the video recording flow
- * 
- * This page will:
- * 1. Load the group and prompt data
- * 2. Check if today is the group's waffle day
- * 3. Check if the user has already posted today
- * 4. Open the recording flow if all conditions are met
  */
 export default function VideoRecordPage() {
-  const { id: groupIdParam } = useParams();
-  const groupId = parseInt(groupIdParam || '0');
-  const [isRecordingOpen, setIsRecordingOpen] = useState(true);
+  const { id } = useParams();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-
-  // Get the group ID from the route parameter
-  // If groupId is not available or invalid, use default fallback
-  const finalGroupId = !isNaN(groupId) ? groupId : 0;
+  const parsedId = parseInt(id || '0');
   
-  // Log for debugging
-  console.log('VideoRecordPage: Using group ID:', finalGroupId);
+  console.log('VideoRecordPage: Using group ID:', parsedId);
   
-  // Guard against invalid group ID
-  if (!finalGroupId) {
-    console.error('VideoRecordPage: Invalid group ID:', groupId);
-    setLocation('/');
-    return (
-      <PageLayout>
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <p className="text-lg mb-4" style={{ color: '#FFEA00' }}>Invalid group ID</p>
-            <p className="text-sm text-gray-400">Redirecting to home...</p>
-          </div>
-        </div>
-      </PageLayout>
-    );
-  }
-
-  // Fetch the group
-  const { data: group, isLoading: isLoadingGroup, error: groupError } = useQuery<Group>({
-    queryKey: ['/api/groups', finalGroupId],
-    enabled: !!finalGroupId,
+  // Fetch the group data
+  const { 
+    data: group, 
+    isLoading: isLoadingGroup 
+  } = useQuery<Group>({
+    queryKey: ['/api/groups', parsedId],
+    enabled: !!parsedId
   });
-
-  // Fetch the prompt
-  const { data: prompt, isLoading: isLoadingPrompt, error: promptError } = useQuery<Prompt>({
+  
+  // Fetch the prompt data once we have the group
+  const { 
+    data: prompt, 
+    isLoading: isLoadingPrompt 
+  } = useQuery<Prompt>({
     queryKey: ['/api/prompts', group?.currentPromptId],
-    enabled: !!group?.currentPromptId,
+    enabled: !!group?.currentPromptId
   });
-
-  // Create sections from the prompt data
-  const promptSections = prompt ? parsePromptSections(prompt) : [];
-
-  // Submit video mutation
-  const { mutate: submitVideo, isPending: isSubmitting } = useMutation({
+  
+  // Video upload mutation
+  const { mutate: submitVideo } = useMutation({
     mutationFn: async (sectionData: any[]) => {
-      // Create a form data object to upload files
       const formData = new FormData();
       
-      // Add the metadata
+      // Add metadata
       formData.append('data', JSON.stringify({
-        groupId: finalGroupId,
+        groupId: parsedId,
         promptId: group?.currentPromptId,
         sections: sectionData.map(section => ({
           sectionId: section.sectionId
         }))
       }));
       
-      // Add each section video file
+      // Add section videos
       sectionData.forEach((section, index) => {
         if (section.blob) {
-          formData.append(`sections`, section.blob, `section-${index}.webm`);
+          formData.append('sections', section.blob, `section-${index}.webm`);
         }
       });
       
-      // Submit the video to the API
+      // Submit to API
       const res = await fetch('/api/videos', {
         method: 'POST',
-        body: formData,
+        body: formData
       });
       
-      if (!res.ok) {
-        throw new Error('Failed to upload video');
-      }
-      
+      if (!res.ok) throw new Error('Failed to upload video');
       return await res.json();
     },
     onSuccess: () => {
-      // Invalidate the group videos query to refresh the list
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', finalGroupId, 'videos'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', finalGroupId] });
+      // Refresh data
+      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId, 'videos'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId] });
       
       toast({
         title: 'Video uploaded successfully',
-        description: 'Your waffle has been posted to the group',
+        description: 'Your waffle has been posted to the group'
       });
       
-      // Redirect to the group page
-      setLocation(`/group/${finalGroupId}?tab=videos`);
+      // Go back to group
+      setLocation(`/group/${parsedId}?tab=videos`);
     },
     onError: (error) => {
       console.error('Error submitting video:', error);
       toast({
         title: 'Failed to upload video',
         description: 'Please try again later',
-        variant: 'destructive',
+        variant: 'destructive'
       });
-    },
-  });
-
-  // Check if today is the waffle day for this group
-  const isTodayWaffleDay = () => {
-    if (!group) return false;
-    const today = new Date().getDay();
-    return today === group.waffleDay;
-  };
-
-  // Check if the user has already posted today
-  const hasPostedToday = () => {
-    // In a real app, this would check if the user has posted today using the API
-    // For our demo, we'll just return false to allow posting
-    return false;
-  };
-
-  // If not waffle day or user already posted, redirect back to group page
-  useEffect(() => {
-    if (group && !isLoadingGroup) {
-      if (!isTodayWaffleDay()) {
-        toast({
-          title: 'Not waffle day',
-          description: `Today is not ${getDayName(group.waffleDay)} (your group's waffle day)`,
-          variant: 'destructive',
-        });
-        setLocation(`/group/${finalGroupId}`);
-      } else if (hasPostedToday()) {
-        toast({
-          title: 'Already posted',
-          description: 'You have already posted your waffle for today',
-          variant: 'destructive',
-        });
-        setLocation(`/group/${finalGroupId}`);
-      }
     }
-  }, [group, isLoadingGroup, finalGroupId, setLocation, toast]);
-
-  // Function to parse the prompt sections
-  function parsePromptSections(prompt: Prompt): { id: string; name: string; emoji: string; description?: string }[] {
-    // This is a simplified version. In a real app, we'd parse from the prompt data
-    // or use a proper schema from the backend
+  });
+  
+  // Parse prompt sections
+  const getPromptSections = (prompt: Prompt): PromptSection[] => {
     switch (prompt.name.toLowerCase()) {
       case 'rose/thorn':
         return [
@@ -169,78 +115,72 @@ export default function VideoRecordPage() {
           { id: 'high', name: 'High', emoji: '⬆️', description: 'A high point of your week' },
           { id: 'low', name: 'Low', emoji: '⬇️', description: 'A low point of your week' }
         ];
-      case 'grateful/looking forward':
-        return [
-          { id: 'grateful', name: 'Grateful', emoji: '🙏', description: 'Something you\'re grateful for' },
-          { id: 'looking-forward', name: 'Looking Forward', emoji: '👀', description: 'Something you\'re looking forward to' }
-        ];
       default:
-        // Default to a generic prompt with one section
         return [
           { id: 'response', name: prompt.name, emoji: '📹', description: 'Share your thoughts' }
         ];
     }
-  }
-
-  // Helper to get day name
-  function getDayName(dayIndex: number): string {
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    return days[dayIndex];
-  }
-
-  // Handle close
-  const handleClose = () => {
-    setIsRecordingOpen(false);
-    setLocation(`/group/${finalGroupId}`);
   };
-
-  // Show loading state
+  
+  // Handle going back to group page
+  const handleClose = () => {
+    setLocation(`/group/${parsedId}`);
+  };
+  
+  // Loading state
   if (isLoadingGroup || isLoadingPrompt) {
     return (
       <PageLayout>
-        <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#FFEA00' }} />
+        <div className="fixed inset-0 flex items-center justify-center bg-black">
+          <Loader2 className="h-10 w-10 animate-spin" style={{ color: '#FFEA00' }} />
         </div>
       </PageLayout>
     );
   }
-
-  // Show error state
-  if (groupError || promptError || !group || !prompt) {
+  
+  // Error state or invalid data
+  if (!group || !prompt) {
     return (
       <PageLayout>
-        <div className="flex flex-col items-center justify-center min-h-screen p-4">
+        <div className="fixed inset-0 flex flex-col items-center justify-center bg-black p-4 text-center">
           <h2 className="text-2xl font-bold mb-4" style={{ color: '#FFEA00' }}>
-            Oops! Something went wrong
+            Could not load recording
           </h2>
-          <p className="text-gray-400 mb-6">
-            We couldn't load the recording flow. Please try again later.
+          <p className="text-gray-400 mb-8">
+            We couldn't load the recording flow or find the group.
           </p>
-          <button 
-            className="px-4 py-2 rounded-md bg-primary text-black"
-            style={{ backgroundColor: '#FFEA00' }}
-            onClick={() => setLocation(`/group/${finalGroupId}`)}
+          <button
+            onClick={() => setLocation('/')}
+            className="flex items-center gap-2 px-6 py-3 rounded-full"
+            style={{ backgroundColor: '#FFEA00', color: 'black' }}
           >
-            Back to Group
+            <ArrowLeft className="h-5 w-5" />
+            Back to Groups
           </button>
         </div>
       </PageLayout>
     );
   }
-
+  
+  // Render recording flow
   return (
-    <>
-      {isRecordingOpen && (
-        <RecordingFlow
-          groupId={finalGroupId}
-          groupName={group.name}
-          promptId={group.currentPromptId || 0}
-          promptName={prompt.name}
-          promptSections={promptSections}
-          onClose={handleClose}
-          onSubmit={async (data: any[]) => submitVideo(data)}
-        />
-      )}
-    </>
+    <RecordingFlow
+      groupId={parsedId}
+      groupName={group.name}
+      promptId={group.currentPromptId || 0}
+      promptName={prompt.name}
+      promptSections={getPromptSections(prompt)}
+      onClose={handleClose}
+      onSubmit={async (data: any[]) => {
+        return new Promise<void>((resolve, reject) => {
+          try {
+            submitVideo(data);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        });
+      }}
+    />
   );
 }
