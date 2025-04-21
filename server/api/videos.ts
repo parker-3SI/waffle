@@ -149,12 +149,21 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     // Use the first video as thumbnail (in real app, would generate proper thumbnail)
     const thumbnailUrl = url || (sectionUrls[0]?.url || '');
     
+    // Log debugging information
+    console.log('Video data received:', JSON.stringify({
+      userId: req.user.id,
+      groupId: videoData.groupId,
+      promptId: videoData.promptId,
+      sections: sectionUrls,
+      files: Object.keys(files)
+    }));
+    
     // Create the video record
     const video = await storage.createVideo({
       userId: req.user.id,
       groupId: videoData.groupId,
       promptId: videoData.promptId,
-      videoUrl: url || thumbnailUrl, // Use main video URL or fallback to thumbnail
+      videoUrl: url || (sectionUrls.length > 0 ? sectionUrls[0].url : ''), // Use main video URL or first section's URL
       expiresAt: null, // No expiration for videos in this version
     });
     

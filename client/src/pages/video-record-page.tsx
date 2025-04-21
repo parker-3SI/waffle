@@ -76,7 +76,11 @@ export default function VideoRecordPage() {
       // Add section videos
       sectionData.forEach((section, index) => {
         if (section.blob) {
+          // Use the correct 'sections' field name that matches the server configuration
           formData.append('sections', section.blob, `section-${index}.webm`);
+          
+          // Log for debugging
+          console.log(`Adding section ${index}, blob size:`, section.blob.size);
         }
       });
       
