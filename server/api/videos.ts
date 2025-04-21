@@ -273,19 +273,36 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     // Since we already handle default values above, this check is redundant
     // Just log video data creation
     
+    // Create an appropriate video URL from the first available section
+    const videoUrl = url || (sectionUrls.length > 0 ? sectionUrls[0].url : '');
+    
     console.log('Creating video with data:', {
       userId: userId,
       groupId: videoData.groupId,
       promptId: videoData.promptId,
-      videoUrl: url || (sectionUrls.length > 0 ? sectionUrls[0].url : ''),
+      videoUrl: videoUrl,
       expiresAt: null
     });
     
+    // Make sure we have valid data for the database record
+    if (!videoUrl) {
+      console.error('No video URL available, cannot create video record');
+      return res.status(400).json({ error: 'No video content available' });
+    }
+    
+    // Create a test video entry if we don't have real file uploads
+    // This is just for development purposes
+    if (!files || Object.keys(files).length === 0) {
+      console.log('No files were received, creating test video record');
+      videoData.videoUrl = '/test-video-url.mp4';
+    }
+    
+    // Create the video record in the database
     const video = await storage.createVideo({
       userId: userId,
-      groupId: videoData.groupId,
-      promptId: videoData.promptId,
-      videoUrl: url || (sectionUrls.length > 0 ? sectionUrls[0].url : ''), // Use main video URL or first section's URL
+      groupId: parseInt(videoData.groupId),
+      promptId: parseInt(videoData.promptId),
+      videoUrl: videoUrl, // Use main video URL or first section's URL
       expiresAt: null // No expiration for videos in this version
     });
     
