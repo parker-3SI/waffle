@@ -155,6 +155,7 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       groupId: videoData.groupId,
       promptId: videoData.promptId,
       videoUrl: url || thumbnailUrl, // Use main video URL or fallback to thumbnail
+      expiresAt: null, // No expiration for videos in this version
     });
     
     // In a real app, we would store the sections information with the video
