@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Upload Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Video Upload Test</h1>
+  
+  <form id="uploadForm" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="groupId">Group ID:</label>
+      <input type="number" id="groupId" name="groupId" required value="8">
+    </div>
+    
+    <div class="form-group">
+      <label for="promptId">Prompt ID:</label>
+      <input type="number" id="promptId" name="promptId" required value="1">
+    </div>
+    
+    <div class="form-group">
+      <label for="section">Section video (Rose):</label>
+      <input type="file" id="section1" name="section1" accept="video/*">
+    </div>
+    
+    <div class="form-group">
+      <label for="section">Section video (Thorn):</label>
+      <input type="file" id="section2" name="section2" accept="video/*">
+    </div>
+    
+    <button type="submit">Upload</button>
+  </form>
+  
+  <div id="result">
+    <h2>Upload Result:</h2>
+    <pre id="resultJson"></pre>
+  </div>
+  
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData();
+      
+      // Add metadata
+      const metadata = {
+        groupId: parseInt(document.getElementById('groupId').value),
+        promptId: parseInt(document.getElementById('promptId').value),
+        videoUrl: "",
+        userId: 0,
+        expiresAt: null,
+        sections: [
+          {sectionId: 'rose'},
+          {sectionId: 'thorn'}
+        ]
+      };
+      
+      formData.append('data', JSON.stringify(metadata));
+      
+      // Add section files
+      const section1File = document.getElementById('section1').files[0];
+      const section2File = document.getElementById('section2').files[0];
+      
+      if (section1File) {
+        formData.append('sections', section1File);
+      }
+      
+      if (section2File) {
+        formData.append('sections', section2File);
+      }
+      
+      // Log the form data
+      console.log('Form data entries:');
+      for (let pair of formData.entries()) {
+        if (pair[0] === 'data') {
+          console.log(pair[0], pair[1]);
+        } else {
+          console.log(pair[0], pair[1] instanceof File ? `File: ${pair[1].name}, size: ${pair[1].size}` : pair[1]);
+        }
+      }
+      
+      try {
+        const response = await fetch('/api/videos', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        // Display result
+        document.getElementById('resultJson').textContent = JSON.stringify(result, null, 2);
+        document.getElementById('result').style.display = 'block';
+        
+        console.log('Upload result:', result);
+      } catch (error) {
+        console.error('Error uploading:', error);
+        document.getElementById('resultJson').textContent = 'Error: ' + error.message;
+        document.getElementById('result').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

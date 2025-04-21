@@ -97,12 +97,26 @@ router.get('/videos/:videoId', async (req: Request, res: Response) => {
 // Upload a new video
 router.post('/videos', videoUpload, async (req: Request, res: Response) => {
   try {
+    console.log('Video upload request received');
+    
     if (!req.isAuthenticated()) {
+      console.log('User not authenticated');
       return res.status(401).json({ error: 'Not authenticated' });
     }
     
+    // Debug request information
+    console.log('Request body keys:', Object.keys(req.body));
+    console.log('Files received:', req.files ? JSON.stringify(Object.keys(req.files)) : 'No files');
+    
     // Parse the JSON data from the form
-    const videoData = JSON.parse(req.body.data || '{}');
+    let videoData;
+    try {
+      videoData = JSON.parse(req.body.data || '{}');
+      console.log('Parsed video data:', JSON.stringify(videoData));
+    } catch (e) {
+      console.error('Error parsing JSON data:', e);
+      return res.status(400).json({ error: 'Invalid JSON data' });
+    }
     
     // Validate the video data
     const validatedData = insertVideoSchema.safeParse({
@@ -114,12 +128,14 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     });
     
     if (!validatedData.success) {
+      console.error('Validation error:', validatedData.error);
       return res.status(400).json({ error: 'Invalid video data', details: validatedData.error });
     }
     
     // Check if user is a member of the group
     const isMember = await storage.isGroupMember(videoData.groupId, req.user.id);
     if (!isMember) {
+      console.log('User is not a member of the group');
       return res.status(403).json({ error: 'Not a member of this group' });
     }
     
@@ -132,17 +148,28 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     // Main video file (if uploaded as a single file)
     if (files.video && files.video[0]) {
       url = `/uploads/videos/${path.basename(files.video[0].path)}`;
+      console.log('Main video URL:', url);
     }
     
     // Section videos (if uploaded separately)
     if (files.sections) {
+      console.log('Section files count:', files.sections.length);
+      
       sectionUrls = files.sections.map((file, index) => {
-        const sectionId = videoData.sections[index]?.sectionId || `section-${index}`;
+        const sectionId = videoData.sections && videoData.sections[index]?.sectionId 
+          ? videoData.sections[index].sectionId 
+          : `section-${index}`;
+        
+        const sectionUrl = `/uploads/videos/${path.basename(file.path)}`;
+        console.log(`Section ${index} (${sectionId}) URL:`, sectionUrl);
+        
         return {
           sectionId,
-          url: `/uploads/videos/${path.basename(file.path)}`
+          url: sectionUrl
         };
       });
+    } else {
+      console.log('No section files found');
     }
     
     // Use the first video as thumbnail (in real app, would generate proper thumbnail)
@@ -154,10 +181,28 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       groupId: videoData.groupId,
       promptId: videoData.promptId,
       sections: sectionUrls,
-      files: Object.keys(files)
+      files: files ? Object.keys(files) : 'No files'
     }));
     
-    // Create the video record
+    // Create the video record - first make sure required fields are present
+    if (!videoData.groupId) {
+      console.error('Missing groupId in video data');
+      return res.status(400).json({ error: 'Missing groupId' });
+    }
+    
+    if (!videoData.promptId) {
+      console.error('Missing promptId in video data');
+      return res.status(400).json({ error: 'Missing promptId' });
+    }
+    
+    console.log('Creating video with data:', {
+      userId: req.user.id,
+      groupId: videoData.groupId,
+      promptId: videoData.promptId,
+      videoUrl: url || (sectionUrls.length > 0 ? sectionUrls[0].url : ''),
+      expiresAt: null
+    });
+    
     const video = await storage.createVideo({
       userId: req.user.id,
       groupId: videoData.groupId,
@@ -167,12 +212,14 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
     });
     
     // In a real app, we would store the sections information with the video
+    console.log('Video created successfully:', JSON.stringify(video));
     console.log('Video sections information:', JSON.stringify(sectionUrls));
     
     res.status(201).json(video);
   } catch (error) {
     console.error('Error uploading video:', error);
-    res.status(500).json({ error: 'Failed to upload video' });
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    res.status(500).json({ error: 'Failed to upload video', message: errorMessage });
   }
 });
 

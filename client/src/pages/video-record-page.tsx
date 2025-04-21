@@ -65,7 +65,7 @@ export default function VideoRecordPage() {
       const formData = new FormData();
       
       // Add metadata
-      formData.append('data', JSON.stringify({
+      const metadataJson = JSON.stringify({
         groupId: parsedId,
         promptId: group?.currentPromptId,
         videoUrl: "", // This will be filled in by the server
@@ -74,27 +74,53 @@ export default function VideoRecordPage() {
         sections: sectionData.map(section => ({
           sectionId: section.sectionId
         }))
-      }));
+      });
+      
+      console.log("Metadata being sent:", metadataJson);
+      formData.append('data', metadataJson);
       
       // Add section videos
       sectionData.forEach((section, index) => {
         if (section.blob) {
           // Use the correct 'sections' field name that matches the server configuration
-          formData.append('sections', section.blob, `section-${index}.webm`);
-          
-          // Log for debugging
-          console.log(`Adding section ${index}, blob size:`, section.blob.size);
+          const filename = `section-${section.sectionId}.webm`;
+          console.log(`Adding section file: ${filename}, blob size:`, section.blob.size);
+          formData.append('sections', section.blob, filename);
+        } else {
+          console.error(`Missing blob for section at index ${index}, sectionId: ${section.sectionId}`);
         }
       });
       
-      // Submit to API
-      const res = await fetch('/api/videos', {
-        method: 'POST',
-        body: formData
-      });
+      // Log form data entries for debugging
+      console.log("Form data entries:");
+      for (const entry of formData.entries()) {
+        if (entry[1] instanceof Blob) {
+          console.log(`${entry[0]}: [Blob size: ${(entry[1] as Blob).size}]`);
+        } else {
+          console.log(`${entry[0]}: ${entry[1]}`);
+        }
+      }
       
-      if (!res.ok) throw new Error('Failed to upload video');
-      return await res.json();
+      // Submit to API
+      try {
+        const res = await fetch('/api/videos', {
+          method: 'POST',
+          body: formData
+        });
+        
+        console.log("Upload response status:", res.status);
+        
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Upload error response:", errorText);
+          throw new Error(`Failed to upload video: ${errorText}`);
+        }
+        
+        return await res.json();
+      } catch (error) {
+        console.error("Upload error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Refresh data
@@ -271,12 +297,24 @@ export default function VideoRecordPage() {
   
   // Handle submission
   const handleSubmit = () => {
-    const sectionData: VideoSectionData[] = promptSections.map(section => ({
-      sectionId: section.id,
-      blob: recordedBlobs[section.id],
-      recordingUrl: recordings[section.id]
-    }));
+    console.log("Preparing to submit videos with sections:", promptSections);
+    console.log("Recorded blobs available:", Object.keys(recordedBlobs));
     
+    const sectionData: VideoSectionData[] = promptSections.map(section => {
+      console.log(`Processing section ${section.id}, blob exists: ${!!recordedBlobs[section.id]}`);
+      
+      if (!recordedBlobs[section.id]) {
+        console.warn(`Missing blob for section ${section.id}`);
+      }
+      
+      return {
+        sectionId: section.id,
+        blob: recordedBlobs[section.id],
+        recordingUrl: recordings[section.id]
+      };
+    });
+    
+    console.log("Submitting video with sections:", sectionData.map(s => s.sectionId));
     submitVideo(sectionData);
   };
   
