@@ -68,6 +68,9 @@ export default function VideoRecordPage() {
       formData.append('data', JSON.stringify({
         groupId: parsedId,
         promptId: group?.currentPromptId,
+        videoUrl: "", // This will be filled in by the server
+        userId: 0, // This will be overridden by the server
+        expiresAt: null,
         sections: sectionData.map(section => ({
           sectionId: section.sectionId
         }))

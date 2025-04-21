@@ -95,6 +95,8 @@ export const insertVideoSchema = createInsertSchema(videos).pick({
   videoUrl: true,
   groupId: true,
   promptId: true,
+  userId: true,
+  expiresAt: true,
 });
 
 export const insertCommentSchema = createInsertSchema(comments).pick({

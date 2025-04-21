@@ -109,9 +109,8 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       userId: req.user.id,
       groupId: videoData.groupId,
       promptId: videoData.promptId,
-      url: '',  // Will be updated with the actual file path
-      sections: videoData.sections || [],
-      thumbnailUrl: '',  // Will be generated
+      videoUrl: '',  // Will be updated with the actual file path
+      expiresAt: null
     });
     
     if (!validatedData.success) {
@@ -164,7 +163,7 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       groupId: videoData.groupId,
       promptId: videoData.promptId,
       videoUrl: url || (sectionUrls.length > 0 ? sectionUrls[0].url : ''), // Use main video URL or first section's URL
-      expiresAt: null, // No expiration for videos in this version
+      expiresAt: null // No expiration for videos in this version
     });
     
     // In a real app, we would store the sections information with the video
