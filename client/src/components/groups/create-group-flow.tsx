@@ -48,14 +48,15 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
   // Fetch all available prompts
   const { data: prompts = [], isLoading: isLoadingPrompts } = useQuery<Prompt[]>({
-    queryKey: ['/api/prompts'],
-    onSuccess: (data) => {
-      console.log("Prompts loaded:", data);
-    },
-    onError: (error) => {
-      console.error("Error loading prompts:", error);
-    }
+    queryKey: ['/api/prompts']
   });
+  
+  // Log prompts when they change
+  React.useEffect(() => {
+    if (prompts.length > 0) {
+      console.log("Prompts loaded:", prompts);
+    }
+  }, [prompts]);
 
   // Create group mutation
   const createMutation = useMutation({
@@ -83,7 +84,10 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   });
 
   // Toggle prompt selection
-  const togglePrompt = (promptId: number) => {
+  const togglePrompt = (e: React.MouseEvent, promptId: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
     console.log("Toggling prompt", promptId, "Current selection:", groupData.promptIds);
     
     if (groupData.promptMode === "single") {
@@ -327,12 +331,13 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
             ) : (
               <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
-                  <div 
+                  <button 
                     key={prompt.id}
-                    className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg ${
+                    type="button"
+                    className={`cursor-pointer relative border-2 transition-all hover:border-primary/70 hover:shadow rounded-lg w-full bg-transparent ${
                       groupData.promptIds.includes(prompt.id) ? 'border-primary shadow-md' : 'border-border'
                     }`}
-                    onClick={() => togglePrompt(prompt.id)}
+                    onClick={(e) => togglePrompt(e, prompt.id)}
                   >
                     <div className="p-3 flex flex-col items-center text-center">
                       {groupData.promptIds.includes(prompt.id) && (
@@ -380,7 +385,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         </p>
                       )}
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
