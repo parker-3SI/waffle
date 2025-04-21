@@ -19,7 +19,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Prompt } from "@shared/schema";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { DialogClose, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 // Type definitions
 type PromptMode = "single" | "rotate" | "random" | "firstWaffler";
@@ -74,8 +73,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       
       // Make sure we have a valid group ID before navigating
       if (newGroup && newGroup.id) {
-        // Navigate directly to the group view with invite friends option
-        navigate(`/group/${newGroup.id}`);
+        // Navigate directly to the group view with videos tab selected
+        navigate(`/group/${newGroup.id}?tab=videos`);
       } else {
         console.error("Error: Created group does not have an ID", newGroup);
         // Fallback to home page if we don't have a group ID
