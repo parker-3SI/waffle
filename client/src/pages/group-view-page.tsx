@@ -182,164 +182,135 @@ export default function GroupViewPage() {
           Add Members
         </Button>
 
-        {/* Members List - Direct Without Tabs */}
+        {/* Group Members - The main focus */}
         <div className="mb-6">
           <h2 className="text-lg font-semibold mb-1">Group Members</h2>
           <p className="text-sm text-muted-foreground mb-3">
-            {group?.members?.length || 0} member{group?.members?.length !== 1 ? 's' : ''}
+            {group?.members?.length || 0} member{group?.members?.length !== 1 ? 's' : ''} • Tap highlighted members to view their videos
           </p>
           
-          {group?.members && group.members.length > 0 ? (
-            <div className="space-y-3">
-              {group.members.map((member: any) => {
-                // Get the initial from the role (first letter)
-                const initial = member.role?.charAt(0).toUpperCase() || '?';
-                
-                // Mock submission status for demo purposes
-                const hasSubmitted = member.userId % 2 === 0; // Just for demo
-                
-                // This would come from your API in a real implementation
-                const memberName = `User ${member.userId || member.id}`;
-                
-                return (
-                  <div 
-                    key={member.userId || member.id} 
-                    className={`flex items-center justify-between p-3 rounded-xl border-2 
-                      ${hasSubmitted ? 'border-primary waffle-selection cursor-pointer' : 'border-primary/30'}
-                      transition-all duration-300`}
-                    onClick={() => {
-                      if (hasSubmitted) {
-                        // Would navigate to video player in a real implementation
-                        toast({
-                          title: `Playing ${memberName}'s video`,
-                          description: "This would play the member's video in a real implementation"
-                        });
-                      }
-                    }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`h-10 w-10 rounded-full flex items-center justify-center
-                        ${hasSubmitted ? 'bg-primary waffle-glow text-black' : 'bg-primary/20 text-primary'}`}>
-                        {initial}
-                      </div>
-                      <div>
-                        <p className={`font-medium flex items-center gap-1
-                          ${hasSubmitted ? 'text-primary' : 'text-primary/70'}`}>
-                          {memberName}
-                          {hasSubmitted && <Video className="h-3 w-3 ml-1 text-primary waffle-icon-glow" />}
-                        </p>
-                        <p className="text-xs text-muted-foreground flex items-center">
-                          <span className="capitalize">{member.role}</span>
-                          {hasSubmitted ? (
-                            <span className="ml-2 text-primary text-xs">• Video submitted</span>
-                          ) : (
-                            <span className="ml-2 text-muted-foreground text-xs">• No video yet</span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    {member.role === 'admin' && (
-                      <Badge variant="secondary" className="text-xs ml-2">Admin</Badge>
-                    )}
-                  </div>
-                );
-              })}
+          {/* If we don't have enough sample members, let's create 3 for testing */}
+          <div className="space-y-3">
+            {/* Sample member 1 - Has submitted a video */}
+            <div 
+              className="flex items-center justify-between p-4 rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300"
+              onClick={() => {
+                toast({
+                  title: "Playing Lisa's video",
+                  description: "This would open a video player in a real implementation"
+                });
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
+                  L
+                </div>
+                <div>
+                  <p className="font-medium flex items-center gap-1 text-primary text-lg">
+                    Lisa
+                    <Video className="h-4 w-4 ml-1 text-primary waffle-icon-glow" />
+                  </p>
+                  <p className="text-xs text-muted-foreground flex items-center">
+                    <span className="capitalize">member</span>
+                    <span className="ml-2 text-primary text-xs">• Video submitted 12 hours ago</span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <div className="px-2 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
+                  <Video className="h-3.5 w-3.5 text-primary mr-1" />
+                  <span className="text-xs text-primary">Watch</span>
+                </div>
+              </div>
             </div>
-          ) : (
-            <p className="text-muted-foreground text-sm">No members yet.</p>
-          )}
+            
+            {/* Sample member 2 - Has submitted a video */}
+            <div 
+              className="flex items-center justify-between p-4 rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300"
+              onClick={() => {
+                toast({
+                  title: "Playing Marcus's video",
+                  description: "This would open a video player in a real implementation"
+                });
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
+                  M
+                </div>
+                <div>
+                  <p className="font-medium flex items-center gap-1 text-primary text-lg">
+                    Marcus
+                    <Video className="h-4 w-4 ml-1 text-primary waffle-icon-glow" />
+                  </p>
+                  <p className="text-xs text-muted-foreground flex items-center">
+                    <span className="capitalize">admin</span>
+                    <span className="ml-2 text-primary text-xs">• Video submitted yesterday</span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <Badge variant="secondary" className="text-xs mr-2">Admin</Badge>
+                <div className="px-2 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
+                  <Video className="h-3.5 w-3.5 text-primary mr-1" />
+                  <span className="text-xs text-primary">Watch</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Sample member 3 - Has not submitted a video */}
+            <div className="flex items-center justify-between p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                  J
+                </div>
+                <div>
+                  <p className="font-medium text-primary/70 text-lg">
+                    Jordan
+                  </p>
+                  <p className="text-xs text-muted-foreground flex items-center">
+                    <span className="capitalize">member</span>
+                    <span className="ml-2 text-muted-foreground text-xs">• No video yet</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         
-        {/* Invite Link */}
-        <div className="flex flex-col gap-2 w-full mb-6">
+        {/* Record Video Button */}
+        <Button className="w-full py-6 mb-6 border-2 border-primary/70 bg-black hover:bg-primary/10">
+          <Video className="h-5 w-5 mr-2 text-primary" />
+          <span className="text-base font-medium">Record Your Waffle</span>
+        </Button>
+        
+        {/* Invite Link - Moved to bottom */}
+        <div className="flex flex-col gap-2 w-full mb-6 border border-primary/20 rounded-lg p-4 bg-black/30">
+          <h3 className="text-sm font-medium mb-2">Group Invite Link</h3>
           <div className="flex items-center gap-2">
             <Input 
               value={inviteUrl} 
               readOnly 
-              className="bg-muted/50 font-mono text-sm"
+              className="bg-black font-mono text-sm border-primary/30"
             />
             <Button 
               variant="outline" 
               size="icon" 
-              className="flex-shrink-0"
+              className="flex-shrink-0 border-primary/40"
               onClick={copyInviteLink}
             >
               {copied ? (
                 <Check className="h-4 w-4 text-primary" />
               ) : (
-                <Copy className="h-4 w-4" />
+                <Copy className="h-4 w-4 text-primary/70" />
               )}
             </Button>
           </div>
-          <Button onClick={copyInviteLink} className="w-full">
-            <Share2 className="h-4 w-4 mr-2" />
+          <Button onClick={copyInviteLink} variant="outline" className="w-full border-primary/40 mt-1">
+            <Share2 className="h-4 w-4 mr-2 text-primary/70" />
             {copied ? "Copied!" : "Copy Invite Link"}
-          </Button>
-        </div>
-        
-        {/* Videos List */}
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold mb-1">Weekly Videos</h2>
-          <p className="text-sm text-muted-foreground mb-3">
-            Videos shared by group members this week
-          </p>
-          
-          {group?.members?.some((member: any) => member.userId % 2 === 0) ? (
-            <div className="space-y-4">
-              {group.members
-                .filter((member: any) => member.userId % 2 === 0) // Only show members with videos
-                .map((member: any) => {
-                  // Get the initial from the role (first letter) 
-                  const initial = member.role?.charAt(0).toUpperCase() || '?';
-                  // This would come from your API in a real implementation
-                  const memberName = `User ${member.userId || member.id}`;
-                  
-                  return (
-                    <div key={member.userId || member.id} className="border-2 border-primary rounded-xl p-3 waffle-selection cursor-pointer"
-                      onClick={() => {
-                        toast({
-                          title: `Playing ${memberName}'s video`,
-                          description: "This would play the member's video in a real implementation"
-                        });
-                      }}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="h-8 w-8 rounded-full bg-primary waffle-glow flex items-center justify-center text-black">
-                          {initial}
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-primary">{memberName}</p>
-                          <p className="text-xs text-muted-foreground">Posted yesterday</p>
-                        </div>
-                        <Video className="h-5 w-5 text-primary" />
-                      </div>
-                      
-                      {/* Video thumbnail placeholder */}
-                      <div className="relative rounded-lg bg-black/50 aspect-video flex items-center justify-center overflow-hidden border border-primary/40">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                            <Video className="h-6 w-6 text-primary waffle-icon-glow" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          ) : (
-            <div className="text-center py-6 bg-black/20 rounded-xl border border-primary/20">
-              <div className="mb-2">
-                <Video className="h-12 w-12 mx-auto text-primary/40" />
-              </div>
-              <p className="text-muted-foreground">No videos yet this week</p>
-              <p className="text-xs text-muted-foreground mt-1">Videos will appear here when members record them</p>
-            </div>
-          )}
-          
-          <Button className="w-full py-3 mt-4">
-            <Video className="h-5 w-5 mr-2" />
-            Record Your Waffle
           </Button>
         </div>
       </div>
