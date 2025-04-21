@@ -292,10 +292,16 @@ function CreateGroupDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-5" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <DialogContent 
+        className="w-[calc(100%-2rem)] md:w-full max-w-md mx-auto p-0 h-[90vh] max-h-[800px] flex flex-col overflow-hidden" 
+        aria-labelledby="dialog-title" 
+        aria-describedby="dialog-description"
+      >
         <DialogTitle className="sr-only" id="dialog-title">Create a New Group</DialogTitle>
         <DialogDescription className="sr-only" id="dialog-description">Form to create a new waffle group</DialogDescription>
-        <CreateGroupFlow onClose={() => onOpenChange(false)} />
+        <div className="flex-1 overflow-hidden">
+          <CreateGroupFlow onClose={() => onOpenChange(false)} />
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -373,7 +379,7 @@ function JoinGroupDialog({
             )}
           </div>
           
-          <div className="max-h-[400px] overflow-y-auto space-y-4 pr-2">
+          <div className="max-h-[400px] overflow-y-auto space-y-4 scrollbar-hide">
             {isLoadingGroups ? (
               <div className="flex justify-center items-center py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
