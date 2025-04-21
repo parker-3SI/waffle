@@ -41,6 +41,40 @@
   .waffle-button {
     @apply bg-gradient-to-r from-primary to-amber-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_15px_rgba(255,215,0,0.4)];
   }
+  
+  .waffle-tab {
+    @apply data-[state=active]:bg-primary/20 data-[state=active]:text-primary data-[state=active]:shadow-[0_0_8px_rgba(255,215,0,0.3)] border-b-primary/50;
+  }
+  
+  .waffle-avatar {
+    @apply bg-primary/20 text-primary ring-1 ring-primary/30 shadow-[0_0_5px_rgba(255,215,0,0.2)];
+  }
+  
+  .waffle-badge {
+    @apply bg-primary/20 text-primary border border-primary/50 shadow-[0_0_5px_rgba(255,215,0,0.2)];
+  }
+  
+  .waffle-input-focus {
+    @apply focus-visible:ring-primary/50 focus-visible:border-primary/50 focus-visible:shadow-[0_0_8px_rgba(255,215,0,0.2)];
+  }
+  
+  .waffle-selection {
+    transition: all 0.3s ease;
+    @apply hover:border-primary/80 hover:shadow-[0_0_10px_rgba(255,215,0,0.25)];
+  }
+  
+  @keyframes glowPulse {
+    0% {
+      filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.5));
+    }
+    100% {
+      filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.8));
+    }
+  }
+  
+  .waffle-icon-glow {
+    animation: glowPulse 2s infinite alternate;
+  }
 }
 
 @layer utilities {

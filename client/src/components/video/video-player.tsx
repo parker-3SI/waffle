@@ -112,7 +112,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden waffle-card shadow-md">
       <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
-        <Avatar className="h-7 w-7">
+        <Avatar className="h-7 w-7 waffle-avatar">
           <AvatarImage src={""} alt={video.username || "User"} />
           <AvatarFallback className="text-xs">{video.username?.[0] || "U"}</AvatarFallback>
         </Avatar>
@@ -129,7 +129,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
           </div>
         </div>
         {video.prompt && (
-          <div className="bg-primary/10 text-primary text-xs py-0.5 px-1.5 rounded-full truncate max-w-[100px]">
+          <div className="waffle-badge text-xs py-0.5 px-1.5 rounded-full truncate max-w-[100px]">
             {video.prompt.name}
           </div>
         )}
@@ -180,7 +180,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                   <TabsTrigger 
                     key={section} 
                     value={section}
-                    className="text-xs py-1 px-1"
+                    className="text-xs py-1 px-1 waffle-tab"
                   >
                     {section}
                   </TabsTrigger>
@@ -202,7 +202,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     <Button 
                       onClick={submitComment} 
                       disabled={!commentText.trim() || isSubmitting}
-                      className="self-end text-xs h-8 px-2"
+                      className="self-end text-xs h-8 px-2 waffle-button"
                       size="sm"
                     >
                       Post
@@ -214,7 +214,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     {video.commentsBySection && video.commentsBySection[section]?.length ? (
                       video.commentsBySection[section].map(comment => (
                         <div key={comment.id} className="flex gap-1.5 group">
-                          <Avatar className="h-6 w-6">
+                          <Avatar className="h-6 w-6 waffle-avatar">
                             <AvatarFallback className="text-xs">U</AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
