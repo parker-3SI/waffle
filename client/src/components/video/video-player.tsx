@@ -110,7 +110,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   };
 
   return (
-    <Card className="overflow-hidden border-primary/10 shadow-sm">
+    <Card className="overflow-hidden waffle-card shadow-md">
       <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
         <Avatar className="h-7 w-7">
           <AvatarImage src={""} alt={video.username || "User"} />

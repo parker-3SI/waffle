@@ -179,7 +179,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
   };
 
   return (
-    <Card className="w-full border-primary/10 shadow-sm">
+    <Card className="w-full waffle-card shadow-md">
       <CardHeader className="pb-2 pt-3 px-3">
         <div className="flex flex-col gap-2">
           {/* Group header with name, badge and buttons */}
@@ -187,7 +187,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-base sm:text-lg">{group.name}</CardTitle>
               {group.isPrivate && (
-                <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-primary/20 text-primary border border-primary/50 shadow-[0_0_5px_rgba(255,215,0,0.2)]">
                   <Lock className="h-3 w-3" /> Private
                 </Badge>
               )}
@@ -197,7 +197,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
               <Button 
                 variant="default" 
                 size="sm"
-                className="h-7 px-2 text-xs"
+                className="h-7 px-2 text-xs waffle-button"
                 onClick={() => joinMutation.mutate()}
                 disabled={joinMutation.isPending}
               >
@@ -313,7 +313,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
               ) : groupDetails?.members && groupDetails.members.length > 0 ? (
                 groupDetails.members.map((member) => (
                   <div key={member.userId} className="flex items-center gap-3 py-2 border-b last:border-0">
-                    <div className="h-8 w-8 bg-primary/10 rounded-full flex items-center justify-center text-primary font-medium">
+                    <div className="h-8 w-8 bg-primary/20 rounded-full flex items-center justify-center text-primary font-medium shadow-[0_0_5px_rgba(255,215,0,0.3)]">
                       {member.username?.[0] || 'U'}
                     </div>
                     <div className="font-medium">{member.username || `User ${member.userId}`}</div>
@@ -436,8 +436,10 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                       {prompts.map(prompt => (
                         <Card 
                           key={prompt.id}
-                          className={`cursor-pointer transition-all hover:border-primary ${
-                            prompt.id === group.currentPromptId ? 'border-primary bg-primary/5' : ''
+                          className={`cursor-pointer transition-all duration-300 ${
+                            prompt.id === group.currentPromptId 
+                              ? 'waffle-neon-border bg-background' 
+                              : 'hover:border-primary/50 hover:shadow-[0_0_8px_rgba(255,215,0,0.2)]'
                           }`}
                           onClick={() => updatePromptMutation.mutate(prompt.id)}
                         >
