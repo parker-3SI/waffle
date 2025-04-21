@@ -21,7 +21,17 @@
   }
   
   .waffle-neon-border {
-    @apply border border-primary/50 shadow-[0_0_10px_rgba(255,215,0,0.3)];
+    @apply border-2 border-primary shadow-[0_0_12px_rgba(255,215,0,0.5)];
+    animation: borderPulse 2s infinite alternate;
+  }
+  
+  @keyframes borderPulse {
+    0% {
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+    100% {
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    }
   }
 
   .waffle-glow {

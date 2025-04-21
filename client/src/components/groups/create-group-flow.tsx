@@ -248,9 +248,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               <div className="p-4 flex flex-col items-center text-center">
                 <div className={`h-10 w-10 rounded-full ${
                   groupData.promptMode === 'single'
-                    ? 'bg-primary/25 text-primary animate-pulse'
+                    ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
                     : 'bg-primary/10 text-primary'
-                } flex items-center justify-center mb-2 transition-all`}>
+                } flex items-center justify-center mb-2 transition-all duration-300`}>
                   <Target className={`h-5 w-5 ${
                     groupData.promptMode === 'single' ? 'scale-110' : ''
                   }`} />
@@ -272,9 +272,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               <div className="p-4 flex flex-col items-center text-center">
                 <div className={`h-10 w-10 rounded-full ${
                   groupData.promptMode === 'rotate'
-                    ? 'bg-primary/25 text-primary animate-pulse'
+                    ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
                     : 'bg-primary/10 text-primary'
-                } flex items-center justify-center mb-2 transition-all`}>
+                } flex items-center justify-center mb-2 transition-all duration-300`}>
                   <RotateCw className={`h-5 w-5 ${
                     groupData.promptMode === 'rotate' ? 'scale-110' : ''
                   }`} />
@@ -296,9 +296,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               <div className="p-4 flex flex-col items-center text-center">
                 <div className={`h-10 w-10 rounded-full ${
                   groupData.promptMode === 'random'
-                    ? 'bg-primary/25 text-primary animate-pulse'
+                    ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
                     : 'bg-primary/10 text-primary'
-                } flex items-center justify-center mb-2 transition-all`}>
+                } flex items-center justify-center mb-2 transition-all duration-300`}>
                   <Dice1 className={`h-5 w-5 ${
                     groupData.promptMode === 'random' ? 'scale-110' : ''
                   }`} />
@@ -320,9 +320,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               <div className="p-4 flex flex-col items-center text-center">
                 <div className={`h-10 w-10 rounded-full ${
                   groupData.promptMode === 'firstWaffler'
-                    ? 'bg-primary/25 text-primary animate-pulse'
+                    ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
                     : 'bg-primary/10 text-primary'
-                } flex items-center justify-center mb-2 transition-all`}>
+                } flex items-center justify-center mb-2 transition-all duration-300`}>
                   <Trophy className={`h-5 w-5 ${
                     groupData.promptMode === 'firstWaffler' ? 'scale-110' : ''
                   }`} />
@@ -359,23 +359,25 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   <button 
                     key={prompt.id}
                     type="button"
-                    className={`cursor-pointer relative border-2 transition-all rounded-lg w-full ${
+                    className={`cursor-pointer relative border-2 transition-all duration-300 rounded-lg w-full ${
                       groupData.promptIds.includes(prompt.id) 
-                        ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                        ? 'border-primary bg-background waffle-neon-border z-10' 
                         : 'border-border bg-transparent hover:border-primary/70 hover:shadow hover:bg-primary/5'
                     }`}
                     onClick={(e) => togglePrompt(e, prompt.id)}
                   >
                     <div className="p-3 flex flex-col items-center text-center">
                       {groupData.promptIds.includes(prompt.id) && (
-                        <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full text-primary-foreground flex items-center justify-center animate-pulse">
+                        <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full text-primary-foreground flex items-center justify-center shadow-[0_0_8px_rgba(255,215,0,0.5)] border border-primary-foreground">
                           <Check className="h-4 w-4" />
                         </div>
                       )}
                       
                       {/* Simple icons matching the prompt */}
                       <div className={`mb-2 flex justify-center ${
-                        groupData.promptIds.includes(prompt.id) ? 'scale-125 transform transition-transform' : ''
+                        groupData.promptIds.includes(prompt.id) 
+                        ? 'scale-125 transform transition-transform shadow-[0_0_8px_rgba(255,215,0,0.4)] rounded-full p-2 bg-primary/20' 
+                        : 'p-2'
                       }`}>
                         {prompt.name.includes("Rose") && (
                           <span className="text-xl">🌹</span>
