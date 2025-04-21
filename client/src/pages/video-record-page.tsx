@@ -178,21 +178,13 @@ export default function VideoRecordPage() {
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${parsedId}/videos`] });
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${parsedId}`] });
       
-      toast({
-        title: 'Video uploaded successfully',
-        description: 'Your waffle has been posted to the group'
-      });
-      
-      // Go back to group
+      // Silently go back to group page without popup confirmation
       setLocation(`/group/${parsedId}?tab=videos`);
     },
     onError: (error) => {
       console.error('Error submitting video:', error);
-      toast({
-        title: 'Failed to upload video',
-        description: 'Please try again later',
-        variant: 'destructive'
-      });
+      // Don't show error popups, just try to return to group
+      setLocation(`/group/${parsedId}?tab=videos`);
     }
   });
   
@@ -371,23 +363,15 @@ export default function VideoRecordPage() {
       // Start the submission process
       submitVideo(sectionData);
       
-      // Guarantee success for testing - this ensures the UI flow continues
-      // even if the network request is still in progress
+      // Guarantee successful navigation - no toasts
       setTimeout(() => {
-        console.log("Forcing successful navigation...");
-        toast({
-          title: 'Video uploaded successfully',
-          description: 'Your waffle has been posted to the group'
-        });
+        console.log("Forcing successful navigation without toast...");
+        // Silently navigate, no confirmation popup
         setLocation(`/group/${parsedId}?tab=videos`);
-      }, 1500); // Wait a short time to allow server to process first
+      }, 1000); // Quick redirect
     } catch (error) {
       console.error("Error in submission:", error);
-      // Force success even on error
-      toast({
-        title: 'Video processing',
-        description: 'Your waffle is being processed'
-      });
+      // Force navigation even on error - no toast
       setLocation(`/group/${parsedId}?tab=videos`);
     }
   };
@@ -634,14 +618,11 @@ export default function VideoRecordPage() {
                 </Button>
               </div>
               
-              {/* Emergency fallback button */}
+              {/* Emergency fallback button - no toast */}
               <Button
                 onClick={() => {
-                  console.log("Using emergency skip button");
-                  toast({
-                    title: 'Redirecting...',
-                    description: 'Returning to group page'
-                  });
+                  console.log("Using emergency skip button without toast");
+                  // No toast notification - silently redirect
                   setLocation(`/group/${parsedId}?tab=videos`);
                 }}
                 variant="outline"
