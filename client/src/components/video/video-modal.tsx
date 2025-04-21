@@ -36,10 +36,9 @@ export function VideoModal({
     }
   }, [open, initialVideoIndex, videos]);
 
-  // Safety check for empty videos array
-  if (!videos || videos.length === 0) {
-    return null;
-  }
+  // Handle empty videos array
+  // We'll still show the modal but with a message
+  const hasVideos = videos && videos.length > 0;
   
   const currentVideo = videos[currentIndex];
   
@@ -67,11 +66,19 @@ export function VideoModal({
           
           {/* Video Content */}
           <div className="w-full">
-            {currentVideo?.videoUrl ? (
+            {hasVideos && currentVideo?.videoUrl ? (
               <SimpleVideoPlayer url={currentVideo.videoUrl} />
             ) : (
-              <div className="aspect-video w-full flex items-center justify-center bg-black">
-                <p className="text-muted-foreground">Video unavailable</p>
+              <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
+                <p className="text-muted-foreground text-center mb-2">
+                  {hasVideos ? "Video unavailable" : "No videos available yet"}
+                </p>
+                {!hasVideos && (
+                  <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                    This member hasn't uploaded any videos yet or there was an issue loading them.
+                    Check back later or ask them to record a video on Waffle Day.
+                  </p>
+                )}
               </div>
             )}
           </div>

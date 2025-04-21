@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { createTestData } from "./test-data";
 
 const app = express();
 app.use(express.json());
@@ -60,7 +61,17 @@ app.use((req, res, next) => {
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client
   const PORT = 5000;
-  server.listen(PORT, "0.0.0.0", () => {
+  server.listen(PORT, "0.0.0.0", async () => {
     log(`serving on port ${PORT}`);
+    
+    // Create test data for development if needed
+    // This will be skipped if test data already exists
+    if (process.env.NODE_ENV !== 'production') {
+      try {
+        await createTestData();
+      } catch (error) {
+        console.error('Error creating test data:', error);
+      }
+    }
   });
 })();
