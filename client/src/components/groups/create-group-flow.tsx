@@ -219,7 +219,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   key={day}
                   type="button"
                   className={`
-                    border rounded-md py-2 transition-all duration-200 text-sm
+                    border rounded-md py-1.5 px-0 transition-all duration-200 text-xs
                     ${groupData.waffleDay === index 
                       ? 'bg-primary text-primary-foreground border-primary shadow-md scale-110 transform font-semibold'
                       : 'hover:border-primary/70 hover:bg-primary/10 hover:shadow'
@@ -428,12 +428,12 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         </div>
                       </div>
 
-                      <h3 className={`font-medium text-sm ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
+                      <h3 className={`font-medium text-xs ${groupData.promptIds.includes(prompt.id) ? 'text-primary font-semibold' : ''}`}>
                         {prompt.name}
                       </h3>
                       
                       {Array.isArray(prompt.sections) && (
-                        <p className={`text-xs mt-1 ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
+                        <p className={`text-xs mt-1 truncate max-w-[120px] ${groupData.promptIds.includes(prompt.id) ? 'text-primary/70' : 'text-muted-foreground'}`}>
                           {prompt.sections.join(' / ')}
                         </p>
                       )}
