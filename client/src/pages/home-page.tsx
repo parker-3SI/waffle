@@ -175,8 +175,8 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-black min-h-screen text-primary">
-      <div className="max-w-md mx-auto p-6 space-y-6">
+    <div className="bg-black min-h-screen text-primary overflow-y-auto">
+      <div className="max-w-md mx-auto p-6 space-y-6 pb-24">
         {/* Header with Waffle Logo and Name */}
         <div className="flex flex-col items-center mb-10">
           {/* Waffle Logo Grid */}
