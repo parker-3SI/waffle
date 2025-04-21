@@ -442,7 +442,7 @@ export default function VideoRecordPage() {
         </div>
         
         {/* Content */}
-        <div className="flex-1 overflow-auto mb-16"> {/* Added mb-16 to ensure content doesn't get hidden by footer */}
+        <div className="flex-1 overflow-auto pb-40"> {/* Using padding-bottom for better spacing */}
           {stage === 'overview' && (
             <div className="px-3 py-2">
               <div className="space-y-3">
@@ -529,8 +529,8 @@ export default function VideoRecordPage() {
           )}
         </div>
         
-        {/* Fixed Footer - reduced height */}
-        <div className="sticky bottom-0 left-0 right-0 px-3 py-2 bg-black border-t border-white/10">
+        {/* Fixed Footer - elevated with higher z-index */}
+        <div className="fixed bottom-0 left-0 right-0 px-3 py-2 bg-black border-t border-white/10 z-50 mx-auto max-w-[290px]">
           {stage === 'overview' && (
             <Button
               onClick={() => setStage('recording')}
