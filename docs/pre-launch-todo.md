@@ -1,54 +1,61 @@
-Hey! I’m getting close to launching my MVP for the Waffle app. Here's what’s already designed and scoped: home screen, join group flow, prompt picker, create group, post waffle flow, watch waffles, section-based comments, invite flow, login screen, and full branding.
+# Waffle Pre-Launch Todo List
 
-Below is what still needs to be built or scoped. Please use this to guide what you’re working on or ask if you need more detail on anything:
+## Completed
+- ✅ User authentication system
+- ✅ Database schema for users, groups, videos, and comments
+- ✅ Clean, minimalist UI with bright yellow (#FFFF00) and black color scheme
+- ✅ Group management (create groups)
+- ✅ Home page with camera icons for recording videos (active/inactive states)
+- ✅ Group cards showing Waffle Day status and notification badges
+- ✅ Navigation between home page and group details pages
+- ✅ Invitation system via shareable links
 
----
+## MVP Requirements
+These items need to be completed before launching:
 
-🔧 Remaining Scope for MVP:
+### Critical Path
+1. 🔲 **Video Recording**
+   - Implement the video recording functionality
+   - Ensure videos can be recorded, processed, and stored
+   - Ability to retry recordings
 
-1. **Invite Friends Integration** (scoped)
-   - Generate unique deep link per group
-   - Share via native phone share (text, DM)
-   - If user doesn’t have the app, redirect to App Store / Play Store
-   - After download, link should open back into the group preview
+2. 🔲 **Video Playback**
+   - Implement video player for viewing group videos
+   - Allow videos to be watched in chronological order
+   - Mark videos as watched
 
-2. **Group Settings Screen**
-   - Edit group name
-   - Change Waffle Day
-   - Adjust prompt mode or selected prompts
-   - View or remove members
-   - Toggle between public/private
-   - Copy invite link
+3. 🔲 **Group Creation Flow**
+   - Finish and test the group creation process 
+   - Implement prompt selection during creation
+   - Set up Waffle Day scheduling
 
-3. **Profile / Account Page**
-   - User display name
-   - Groups joined
-   - Contact sync toggle
-   - Notification preferences (optional)
+4. 🔲 **Notifications**
+   - Create notification system for when it's a user's Waffle Day
+   - Notify users when new videos are available to watch
 
-4. **Notification System**
-   - Weekly Waffle Day reminders
-   - Notify when someone in the group posts
-   - Push + in-app support
-   - Optional: toggle notifications per group
+### Nice-to-Have
+5. 🔲 **Comments System**
+   - Allow users to comment on videos
+   - Support for replying to comments
+   - Like/emoji reactions to comments
 
-5. **Backend Data Wiring**
-   - Firestore or equivalent for:
-     - Users
-     - Groups
-     - Prompts
-     - Videos
-     - Comments
-     - Likes
-   - Support deep linking via dynamic URLs
+6. 🔲 **User Settings**
+   - Profile customization
+   - Notification preferences 
+   - Hand preference settings
 
-6. **Deep Link + App Store Routing**
-   - Invite link redirects to store if app not installed
-   - Resume into app + prefill group join after install
+## Technical Requirements
+- 🔲 Ensure database reads/writes are optimized for mobile
+- 🔲 Complete navigation patterns for deep linking
+- 🔲 Implement proper error handling throughout app
+- 🔲 Add loading states for all async operations
+- 🔲 Consider offline mode or poor connectivity handling
+- 🔲 Test on various mobile device sizes
 
-7. **Optional: First-Time Onboarding**
-   - Simple intro screen or carousel for new users
-
----
-
-Let me know what you need from me to keep pushing this forward. I can provide UI mockups, scopes, or update files in `/docs/` as needed.
+## Launch Checklist
+- 🔲 Internal testing with your current Waffle text group
+- 🔲 Fix any critical bugs found during testing
+- 🔲 Create app store listings (descriptions, screenshots, etc.)
+- 🔲 Submit to app stores (iOS App Store and Google Play)
+- 🔲 Prepare onboarding material for first users
+- 🔲 Set up analytics to track user engagement
