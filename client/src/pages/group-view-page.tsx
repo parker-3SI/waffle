@@ -172,11 +172,11 @@ export default function GroupViewPage() {
         
         {/* Group name and details */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-primary mb-2 waffle-glow">
+          <h1 className="text-2xl font-bold text-primary mb-3">
             {group?.name || "Wednesday Waffle"}
           </h1>
           
-          <div className="flex flex-wrap gap-2 mb-2.5">
+          <div className="flex flex-wrap gap-2 mb-3">
             {group?.isPrivate ? (
               <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
                 <Lock className="h-3 w-3" />
@@ -200,14 +200,18 @@ export default function GroupViewPage() {
             </Badge>
           </div>
           
-          <p className="text-sm text-muted-foreground mb-4">
-            Share your weekly highlights with friends in a fun, low-pressure way
-          </p>
+          <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
+            <MessageSquare className="h-4 w-4 text-primary mr-2" />
+            <div className="text-sm">
+              <span className="font-medium">Current Prompt:</span>
+              <span className="ml-1 text-muted-foreground">Rose/Thorn - Share a high and low from your week</span>
+            </div>
+          </div>
           
           {/* Record Video Button - Only show on Waffle Day */}
           {isWaffleDay && (
             <Button className="w-full py-5 mb-2 bg-primary text-black hover:bg-primary/90 border-2 border-primary
-              font-semibold text-lg waffle-glow-light transition-all duration-300">
+              font-semibold text-lg transition-all duration-300">
               <Video className="h-5 w-5 mr-2 text-black" />
               Record Your Waffle
             </Button>
