@@ -45,6 +45,16 @@ export default function GroupViewPage() {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  
+  // Get the tab from URL query parameter (if any)
+  const [location] = useLocation();
+  const [tabFromURL, setTabFromURL] = useState<string | null>(null);
+  
+  // Update the tab parameter when location changes
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    setTabFromURL(urlParams.get('tab'));
+  }, [location]);
 
   // Fetch group details
   const { data: group, isLoading } = useQuery({
@@ -182,7 +192,7 @@ export default function GroupViewPage() {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="members" className="w-full">
+        <Tabs defaultValue={tabFromURL || "members"} className="w-full">
           <TabsList className="w-full grid grid-cols-3 mb-4">
             <TabsTrigger value="members" className="flex gap-1 items-center justify-center">
               <Users className="h-4 w-4" />
