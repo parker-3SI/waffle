@@ -230,7 +230,7 @@ export default function HomePage() {
                 className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/30'} 
                   rounded-3xl p-4 hover:border-primary cursor-pointer transition-all duration-500
                   ${needsAction ? 'shadow-[0_0_6px_rgba(255,234,0,0.25)]' : 'hover:shadow-[0_0_4px_rgba(255,234,0,0.15)]'}`}
-                onClick={() => setLocation(`/group/${group.id}${canWatch ? '/videos' : ''}`)}
+                onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
                 <div className="flex justify-between items-center">
                   <div className="flex items-center">
@@ -246,7 +246,7 @@ export default function HomePage() {
                             title: `Recording for ${group.name}`,
                             description: `Using prompt: ${group.promptName}`
                           });
-                          setLocation(`/group/${group.id}/record`);
+                          setLocation(`/group/${group.id}?tab=record`);
                         } else if (isToday) {
                           toast({ 
                             title: "Already posted",
