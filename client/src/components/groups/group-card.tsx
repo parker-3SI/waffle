@@ -80,8 +80,8 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       toast({ title: "Successfully joined group" });
-      // Navigate to the group page after joining
-      setLocation(`/group/${group.id}`);
+      // Navigate to the group page after joining, go directly to videos tab
+      setLocation(`/group/${group.id}?tab=videos`);
     },
     onError: () => {
       toast({ 
@@ -139,7 +139,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                   variant="outline" 
                   size="sm"
                   className="h-7 px-2 text-xs"
-                  onClick={() => setLocation(`/group/${group.id}`)}
+                  onClick={() => setLocation(`/group/${group.id}?tab=videos`)}
                 >
                   <Users className="h-3.5 w-3.5" />
                 </Button>
