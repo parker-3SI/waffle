@@ -91,33 +91,31 @@ export default function HomePage() {
       id: 1, 
       name: "Book Club", 
       waffleDay: 3, // Wednesday
-      prompt: "Rose / Thorn", 
+      promptMode: "fixed",
+      promptName: "Rose / Thorn", 
       postsCount: 3,
-      totalMembers: 5
+      totalMembers: 5,
+      isPrivate: false
     },
     { 
       id: 2, 
       name: "Roommates", 
-      waffleDay: 4, // Thursday
-      prompt: "This Week I Learned", 
+      waffleDay: 1, // Monday
+      promptMode: "firstWaffler",
+      promptName: "First waffler chooses", 
       postsCount: 0,
-      totalMembers: 4
+      totalMembers: 4,
+      isPrivate: true
     },
     { 
       id: 3, 
-      name: "Family", 
-      waffleDay: 5, // Friday
-      prompt: "High / Low", 
-      postsCount: 1,
-      totalMembers: 6
-    },
-    { 
-      id: 4, 
       name: "College Friends", 
-      waffleDay: 1, // Monday
-      prompt: "Weekend Recap", 
-      postsCount: 2,
-      totalMembers: 8
+      waffleDay: 3, // Wednesday
+      promptMode: "random",
+      promptName: "Random prompts", 
+      postsCount: 1,
+      totalMembers: 6,
+      isPrivate: false
     }
   ];
   
@@ -136,145 +134,133 @@ export default function HomePage() {
     return dayOfWeek === waffleDay;
   };
   
-  // Sort groups by closest waffle day
+  // Sort groups by closest waffle day - prioritize waffle day groups
   const sortedGroups = [...sampleGroupsData].sort((a, b) => {
+    if (isWaffleDay(a.waffleDay) && !isWaffleDay(b.waffleDay)) return -1;
+    if (!isWaffleDay(a.waffleDay) && isWaffleDay(b.waffleDay)) return 1;
     return getNextWaffleDay(a.waffleDay) - getNextWaffleDay(b.waffleDay);
   });
+  
+  // Function to get the correct prompt text based on promptMode and promptName
+  const getPromptText = (group: typeof sampleGroupsData[0]) => {
+    return group.promptName;
+  };
 
   // Get day name from day number
   const getDayName = (day: number) => {
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     return days[day];
   };
   
-  // Function to determine button text based on post status
-  const getButtonText = (postsCount: number, totalMembers: number) => {
-    return postsCount < totalMembers ? "Post Yours" : "Watch Updates";
+  // Get prompt mode icon
+  const getPromptModeIcon = (mode: string) => {
+    switch (mode) {
+      case "fixed":
+        return <span className="text-primary">○</span>;
+      case "random":
+        return <span className="text-primary">↻</span>;
+      case "firstWaffler":
+        return <span className="text-primary">G</span>;
+      default:
+        return <span className="text-primary">○</span>;
+    }
   };
 
   return (
-    <PageLayout>
-      <div className="p-4 space-y-6">
-        {/* Header */}
+    <div className="bg-black min-h-screen text-primary">
+      <div className="max-w-md mx-auto p-6 space-y-8">
+        {/* Header with Waffle Logo and Name */}
         <div className="flex flex-col items-center mb-8">
-          <div className="h-16 w-16 bg-transparent mb-2">
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              <rect x="10" y="10" width="80" height="80" rx="15" fill="black" />
-              <rect x="20" y="20" width="60" height="60" rx="5" fill="black" stroke="black" strokeWidth="2" />
-              <rect x="30" y="30" width="40" height="40" fill="#FFD700" />
-              <line x1="10" y1="30" x2="90" y2="30" stroke="black" strokeWidth="4" />
-              <line x1="10" y1="50" x2="90" y2="50" stroke="black" strokeWidth="4" />
-              <line x1="10" y1="70" x2="90" y2="70" stroke="black" strokeWidth="4" />
-              <line x1="30" y1="10" x2="30" y2="90" stroke="black" strokeWidth="4" />
-              <line x1="50" y1="10" x2="50" y2="90" stroke="black" strokeWidth="4" />
-              <line x1="70" y1="10" x2="70" y2="90" stroke="black" strokeWidth="4" />
-            </svg>
+          {/* Waffle Logo Grid */}
+          <div className="grid grid-cols-3 gap-1 w-20 h-20 mb-4">
+            {[...Array(9)].map((_, i) => (
+              <div key={i} className="bg-primary rounded-md"></div>
+            ))}
           </div>
-          <h1 className="text-3xl font-bold mb-2">Weekly Waffle</h1>
           
-          {/* Group Action Buttons */}
-          <div className="flex gap-3 mt-3">
+          {/* Waffle Text */}
+          <h1 className="text-primary text-5xl font-bold mb-8">Waffle</h1>
+          
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-4 w-full mb-8">
             <Button 
               variant="outline"
-              className="px-4 py-2 rounded-full shadow-sm border-amber-400 hover:bg-amber-50 text-amber-700"
+              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/10 text-lg font-medium"
               onClick={() => setLocation("/join")}
             >
-              <UserPlus className="h-4 w-4 mr-2" />
+              <Plus className="h-5 w-5 mr-2" />
               Join Group
             </Button>
             <Button 
-              className="px-4 py-2 rounded-full shadow-sm bg-gradient-to-r from-primary/90 to-primary hover:opacity-90"
+              variant="outline"
+              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/10 text-lg font-medium"
               onClick={() => setLocation("/create-group")}
             >
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-5 w-5 mr-2" />
               Create Group
             </Button>
           </div>
         </div>
         
         {/* Groups List */}
-        <div className="space-y-2 max-w-md mx-auto">
+        <div className="space-y-4">
           {sortedGroups.map((group) => (
-            <div key={group.id} className="border border-gray-200 rounded-lg p-3 shadow-sm">
-              <div className={`flex ${handPreference === 'right' ? 'flex-row' : 'flex-row-reverse'} justify-between items-center gap-3`}>
-                <div className={`${handPreference === 'right' ? '' : 'text-right'} flex-1 min-w-0`}>
-                  <div className="flex items-center mb-1">
-                    <h2 className="text-base font-bold truncate mr-2">{group.name}</h2>
-                    <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 flex items-center flex-shrink-0">
-                      <Calendar className="h-3 w-3 mr-1" />
-                      {getDayName(group.waffleDay).substring(0, 3)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-xs text-gray-700 truncate mr-2 max-w-[60%]">
-                      <MessageSquare className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">{group.prompt}</span>
+            <div 
+              key={group.id} 
+              className="border border-primary rounded-3xl p-4 hover:border-primary/80 cursor-pointer"
+              onClick={() => setLocation(`/group/${group.id}`)}
+            >
+              <div className="flex justify-between items-center">
+                <div className="flex items-center">
+                  {/* Group Icon (Waffle Logo) - Clickable to record */}
+                  <button
+                    className="w-12 h-12 mr-4 relative"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (isWaffleDay(group.waffleDay)) {
+                        toast({ title: `Recording for ${group.name}` });
+                        setLocation(`/group/${group.id}/record`);
+                      }
+                    }}
+                  >
+                    <div className="grid grid-cols-2 gap-0.5">
+                      {[...Array(4)].map((_, i) => (
+                        <div key={i} className="bg-primary w-5 h-5 rounded-sm"></div>
+                      ))}
                     </div>
-                    <div className="flex items-center text-xs text-muted-foreground flex-shrink-0">
-                      <UserCheck className="h-3 w-3 mr-1" />
-                      <span>{group.postsCount}/{group.totalMembers}</span>
+                  </button>
+                  
+                  {/* Group Info */}
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-primary">{group.name}</h3>
+                    <div className="flex items-center text-primary/70 text-sm">
+                      {getPromptModeIcon(group.promptMode)}
+                      <span className="ml-1">{group.promptName}</span>
                     </div>
                   </div>
                 </div>
-                <div className="flex flex-col items-center gap-1 ml-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="relative">
-                        <button
-                          className={`relative w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            isWaffleDay(group.waffleDay) && group.postsCount < group.totalMembers
-                              ? "bg-gradient-to-r from-amber-400 to-amber-500 shadow-md cursor-pointer"
-                              : "bg-gray-200 cursor-not-allowed opacity-60"
-                          }`}
-                          disabled={!isWaffleDay(group.waffleDay) || group.postsCount >= group.totalMembers}
-                          onClick={() => {
-                            if (isWaffleDay(group.waffleDay) && group.postsCount < group.totalMembers) {
-                              toast({ title: `Recording for ${group.name}` });
-                            }
-                          }}
-                        >
-                          {/* Waffle Icon with Camera */}
-                          <div className="w-8 h-8 relative">
-                            <svg viewBox="0 0 24 24" fill="none" className="absolute inset-0">
-                              <rect x="2" y="2" width="20" height="20" rx="2" fill="#F9C851" />
-                              <path d="M5 5H19V19H5V5Z" fill="#FFDB7D" />
-                              <path d="M5 9H19M5 14H19M9 5V19M14 5V19" stroke="#333" strokeWidth="1.5" />
-                            </svg>
-                            <div className="absolute -right-1 -top-1 bg-primary text-white rounded-full w-5 h-5 flex items-center justify-center">
-                              <Video className="h-2.5 w-2.5" />
-                            </div>
-                          </div>
-                        </button>
-                        {!isWaffleDay(group.waffleDay) && (
-                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-gray-500 rounded-full flex items-center justify-center">
-                            <Lock size={12} className="text-white" />
-                          </div>
-                        )}
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-xs">
-                        {isWaffleDay(group.waffleDay)
-                          ? group.postsCount < group.totalMembers
-                            ? "Tap to record your update"
-                            : "Everyone has posted"
-                          : `Locked until ${getDayName(group.waffleDay)}`}
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <span className="text-xs text-center font-medium">
-                    {isWaffleDay(group.waffleDay) ? "Waffle Day!" : getDayName(group.waffleDay).substring(0, 3)}
-                  </span>
+                
+                {/* Right side with day indicator */}
+                <div className="flex flex-col items-end">
+                  <div className="rounded-full bg-primary text-black px-3 py-1 flex items-center justify-center mb-2">
+                    <span className="font-bold">{getDayName(group.waffleDay)}</span>
+                  </div>
+                  
+                  {/* Bookmark indicator for waffle day */}
+                  <div className="w-8 h-10 flex items-center justify-center">
+                    <div className="w-8 h-10 bg-primary flex items-center justify-center relative">
+                      <div className="absolute bottom-0 w-8 h-2 bg-primary"></div>
+                      <div className="w-8 h-5 bg-primary absolute bottom-2 rounded-b-md"></div>
+                    </div>
+                  </div>
+                  <div className="text-primary text-sm font-bold mt-1">{getDayName(group.waffleDay)}</div>
                 </div>
               </div>
             </div>
           ))}
         </div>
-        
-        {/* No bottom action buttons anymore since they're at the top */}
-        
       </div>
-    </PageLayout>
+    </div>
   );
 }
 
