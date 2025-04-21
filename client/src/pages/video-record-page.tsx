@@ -33,9 +33,18 @@ export default function VideoRecordPage() {
   
   // Guard against invalid group ID
   if (!finalGroupId) {
-    console.log('VideoRecordPage: Invalid group ID, redirecting to home');
+    console.error('VideoRecordPage: Invalid group ID:', groupId);
     setLocation('/');
-    return null;
+    return (
+      <PageLayout>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <p className="text-lg mb-4" style={{ color: '#FFEA00' }}>Invalid group ID</p>
+            <p className="text-sm text-gray-400">Redirecting to home...</p>
+          </div>
+        </div>
+      </PageLayout>
+    );
   }
 
   // Fetch the group
@@ -229,7 +238,7 @@ export default function VideoRecordPage() {
           promptName={prompt.name}
           promptSections={promptSections}
           onClose={handleClose}
-          onSubmit={async (data) => submitVideo(data)}
+          onSubmit={async (data: any[]) => submitVideo(data)}
         />
       )}
     </>

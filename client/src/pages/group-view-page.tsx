@@ -220,9 +220,14 @@ export default function GroupViewPage() {
               className="w-full py-5 mb-2 bg-primary text-black hover:bg-primary/90 border-2 border-primary
                 font-semibold text-lg transition-all duration-300"
               style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault(); // Prevent default behavior
                 console.log("Record button clicked, navigating to:", `/group/${id}/record`);
-                setLocation(`/group/${id}/record`);
+                
+                // Use a timeout to ensure the navigation happens after event handling
+                setTimeout(() => {
+                  setLocation(`/group/${id}/record`);
+                }, 50);
               }}
             >
               <Video className="h-5 w-5 mr-2 text-black" />

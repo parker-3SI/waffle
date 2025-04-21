@@ -267,6 +267,10 @@ export default function HomePage() {
                     }}
                     onClick={(e) => {
                       e.stopPropagation(); // Prevent triggering parent div's onClick
+                      e.preventDefault(); // Prevent any default behavior
+                      
+                      console.log("Camera button clicked");
+                      
                       if (canPost) {
                         const promptText = group.promptName || 
                           (group.currentPrompt?.name || "Default prompt");
@@ -274,7 +278,12 @@ export default function HomePage() {
                           title: `Recording for ${group.name}`,
                           description: `Using prompt: ${promptText}`
                         });
-                        setLocation(`/group/${group.id}/record`);
+                        
+                        // Use a timeout to ensure the navigation happens after the event handling
+                        setTimeout(() => {
+                          console.log("Navigating to record page:", `/group/${group.id}/record`);
+                          setLocation(`/group/${group.id}/record`);
+                        }, 50);
                       } else if (isToday) {
                         toast({ 
                           title: "Already posted",
