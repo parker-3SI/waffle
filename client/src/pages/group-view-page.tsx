@@ -107,11 +107,18 @@ export default function GroupViewPage() {
       // Set isWaffleDay to true if today matches the group's waffle day
       setIsWaffleDay(today === groupWaffleDay);
       
-      // For testing purposes, let's set it to true so we can see the button
-      // Comment this out in production
-      setIsWaffleDay(true);
+      // Also show the button if the user doesn't have a video for today
+      const userHasVideoToday = videos && videos.some((video: any) => 
+        video.userId === user?.id && 
+        new Date(video.postedAt).toDateString() === new Date().toDateString()
+      );
+      
+      // If it's waffle day or user hasn't submitted video yet, show the record button
+      if (!userHasVideoToday) {
+        setIsWaffleDay(true);
+      }
     }
-  }, [group]);
+  }, [group, videos, user]);
 
   // Prepare invite link
   useEffect(() => {
@@ -274,9 +281,9 @@ export default function GroupViewPage() {
             const memberVideos = videos?.filter((video: any) => video.userId === member.userId) || [];
             console.log("Member videos:", memberVideos);
             
-            // Consider the user as having a video regardless of actual uploads
-            // This ensures the UI displays properly for testing
-            const hasVideo = true; // Just for testing - set all users as if they have videos
+            // Look for the member's videos among fetched videos
+            // Only show video indicator if they actually have videos
+            const hasVideo = memberVideos.length > 0;
             const isCurrentUser = user?.id === member.userId;
             const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
             const initial = displayName.charAt(0);
@@ -286,10 +293,17 @@ export default function GroupViewPage() {
                 key={member.id}
                 className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
                 onClick={() => {
-                  toast({
-                    title: `Playing ${displayName}'s video`,
-                    description: "This would open a video player in a real implementation"
-                  });
+                  if (memberVideos.length > 0) {
+                    // In a real implementation, this would open a proper video player modal
+                    // For now, let's log the video URL and show a toast
+                    const latestVideo = memberVideos[0];
+                    console.log("Playing video URL:", latestVideo.videoUrl);
+                    
+                    toast({
+                      title: `Playing ${displayName}'s video`,
+                      description: `Video ID: ${latestVideo.id}, URL: ${latestVideo.videoUrl}`
+                    });
+                  }
                 }}
               >
                 <div className="p-4">
@@ -307,7 +321,7 @@ export default function GroupViewPage() {
                       </div>
                       <p className="text-xs text-muted-foreground">
                         <span className="capitalize">{member.role}</span>
-                        <span className="ml-2 text-primary">• Video submitted today</span>
+                        <span className="ml-2 text-primary">• {memberVideos.length > 0 ? `${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available` : 'Video available'}</span>
                       </p>
                     </div>
                   </div>
