@@ -29,50 +29,56 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
         </div>
         
         {/* Screen container */}
-        <div className="w-full h-full bg-background rounded-[2.5rem] overflow-hidden flex flex-col relative">
+        <div className="w-full h-full bg-black rounded-[2.5rem] overflow-hidden flex flex-col relative">
           {/* Status bar */}
-          <div className="bg-background h-6 w-full flex justify-between items-center px-6 pt-1">
-            <div className="text-[10px] font-medium">9:41</div>
+          <div className="bg-black h-6 w-full flex justify-between items-center px-6 pt-1">
+            <div className="text-[10px] font-medium text-gray-300">9:41</div>
             <div className="flex items-center space-x-1">
               <div className="w-4 h-2.5">
-                <svg viewBox="0 0 100 100" className="w-full h-full">
+                <svg viewBox="0 0 100 100" className="w-full h-full text-gray-300">
                   <rect x="0" y="40" width="15" height="60" rx="5" fill="currentColor" />
                   <rect x="25" y="30" width="15" height="70" rx="5" fill="currentColor" />
                   <rect x="50" y="20" width="15" height="80" rx="5" fill="currentColor" />
                   <rect x="75" y="10" width="15" height="90" rx="5" fill="currentColor" />
                 </svg>
               </div>
-              <div className="text-[10px] font-medium">100%</div>
+              <div className="text-[10px] font-medium text-gray-300">100%</div>
             </div>
           </div>
           
-          {/* App header */}
-          <header className="border-b sticky top-0 z-40 bg-background">
-            <div className="px-4 py-2 flex justify-between items-center">
+          {/* App header - new design */}
+          <header className="sticky top-0 z-40 bg-black">
+            <div className="px-4 py-3 flex justify-between items-center">
+              {/* Left: Logo Button (Home) */}
               <Link 
                 to="/" 
-                className="flex items-center space-x-2 hover:opacity-80 active:scale-95 transition-all duration-150"
+                className="flex items-center hover:opacity-80 active:scale-95 transition-all duration-150"
                 title="Go to home page"
               >
                 <img 
-                  src="/images/weekly_waffle_logo.png" 
-                  alt="Weekly Waffle Logo" 
-                  className="h-7 w-7"
+                  src="/images/waffle_logo.png" 
+                  alt="Waffle Logo" 
+                  className="h-8 w-8"
                 />
-                <h1 className="text-base font-bold">
-                  Weekly Waffle
-                  <span className="hidden sm:inline text-xs ml-1 opacity-70">(tap to go home)</span>
-                </h1>
               </Link>
-
-              <div className="flex items-center">
-                <Link to="/profile">
-                  <Avatar className="h-7 w-7 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
-                    <AvatarImage src={avatarUrl} />
-                    <AvatarFallback>{user?.username[0]?.toUpperCase()}</AvatarFallback>
-                  </Avatar>
-                </Link>
-              </div>
+              
+              {/* Center: Waffle Wordmark */}
+              <h1 className="text-xl font-bold" style={{ color: '#FFEA00' }}>
+                Waffle
+              </h1>
+              
+              {/* Right: Profile Button */}
+              <Link to="/profile">
+                <Avatar 
+                  className="h-8 w-8 cursor-pointer hover:opacity-90 transition-all"
+                  style={{ border: '2px solid rgba(255, 234, 0, 0.5)' }}
+                >
+                  <AvatarImage src={avatarUrl} />
+                  <AvatarFallback style={{ backgroundColor: '#333', color: '#FFEA00' }}>
+                    {user?.username[0]?.toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
             </div>
           </header>
 
@@ -81,12 +87,13 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           </main>
 
           {/* Mobile bottom navigation bar */}
-          <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 bg-background border-t p-1.5 flex justify-around items-center w-[290px] rounded-b-[2.5rem]">
+          <nav className="fixed bottom-0 left-1/2 transform -translate-x-1/2 bg-black border-t border-gray-800 p-1.5 flex justify-around items-center w-[290px] rounded-b-[2.5rem]">
             <Link to="/">
               <Button 
-                variant={location === "/" ? "default" : "ghost"} 
+                variant="ghost"
                 size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
+                style={{ color: location === "/" ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
               >
                 <Home className="h-5 w-5" />
                 <span className="text-xs">Home</span>
@@ -94,9 +101,10 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <Link to="/groups">
               <Button 
-                variant={location.startsWith("/groups") ? "default" : "ghost"} 
+                variant="ghost"
                 size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
+                style={{ color: location.startsWith("/groups") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
               >
                 <Users className="h-5 w-5" />
                 <span className="text-xs">Groups</span>
@@ -104,9 +112,10 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <Link to="/videos">
               <Button 
-                variant={location.startsWith("/videos") ? "default" : "ghost"} 
+                variant="ghost"
                 size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1"
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900"
+                style={{ color: location.startsWith("/videos") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
               >
                 <Video className="h-5 w-5" />
                 <span className="text-xs">Videos</span>
@@ -114,16 +123,17 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <Link to="/profile">
               <Button 
-                variant={location.startsWith("/profile") ? "default" : "ghost"} 
+                variant="ghost"
                 size="icon" 
-                className="flex flex-col items-center h-auto py-1 px-3 gap-1 relative"
+                className="flex flex-col items-center h-auto py-1 px-3 gap-1 bg-transparent hover:bg-gray-900 relative"
+                style={{ color: location.startsWith("/profile") ? '#FFEA00' : 'rgba(255, 234, 0, 0.6)' }}
               >
                 <User className="h-5 w-5" />
                 <span className="text-xs">Profile</span>
                 {!location.startsWith("/profile") && 
                   <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFEA00] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-[#FFEA00]"></span>
                   </span>
                 }
               </Button>
