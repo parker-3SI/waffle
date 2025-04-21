@@ -178,24 +178,24 @@ export default function HomePage() {
   return (
     <PageLayout>
       <div className="p-4 space-y-6 pb-16">
-        {/* Header with Waffle Logo and Name */}
+        {/* Header with Waffle Logo and Definition */}
         <div className="flex flex-col items-center mb-8">
-          {/* Waffle Logo Grid */}
-          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-4 waffle-glow">
-            {[...Array(9)].map((_, i) => (
-              <div key={i} className="bg-primary rounded-lg"></div>
-            ))}
-          </div>
-          
           {/* Waffle Text */}
-          <h1 className="text-5xl font-bold mb-6" style={{ color: '#FFEA00' }}>
+          <h1 className="text-6xl font-bold mb-8" style={{ color: '#FFEA00' }}>
             Waffle
           </h1>
           
+          {/* Waffle Definition */}
+          <div className="text-center mb-8">
+            <p className="text-xl mb-1" style={{ color: '#FFEA00' }}>waffle (verb):</p>
+            <p className="text-xl mb-1" style={{ color: '#FFEA00' }}>to talk at length, especially</p>
+            <p className="text-xl" style={{ color: '#FFEA00' }}>in a friendly or informal way</p>
+          </div>
+          
           {/* Action Button - Only Create Group */}
-          <div className="w-full">
+          <div className="w-full max-w-md mx-auto mt-4">
             <Button 
-              className="w-full py-5 border-2 bg-primary text-black hover:bg-primary/90
+              className="w-full py-6 border-2 bg-primary text-black hover:bg-primary/90
                 font-semibold text-lg transition-all duration-300"
               style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
               onClick={() => setLocation("/create-group")}
