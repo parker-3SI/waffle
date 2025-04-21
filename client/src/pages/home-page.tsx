@@ -244,7 +244,7 @@ export default function HomePage() {
                           title: `Recording for ${group.name}`,
                           description: `Using prompt: ${group.promptName}`
                         });
-                        setLocation(`/group/${group.id}?tab=record`);
+                        setLocation(`/group/${group.id}/record`);
                       } else if (isToday) {
                         toast({ 
                           title: "Already posted",

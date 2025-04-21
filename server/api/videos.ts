@@ -1,137 +1,93 @@
-import express from 'express';
-import { z } from 'zod';
+import { Router, Request, Response } from 'express';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
 import { storage } from '../storage';
-import { insertVideoSchema, insertCommentSchema } from '@shared/schema';
+import { insertVideoSchema } from '@shared/schema';
 
-const router = express.Router();
+const router = Router();
 
-// Middleware to ensure a user is available in dev mode
-const ensureUser = (req: express.Request, res: express.Response, next: express.NextFunction) => {
-  if (!req.user) {
-    return res.status(401).json({ error: 'Authentication required' });
+// Configure multer for video storage
+const videoStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    // Create videos directory if it doesn't exist
+    const videosDir = path.join(__dirname, '../../uploads/videos');
+    fs.mkdirSync(videosDir, { recursive: true });
+    cb(null, videosDir);
+  },
+  filename: function (req, file, cb) {
+    // Generate unique filename
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    cb(null, uniqueSuffix + ext);
   }
-  next();
-};
+});
+
+// Limit file size to 30MB
+const upload = multer({
+  storage: videoStorage,
+  limits: { fileSize: 30 * 1024 * 1024 }, // 30MB
+  fileFilter: (req, file, cb) => {
+    // Only accept video files
+    if (file.mimetype.startsWith('video/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only video files are allowed'));
+    }
+  }
+});
+
+// Define the upload field
+const videoUpload = upload.fields([
+  { name: 'video', maxCount: 1 },
+  { name: 'sections', maxCount: 10 } // Allow up to 10 section videos
+]);
 
 // Get videos for a specific group
-router.get('/group/:groupId', ensureUser, async (req, res) => {
+router.get('/groups/:groupId/videos', async (req: Request, res: Response) => {
   try {
-    const groupId = parseInt(req.params.groupId);
-    if (isNaN(groupId)) {
-      return res.status(400).json({ error: 'Invalid group ID' });
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: 'Not authenticated' });
     }
+
+    const groupId = parseInt(req.params.groupId);
     
-    // Ensure user is a member of the group
-    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    // Check if user is a member of the group
+    const isMember = await storage.isGroupMember(groupId, req.user.id);
     if (!isMember) {
-      return res.status(403).json({ error: 'You are not a member of this group' });
+      return res.status(403).json({ error: 'Not a member of this group' });
     }
     
     const videos = await storage.getGroupVideos(groupId);
-    
-    // Get the associated prompt for each video
-    const videosWithPrompts = await Promise.all(videos.map(async (video) => {
-      let prompt = null;
-      if (video.promptId) {
-        prompt = await storage.getPrompt(video.promptId);
-      }
-      return {
-        ...video,
-        prompt
-      };
-    }));
-    
-    res.json(videosWithPrompts);
+    res.json(videos);
   } catch (error) {
     console.error('Error fetching group videos:', error);
     res.status(500).json({ error: 'Failed to fetch videos' });
   }
 });
 
-// Get videos for the current user
-router.get('/my-videos', ensureUser, async (req, res) => {
+// Get a specific video
+router.get('/videos/:videoId', async (req: Request, res: Response) => {
   try {
-    const videos = await storage.getUserVideos(req.user!.id);
-    
-    // Get the associated prompt for each video
-    const videosWithPrompts = await Promise.all(videos.map(async (video) => {
-      let prompt = null;
-      if (video.promptId) {
-        prompt = await storage.getPrompt(video.promptId);
-      }
-      return {
-        ...video,
-        prompt
-      };
-    }));
-    
-    res.json(videosWithPrompts);
-  } catch (error) {
-    console.error('Error fetching user videos:', error);
-    res.status(500).json({ error: 'Failed to fetch videos' });
-  }
-});
-
-// Get a specific video by ID
-router.get('/:videoId', ensureUser, async (req, res) => {
-  try {
-    const videoId = parseInt(req.params.videoId);
-    if (isNaN(videoId)) {
-      return res.status(400).json({ error: 'Invalid video ID' });
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: 'Not authenticated' });
     }
-    
+
+    const videoId = parseInt(req.params.videoId);
     const video = await storage.getVideo(videoId);
+    
     if (!video) {
       return res.status(404).json({ error: 'Video not found' });
     }
     
-    // Ensure user is a member of the group
-    const isMember = await storage.isGroupMember(video.groupId, req.user!.id);
+    // Check if user is a member of the group
+    const groupId = video.groupId || 0;
+    const isMember = await storage.isGroupMember(groupId, req.user.id);
     if (!isMember) {
-      return res.status(403).json({ error: 'You are not a member of this group' });
+      return res.status(403).json({ error: 'Not authorized to view this video' });
     }
     
-    // Get the prompt if it exists
-    let prompt = null;
-    if (video.promptId) {
-      prompt = await storage.getPrompt(video.promptId);
-    }
-    
-    // Get comments for the video
-    const comments = await storage.getVideoComments(videoId);
-    
-    // Organize comments by section
-    const commentsBySection: Record<string, any[]> = {};
-    
-    if (prompt && prompt.sections) {
-      // Initialize all sections with empty arrays
-      for (const section of prompt.sections) {
-        commentsBySection[section] = [];
-      }
-    }
-    
-    // Add comments to their sections
-    for (const comment of comments) {
-      if (!commentsBySection[comment.section]) {
-        commentsBySection[comment.section] = [];
-      }
-      
-      // Get likes count
-      const likes = await storage.getCommentLikes(comment.id);
-      const isLikedByCurrentUser = await storage.isCommentLiked(comment.id, req.user!.id);
-      
-      commentsBySection[comment.section].push({
-        ...comment,
-        likesCount: likes.length,
-        isLiked: isLikedByCurrentUser
-      });
-    }
-    
-    res.json({
-      ...video,
-      prompt,
-      commentsBySection
-    });
+    res.json(video);
   } catch (error) {
     console.error('Error fetching video:', error);
     res.status(500).json({ error: 'Failed to fetch video' });
@@ -139,139 +95,75 @@ router.get('/:videoId', ensureUser, async (req, res) => {
 });
 
 // Upload a new video
-router.post('/', ensureUser, async (req, res) => {
+router.post('/videos', videoUpload, async (req: Request, res: Response) => {
   try {
-    // Extended schema with additional fields
-    const schema = z.object({
-      videoUrl: z.string().url(),
-      groupId: z.number().int().positive(),
-      promptId: z.number().int().positive().optional(),
-      // Video will expire in 24 hours by default
-      expiresAt: z.date().optional()
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+    
+    // Parse the JSON data from the form
+    const videoData = JSON.parse(req.body.data || '{}');
+    
+    // Validate the video data
+    const validatedData = insertVideoSchema.safeParse({
+      userId: req.user.id,
+      groupId: videoData.groupId,
+      promptId: videoData.promptId,
+      url: '',  // Will be updated with the actual file path
+      sections: videoData.sections || [],
+      thumbnailUrl: '',  // Will be generated
     });
     
-    const data = schema.parse(req.body);
+    if (!validatedData.success) {
+      return res.status(400).json({ error: 'Invalid video data', details: validatedData.error });
+    }
     
-    // Ensure user is a member of the group
-    const isMember = await storage.isGroupMember(data.groupId, req.user!.id);
+    // Check if user is a member of the group
+    const isMember = await storage.isGroupMember(videoData.groupId, req.user.id);
     if (!isMember) {
-      return res.status(403).json({ error: 'You are not a member of this group' });
+      return res.status(403).json({ error: 'Not a member of this group' });
     }
     
-    // If promptId is provided, ensure it exists
-    if (data.promptId) {
-      const prompt = await storage.getPrompt(data.promptId);
-      if (!prompt) {
-        return res.status(404).json({ error: 'Prompt not found' });
-      }
+    // Get file paths from the uploaded files
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    
+    let url = '';
+    let sectionUrls: { sectionId: string, url: string }[] = [];
+    
+    // Main video file (if uploaded as a single file)
+    if (files.video && files.video[0]) {
+      url = `/uploads/videos/${path.basename(files.video[0].path)}`;
     }
     
+    // Section videos (if uploaded separately)
+    if (files.sections) {
+      sectionUrls = files.sections.map((file, index) => {
+        const sectionId = videoData.sections[index]?.sectionId || `section-${index}`;
+        return {
+          sectionId,
+          url: `/uploads/videos/${path.basename(file.path)}`
+        };
+      });
+    }
+    
+    // Use the first video as thumbnail (in real app, would generate proper thumbnail)
+    const thumbnailUrl = url || (sectionUrls[0]?.url || '');
+    
+    // Create the video record
     const video = await storage.createVideo({
-      videoUrl: data.videoUrl,
-      groupId: data.groupId,
-      userId: req.user!.id,
-      promptId: data.promptId || null,
-      expiresAt: data.expiresAt
+      userId: req.user.id,
+      groupId: videoData.groupId,
+      promptId: videoData.promptId,
+      videoUrl: url || thumbnailUrl, // Use main video URL or fallback to thumbnail
     });
+    
+    // In a real app, we would store the sections information with the video
+    console.log('Video sections information:', JSON.stringify(sectionUrls));
     
     res.status(201).json(video);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Invalid video data', details: error.errors });
-    }
-    
-    console.error('Error creating video:', error);
-    res.status(500).json({ error: 'Failed to create video' });
-  }
-});
-
-// Add a comment to a video
-router.post('/:videoId/comments', ensureUser, async (req, res) => {
-  try {
-    const videoId = parseInt(req.params.videoId);
-    if (isNaN(videoId)) {
-      return res.status(400).json({ error: 'Invalid video ID' });
-    }
-    
-    const video = await storage.getVideo(videoId);
-    if (!video) {
-      return res.status(404).json({ error: 'Video not found' });
-    }
-    
-    // Ensure user is a member of the group
-    const isMember = await storage.isGroupMember(video.groupId, req.user!.id);
-    if (!isMember) {
-      return res.status(403).json({ error: 'You are not a member of this group' });
-    }
-    
-    // Validate comment data
-    const schema = z.object({
-      section: z.string().min(1),
-      text: z.string().min(1)
-    });
-    
-    const { section, text } = schema.parse(req.body);
-    
-    // If there's a prompt, verify that the section exists
-    if (video.promptId) {
-      const prompt = await storage.getPrompt(video.promptId);
-      if (prompt && !prompt.sections.includes(section)) {
-        return res.status(400).json({ 
-          error: 'Invalid section', 
-          validSections: prompt.sections 
-        });
-      }
-    }
-    
-    const comment = await storage.createComment({
-      videoId,
-      userId: req.user!.id,
-      section,
-      text
-    });
-    
-    res.status(201).json(comment);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Invalid comment data', details: error.errors });
-    }
-    
-    console.error('Error creating comment:', error);
-    res.status(500).json({ error: 'Failed to create comment' });
-  }
-});
-
-// Like a comment
-router.post('/comments/:commentId/like', ensureUser, async (req, res) => {
-  try {
-    const commentId = parseInt(req.params.commentId);
-    if (isNaN(commentId)) {
-      return res.status(400).json({ error: 'Invalid comment ID' });
-    }
-    
-    const like = await storage.likeComment(commentId, req.user!.id);
-    
-    res.status(201).json(like);
-  } catch (error) {
-    console.error('Error liking comment:', error);
-    res.status(500).json({ error: 'Failed to like comment' });
-  }
-});
-
-// Unlike a comment
-router.delete('/comments/:commentId/like', ensureUser, async (req, res) => {
-  try {
-    const commentId = parseInt(req.params.commentId);
-    if (isNaN(commentId)) {
-      return res.status(400).json({ error: 'Invalid comment ID' });
-    }
-    
-    await storage.unlikeComment(commentId, req.user!.id);
-    
-    res.status(200).json({ message: 'Successfully unliked comment' });
-  } catch (error) {
-    console.error('Error unliking comment:', error);
-    res.status(500).json({ error: 'Failed to unlike comment' });
+    console.error('Error uploading video:', error);
+    res.status(500).json({ error: 'Failed to upload video' });
   }
 });
 
