@@ -221,13 +221,20 @@ export default function HomePage() {
                 className={`border-2 ${needsAction ? 'border-primary waffle-selection' : 'border-primary/30'} 
                   rounded-xl p-4 hover:border-primary cursor-pointer transition-all duration-300
                   ${!needsAction && 'hover:shadow-[0_0_15px_rgba(255,215,0,0.15)]'}`}
-                style={{ borderColor: needsAction ? '#FFEA00' : 'rgba(255, 234, 0, 0.3)' }}
+                style={{ 
+                  borderColor: needsAction ? '#FFEA00' : 'rgba(255, 234, 0, 0.3)',
+                  minHeight: '120px', // Fixed height for uniform sizing
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between'
+                }}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
-                <div className="flex justify-between items-start">
+                {/* First row: Camera, Group Name, Waffle Day - all vertically centered */}
+                <div className="flex items-center mb-3">
                   {/* Left: Camera Button */}
                   <button
-                    className={`w-14 h-14 mr-3 relative rounded-xl z-10 border-2 flex-shrink-0
+                    className={`w-12 h-12 mr-3 relative rounded-xl z-10 border-2 flex-shrink-0
                       ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer waffle-glow'}
                       transition-all duration-300`}
                     style={{ 
@@ -256,7 +263,7 @@ export default function HomePage() {
                   >
                     <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
                       <Camera 
-                        size={28} 
+                        size={24} 
                         style={{ color: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)' }} 
                       />
                     </div>
@@ -270,74 +277,70 @@ export default function HomePage() {
                     )}
                   </button>
                   
-                  {/* Middle: Group Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start mb-2">
-                      {/* Group Name */}
-                      <h3 className="text-xl font-bold truncate pr-2"
-                        style={{ color: '#FFEA00' }}>
-                        {group.name}
-                      </h3>
-                      
-                      {/* Right: Waffle Day */}
-                      <div className="flex-shrink-0">
-                        {isToday ? (
-                          <Badge 
-                            className="bg-primary text-black font-bold"
-                            style={{ backgroundColor: '#FFEA00' }}
-                          >
-                            Today!
-                          </Badge>
-                        ) : (
-                          <Badge 
-                            variant="outline" 
-                            className="border-primary/70 bg-primary/10"
-                            style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
-                          >
-                            {getDayName(group.waffleDay)}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {/* Group Details */}
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {/* Prompt Setting Badge */}
-                      <Badge 
-                        variant="outline" 
-                        className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
-                        style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
-                      >
-                        {getPromptModeIcon(group.promptMode)}
-                        <span>
-                          {group.promptMode === "fixed" ? "Fixed Prompt" : 
-                           group.promptMode === "random" ? "Random Prompts" : 
-                           "First Waffler Chooses"}
-                        </span>
-                      </Badge>
-                      
-                      {/* Members Count Badge */}
-                      <Badge 
-                        variant="outline" 
-                        className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
-                        style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
-                      >
-                        <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
-                        <span>{group.totalMembers} members</span>
-                      </Badge>
-                      
-                      {/* New Videos Indicator */}
-                      {unwatchedCount > 0 && (
-                        <Badge 
-                          className="flex gap-1 items-center text-xs h-5 px-1.5"
-                          style={{ color: '#FFEA00', backgroundColor: 'rgba(255, 234, 0, 0.1)', borderColor: 'rgba(255, 234, 0, 0.3)' }}
-                        >
-                          <Video className="h-3 w-3" style={{ color: '#FFEA00' }} />
-                          <span>{unwatchedCount} new</span>
-                        </Badge>
-                      )}
-                    </div>
+                  {/* Middle: Group Name (flex-1 to take available space but not force truncation) */}
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold" style={{ color: '#FFEA00' }}>
+                      {group.name}
+                    </h3>
                   </div>
+                  
+                  {/* Right: Waffle Day */}
+                  <div className="ml-2 flex-shrink-0">
+                    {isToday ? (
+                      <Badge 
+                        className="bg-primary text-black font-bold"
+                        style={{ backgroundColor: '#FFEA00' }}
+                      >
+                        Today!
+                      </Badge>
+                    ) : (
+                      <Badge 
+                        variant="outline" 
+                        className="border-primary/70 bg-primary/10"
+                        style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                      >
+                        {getDayName(group.waffleDay)}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Second row: Group Details/Settings */}
+                <div className="flex flex-wrap gap-2">
+                  {/* Prompt Setting Badge */}
+                  <Badge 
+                    variant="outline" 
+                    className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
+                    style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                  >
+                    {getPromptModeIcon(group.promptMode)}
+                    <span>
+                      {group.promptMode === "fixed" ? "Fixed Prompt" : 
+                       group.promptMode === "random" ? "Random Prompts" : 
+                       "First Waffler Chooses"}
+                    </span>
+                  </Badge>
+                  
+                  {/* Members Count Badge */}
+                  <Badge 
+                    variant="outline" 
+                    className="flex gap-1 items-center border-primary/70 bg-primary/10 text-xs h-5 px-1.5"
+                    style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
+                  >
+                    <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                    <span>{group.totalMembers} members</span>
+                  </Badge>
+                  
+                  {/* New Videos Indicator */}
+                  {unwatchedCount > 0 && (
+                    <Badge 
+                      className="flex gap-1 items-center text-xs h-5 px-1.5"
+                      style={{ color: '#FFEA00', backgroundColor: 'rgba(255, 234, 0, 0.1)', borderColor: 'rgba(255, 234, 0, 0.3)' }}
+                    >
+                      <Video className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                      <span>{unwatchedCount} new</span>
+                    </Badge>
+                  )}
                 </div>
               </div>
             );
