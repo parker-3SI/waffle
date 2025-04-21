@@ -612,24 +612,42 @@ export default function VideoRecordPage() {
           )}
           
           {stage === 'preview' && (
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setStage('recording')}
-                className="flex-1 py-2"
-              >
-                <RefreshCw className="h-4 w-4 mr-1" />
-                Retake
-              </Button>
+            <div className="flex flex-col gap-3">
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setStage('recording')}
+                  className="flex-1 py-2"
+                >
+                  <RefreshCw className="h-4 w-4 mr-1" />
+                  Retake
+                </Button>
+                
+                <Button
+                  onClick={handleSubmit}
+                  className="flex-1 py-2"
+                  style={{ backgroundColor: '#FFEA00', color: 'black' }}
+                  disabled={Object.keys(recordedBlobs).length < promptSections.length}
+                >
+                  <Check className="h-4 w-4 mr-1" />
+                  Post Waffle
+                </Button>
+              </div>
               
+              {/* Emergency fallback button */}
               <Button
-                onClick={handleSubmit}
-                className="flex-1 py-2"
-                style={{ backgroundColor: '#FFEA00', color: 'black' }}
-                disabled={Object.keys(recordedBlobs).length < promptSections.length}
+                onClick={() => {
+                  console.log("Using emergency skip button");
+                  toast({
+                    title: 'Redirecting...',
+                    description: 'Returning to group page'
+                  });
+                  setLocation(`/group/${parsedId}?tab=videos`);
+                }}
+                variant="outline"
+                className="w-full py-2 text-xs"
               >
-                <Check className="h-4 w-4 mr-1" />
-                Post Waffle
+                Return to Group
               </Button>
             </div>
           )}
