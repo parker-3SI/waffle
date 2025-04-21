@@ -31,7 +31,8 @@ import {
   Check,
   UserPlus,
   MessageSquare,
-  Calendar
+  Calendar,
+  RotateCw as ArrowClockwise
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -200,8 +201,8 @@ export default function GroupViewPage() {
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <MessageSquare className="h-3 w-3" />
-              <span>Rose/Thorn Format</span>
+              <ArrowClockwise className="h-3 w-3" />
+              <span>Weekly Rotation</span>
             </Badge>
           </div>
           
