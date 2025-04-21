@@ -179,10 +179,10 @@ export default function HomePage() {
       <div className="max-w-md mx-auto p-6 space-y-6">
         {/* Header with Waffle Logo and Name */}
         <div className="flex flex-col items-center mb-10">
-          {/* Waffle Logo Grid - More rounded corners */}
-          <div className="grid grid-cols-3 gap-2 w-28 h-28 mb-6">
+          {/* Waffle Logo Grid */}
+          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6">
             {[...Array(9)].map((_, i) => (
-              <div key={i} className="bg-primary rounded-lg"></div>
+              <div key={i} className="bg-primary rounded-md"></div>
             ))}
           </div>
           
@@ -191,21 +191,12 @@ export default function HomePage() {
             Waffle
           </h1>
           
-          {/* Action Buttons - Both Join and Create per mockup */}
-          <div className="grid grid-cols-2 gap-4 w-full">
+          {/* Action Button - Only Create Group */}
+          <div className="w-full">
             <Button 
               variant="outline"
-              className="py-5 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium transition-all duration-300"
-              onClick={() => toast({ title: "Join via invite", description: "Use an invite link to join a group" })}
-            >
-              <Plus className="h-5 w-5 mr-2 text-primary" />
-              Join Group
-            </Button>
-            <Button 
-              variant="outline"
-              className="py-5 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium transition-all duration-300"
+              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
+                text-lg font-medium transition-all duration-300 w-full"
               onClick={() => setLocation("/create-group")}
             >
               <Plus className="h-5 w-5 mr-2 text-primary" />
@@ -227,18 +218,17 @@ export default function HomePage() {
               <div 
                 key={group.id} 
                 className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/30'} 
-                  rounded-full p-5 cursor-pointer transition-all duration-300
-                  ${isToday ? 'bg-primary/5' : ''}`}
+                  rounded-3xl p-4 hover:border-primary cursor-pointer transition-all duration-500
+                  ${needsAction ? 'shadow-[0_0_6px_rgba(255,234,0,0.25)]' : 'hover:shadow-[0_0_4px_rgba(255,234,0,0.15)]'}`}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
                 <div className="flex justify-between items-center">
                   <div className="flex items-center">
-                    {/* Camera Icon for recording - per mockup */}
+                    {/* Group Icon (Waffle Logo) - Clickable to record */}
                     <button
-                      className={`w-14 h-14 mr-4 relative rounded-full z-10 border-2 
-                        ${canPost ? 'border-primary' : 'border-primary/30'} 
-                        ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-primary/10'}
-                        transition-all duration-300 flex items-center justify-center bg-black`}
+                      className={`w-14 h-14 mr-4 relative rounded-lg z-10
+                        ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer hover:border-primary'}
+                        transition-all duration-300`}
                       onClick={(e) => {
                         e.stopPropagation(); // Prevent triggering parent div's onClick
                         if (canPost) {
@@ -260,48 +250,70 @@ export default function HomePage() {
                         }
                       }}
                     >
-                      {canPost ? (
-                        <Camera size={28} className="text-primary" />
-                      ) : (
-                        <Camera size={28} className="text-primary/30" />
+                      <div className="flex items-center justify-center w-full h-full bg-black rounded-lg border border-primary/30">
+                        {canPost ? (
+                          <Camera size={32} className="text-primary" />
+                        ) : (
+                          <Camera size={32} className="text-primary/40" />
+                        )}
+                      </div>
+                      
+                      {/* If it's waffle day and user hasn't posted, show a recording indicator */}
+                      {canPost && (
+                        <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
+                          flex items-center justify-center">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                        </div>
                       )}
                     </button>
                     
                     {/* Group Info */}
                     <div className="flex-1">
-                      <h3 className={`text-xl font-bold
-                        ${needsAction ? 'text-primary' : 'text-white'}`}>
+                      <h3 className={`text-xl font-bold transition-all duration-500
+                        ${needsAction ? 'text-primary drop-shadow-[0_0_2px_rgba(255,234,0,0.3)]' : 'text-primary/80'}`}>
                         {group.name}
                       </h3>
-                      <div className="text-primary/70 text-sm">
-                        {group.promptName}
+                      <div className="flex items-center text-primary/70 text-sm">
+                        {getPromptModeIcon(group.promptMode)}
+                        <span className="ml-1">{group.promptName}</span>
                       </div>
                     </div>
                   </div>
                   
-                  {/* Right side with day indicator and notification */}
+                  {/* Right side with day indicator and status */}
                   <div className="flex flex-col items-end">
-                    {/* Day badge */}
+                    {/* User/Day badge */}
                     <div className={`rounded-full 
                       ${isToday ? 'bg-primary' : 'bg-primary/30'} 
-                      text-black px-3 py-1 mb-2 font-bold`}>
+                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold transition-all duration-300`}>
                       <span>{getDayName(group.waffleDay)}</span>
                     </div>
                     
-                    {/* Notification badge for unwatched videos */}
-                    {unwatchedCount > 0 && (
-                      <div className="bg-red-600 text-white w-8 h-8 rounded-full 
-                        flex items-center justify-center text-sm font-bold">
-                        {unwatchedCount}
-                      </div>
-                    )}
+                    {/* Bookmark/Tag indicator for waffle day */}
+                    <div className="relative w-10 h-12 flex items-center justify-center">
+                      {/* Bookmark shape */}
+                      <div className={`absolute w-8 h-12 
+                        ${isToday ? 'bg-primary' : 'bg-primary/25'} 
+                        rounded-t-md transition-all duration-300`}
+                      ></div>
+                      <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/80'} 
+                        bottom-0 rounded-t-full transition-all duration-300`}
+                      ></div>
+                      
+                      {/* Notification indicator for unwatched videos */}
+                      {unwatchedCount > 0 && (
+                        <div className="absolute -right-1 -top-1 bg-red-600 text-white w-5 h-5 rounded-full 
+                          flex items-center justify-center text-xs font-bold z-10">
+                          {unwatchedCount}
+                        </div>
+                      )}
+                    </div>
                     
-                    {/* Today text if it's waffle day */}
-                    {isToday && (
-                      <div className="text-lg font-bold text-primary mt-1">
-                        Today!
-                      </div>
-                    )}
+                    {/* Day text below bookmark */}
+                    <div className={`text-sm font-bold mt-1 transition-all duration-500
+                      ${isToday ? 'text-primary' : 'text-primary/50'}`}>
+                      {isToday ? 'Today!' : `in ${getDaysUntilWaffle(group.waffleDay)} days`}
+                    </div>
                   </div>
                 </div>
               </div>
