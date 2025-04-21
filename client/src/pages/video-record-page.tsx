@@ -25,11 +25,15 @@ export default function VideoRecordPage() {
   const { toast } = useToast();
 
   // Check if we need to parse the query parameters
-  const [, params] = useRoute('/group/:id');
+  const [match, params] = useRoute('/group/:id/record');
   const parsedId = params?.id ? parseInt(params.id) : groupId;
+
+  // Log for debugging
+  console.log('VideoRecordPage: Route match:', match, 'params:', params, 'groupId:', groupId, 'parsedId:', parsedId);
 
   // Guard against invalid group ID
   if (!parsedId || isNaN(parsedId)) {
+    console.log('VideoRecordPage: Invalid group ID, redirecting to home');
     setLocation('/');
     return null;
   }
