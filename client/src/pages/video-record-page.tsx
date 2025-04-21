@@ -35,13 +35,13 @@ export default function VideoRecordPage() {
   
   console.log('VideoRecordPage: Using group ID:', parsedId);
   
-  // Fetch the group data
+  // Fetch the specific group by ID
   const { 
     data: group, 
     isLoading: isLoadingGroup,
     error: groupError
   } = useQuery<Group>({
-    queryKey: ['/api/groups', parsedId],
+    queryKey: [`/api/groups/${parsedId}`],
     enabled: !!parsedId
   });
   
@@ -91,8 +91,8 @@ export default function VideoRecordPage() {
     },
     onSuccess: () => {
       // Refresh data
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId, 'videos'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', parsedId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${parsedId}/videos`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${parsedId}`] });
       
       toast({
         title: 'Video uploaded successfully',
