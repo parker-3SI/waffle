@@ -7,7 +7,7 @@ import { Group, Video, Prompt, User } from "@shared/schema";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy, Lock, Globe } from "lucide-react";
+import { UserPlus, Users, Calendar, Settings, ExternalLink, Copy, Check, Lock, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
@@ -274,7 +274,7 @@ export function GroupCard({ group }: { group: GroupWithMembership }) {
                   <VideoPlayer 
                     video={{
                       ...video,
-                      prompt: video.promptId,
+                      prompt: null, // We'd fetch the actual prompt in a real app
                       username: "User" // In a real app, fetch the username
                     }} 
                   />
