@@ -166,8 +166,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between mb-6 sticky top-0 bg-background z-20 pt-2 pb-3">
+    <div className="relative h-[80vh] flex flex-col">
+      <div className="flex items-center justify-between sticky top-0 bg-background z-20 p-4 border-b">
         <DialogTitle className="text-xl font-semibold">Create a New Group</DialogTitle>
         <DialogClose asChild>
           <Button variant="ghost" size="icon">
@@ -179,7 +179,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
         Create a new Weekly Waffle group with customized prompt settings
       </DialogDescription>
 
-      <div className="overflow-y-auto -mr-2 pr-4 pb-20">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-28">
         {validationErrors.length > 0 && (
           <Alert variant="destructive" className="mb-4">
             <AlertCircle className="h-4 w-4" />
@@ -221,8 +221,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                   className={`
                     border rounded-md py-2 transition-all duration-200
                     ${groupData.waffleDay === index 
-                      ? 'bg-primary text-primary-foreground border-primary shadow-md scale-105 transform font-medium'
-                      : 'hover:border-primary/50 hover:bg-primary/5 hover:shadow'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-md scale-110 transform font-semibold'
+                      : 'hover:border-primary/70 hover:bg-primary/10 hover:shadow'
                     }
                   `}
                   onClick={() => setGroupData({...groupData, waffleDay: index})}
@@ -364,7 +364,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <p className="text-sm text-muted-foreground">Loading prompts...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto pb-2">
+              <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto scrollbar-hide pb-2">
                 {(prompts as Prompt[]).map((prompt: Prompt) => (
                   <button 
                     key={prompt.id}
@@ -451,7 +451,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Footer with action button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t pt-4 pb-4 px-6 mt-auto flex justify-end z-10">
+      <div className="sticky bottom-0 left-0 right-0 bg-background border-t pt-4 pb-4 px-4 mt-4 flex justify-end z-10">
         <Button 
           onClick={createGroup}
           disabled={createMutation.isPending}
