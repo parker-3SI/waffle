@@ -10,6 +10,7 @@ import AuthPage from "@/pages/auth-page";
 import HomePage from "@/pages/home-page";
 import ProfilePage from "@/pages/profile-page";
 import CreateGroupPage from "@/pages/create-group-page";
+import GroupViewPage from "@/pages/group-view-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <ProtectedRoute path="/" component={HomePage} />
       <ProtectedRoute path="/profile" component={ProfilePage} />
       <ProtectedRoute path="/create-group" component={CreateGroupPage} />
+      <ProtectedRoute path="/group/:id" component={GroupViewPage} />
       <Route component={NotFound} />
     </Switch>
   );

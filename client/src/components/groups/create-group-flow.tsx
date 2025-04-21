@@ -64,14 +64,14 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       const response = await apiRequest("POST", "/api/groups", data);
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (newGroup) => {
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       toast({ 
         title: "Group created",
         description: "Your new waffle group is ready"
       });
-      onClose();
-      navigate('/');
+      // Navigate directly to the group view with invite friends option
+      navigate(`/group/${newGroup.id}`);
     },
     onError: (error) => {
       console.error("Failed to create group:", error);
