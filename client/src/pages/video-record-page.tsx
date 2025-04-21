@@ -324,8 +324,8 @@ export default function VideoRecordPage() {
   return (
     <PageLayout>
       <div className="fixed inset-0 bg-black flex flex-col">
-        {/* Header */}
-        <div className="p-4 border-b border-white/10">
+        {/* Header - Always visible at top */}
+        <div className="p-4 border-b border-white/10 z-10 bg-black">
           <div className="flex justify-between items-center">
             <Button 
               variant="ghost" 
@@ -349,16 +349,17 @@ export default function VideoRecordPage() {
           </div>
         </div>
         
-        {/* Content */}
-        <div className="flex-1 overflow-auto p-4">
+        {/* Content - Scrollable area below fixed header */}
+        <div className="overflow-auto p-4 flex-1 flex flex-col">
           {stage === 'overview' && (
-            <div className="h-full flex flex-col items-center justify-between">
-              <div className="text-center w-full mt-4">
-                <h2 className="text-xl font-bold mb-4" style={{ color: '#FFEA00' }}>
+            <div className="flex flex-col h-full">
+              {/* Top content */}
+              <div className="text-center w-full">
+                <h2 className="text-xl font-bold mb-2" style={{ color: '#FFEA00' }}>
                   {prompt.name}
                 </h2>
                 
-                <div className="space-y-3 mb-6 w-full">
+                <div className="space-y-3 mb-4 w-full">
                   {promptSections.map((section, index) => (
                     <div key={index} className="border border-white/20 p-3 rounded-lg text-left">
                       <div className="flex items-center mb-1">
@@ -373,13 +374,14 @@ export default function VideoRecordPage() {
                 </div>
               </div>
               
-              <div className="w-full mb-4 flex justify-center">
+              {/* Fixed bottom button */}
+              <div className="w-full mt-auto mb-4 flex justify-center sticky bottom-0">
                 <Button
                   onClick={() => setStage('recording')}
-                  className="px-5 py-2 text-base font-bold"
+                  className="px-8 py-4 text-base font-bold w-full max-w-xs"
                   style={{ backgroundColor: '#FFEA00', color: 'black' }}
                 >
-                  <Camera className="h-4 w-4 mr-2" />
+                  <Camera className="h-5 w-5 mr-2" />
                   Start Recording
                 </Button>
               </div>
@@ -387,17 +389,19 @@ export default function VideoRecordPage() {
           )}
           
           {stage === 'recording' && (
-            <div className="h-full flex flex-col">
-              <div className="text-center mb-3">
-                <span className="text-3xl block mb-2">{currentSection.emoji}</span>
+            <div className="flex flex-col h-full">
+              {/* Section info */}
+              <div className="text-center mb-2">
+                <span className="text-2xl block mb-1">{currentSection.emoji}</span>
                 <h3 className="text-lg font-bold mb-1" style={{ color: '#FFEA00' }}>
                   {currentSection.name}
                 </h3>
                 <p className="text-gray-400 text-xs">{currentSection.description}</p>
               </div>
               
+              {/* Camera preview - reduced height to ensure controls fit on screen */}
               <div className="bg-black/30 border border-white/10 w-full rounded-lg overflow-hidden relative" 
-                   style={{ aspectRatio: '9/16', maxHeight: '50vh' }}>
+                   style={{ aspectRatio: '9/16', maxHeight: '40vh' }}>
                 {!stream ? (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#FFEA00' }} />
@@ -422,8 +426,8 @@ export default function VideoRecordPage() {
                 )}
               </div>
               
-              {/* Control buttons in a fixed position at bottom of screen */}
-              <div className="flex justify-center gap-4 mt-6 mb-4">
+              {/* Control buttons - sticky at bottom */}
+              <div className="flex justify-center gap-4 w-full mt-auto mb-4 sticky bottom-0 pt-4">
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -432,14 +436,14 @@ export default function VideoRecordPage() {
                     }
                   }}
                   disabled={currentSectionIndex === 0 || isRecording}
-                  className="h-14 w-14 rounded-full"
+                  className="h-16 w-16 rounded-full"
                 >
-                  <ArrowLeft className="h-6 w-6" />
+                  <ArrowLeft className="h-7 w-7" />
                 </Button>
                 
                 <Button
                   onClick={toggleRecording}
-                  className="h-16 w-16 rounded-full"
+                  className="h-20 w-20 rounded-full"
                   style={{ 
                     backgroundColor: isRecording ? 'white' : '#FFEA00', 
                     color: isRecording ? 'red' : 'black' 
@@ -447,9 +451,9 @@ export default function VideoRecordPage() {
                   disabled={!stream}
                 >
                   {isRecording ? (
-                    <StopCircle className="h-8 w-8" />
+                    <StopCircle className="h-10 w-10" />
                   ) : (
-                    <Camera className="h-8 w-8" />
+                    <Camera className="h-10 w-10" />
                   )}
                 </Button>
                 
@@ -457,12 +461,12 @@ export default function VideoRecordPage() {
                   variant="outline"
                   onClick={handleNext}
                   disabled={isRecording || !recordings[currentSection.id]}
-                  className="h-14 w-14 rounded-full"
+                  className="h-16 w-16 rounded-full"
                 >
                   {currentSectionIndex < promptSections.length - 1 ? (
-                    <Play className="h-6 w-6 ml-1" />
+                    <Play className="h-7 w-7 ml-1" />
                   ) : (
-                    <Check className="h-6 w-6" />
+                    <Check className="h-7 w-7" />
                   )}
                 </Button>
               </div>
