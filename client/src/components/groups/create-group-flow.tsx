@@ -49,6 +49,12 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   // Fetch all available prompts
   const { data: prompts = [], isLoading: isLoadingPrompts } = useQuery<Prompt[]>({
     queryKey: ['/api/prompts'],
+    onSuccess: (data) => {
+      console.log("Prompts loaded:", data);
+    },
+    onError: (error) => {
+      console.error("Error loading prompts:", error);
+    }
   });
 
   // Create group mutation
@@ -78,8 +84,11 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
   // Toggle prompt selection
   const togglePrompt = (promptId: number) => {
+    console.log("Toggling prompt", promptId, "Current selection:", groupData.promptIds);
+    
     if (groupData.promptMode === "single") {
       // Single mode - replace the selection
+      console.log("Single mode - setting selection to:", [promptId]);
       setGroupData({
         ...groupData,
         promptIds: [promptId]
@@ -90,6 +99,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
         ? groupData.promptIds.filter(id => id !== promptId)
         : [...groupData.promptIds, promptId];
       
+      console.log("Rotate mode - new selection:", newPromptIds);
       setGroupData({
         ...groupData,
         promptIds: newPromptIds
@@ -154,7 +164,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col max-h-[80vh]">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold">Create a New Group</h2>
+        <h2 className="text-xl font-semibold" id="dialog-title">Create a New Group</h2>
         <DialogClose asChild>
           <Button variant="ghost" size="icon">
             <X className="h-4 w-4" />
@@ -336,7 +346,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         {prompt.name.includes("Rose") && (
                           <span className="text-xl">🌹</span>
                         )}
-                        {prompt.name.includes("High") || prompt.name.includes("Highlight") && (
+                        {(prompt.name.includes("High") || prompt.name.includes("Highlight")) && (
                           <span className="text-xl">🏔️</span>
                         )}
                         {prompt.name.includes("Sweet") && (
@@ -350,6 +360,15 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                         )}
                         {prompt.name.includes("Learned") && (
                           <span className="text-xl">🧠</span>
+                        )}
+                        {!prompt.name.includes("Rose") && 
+                         !prompt.name.includes("High") && 
+                         !prompt.name.includes("Highlight") && 
+                         !prompt.name.includes("Sweet") && 
+                         !prompt.name.includes("Win") && 
+                         !prompt.name.includes("Grateful") && 
+                         !prompt.name.includes("Learned") && (
+                          <span className="text-xl">📝</span>
                         )}
                       </div>
 
