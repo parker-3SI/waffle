@@ -1,0 +1,140 @@
+import { useState, useEffect } from "react";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogClose
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { SimpleVideoPlayer } from "@/components/video/video-player";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface VideoModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  videos: Array<any>;
+  initialVideoIndex?: number;
+  username?: string;
+}
+
+export function VideoModal({ 
+  open, 
+  onOpenChange,
+  videos,
+  initialVideoIndex = 0,
+  username = "User"
+}: VideoModalProps) {
+  const [currentIndex, setCurrentIndex] = useState(initialVideoIndex);
+  
+  // Reset to initial index whenever the modal opens or videos change
+  useEffect(() => {
+    if (open) {
+      setCurrentIndex(initialVideoIndex);
+    }
+  }, [open, initialVideoIndex, videos]);
+
+  // Safety check for empty videos array
+  if (!videos || videos.length === 0) {
+    return null;
+  }
+  
+  const currentVideo = videos[currentIndex];
+  
+  // Format the posted date
+  const postedDate = currentVideo?.postedAt ? new Date(currentVideo.postedAt) : new Date();
+  const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
+  
+  // Navigation functions
+  const goToPrevious = () => {
+    setCurrentIndex((prev) => (prev - 1 + videos.length) % videos.length);
+  };
+  
+  const goToNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % videos.length);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-lg bg-black border-primary/20" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
+        <div className="relative">
+          {/* Close Button */}
+          <DialogClose className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70">
+            <X className="h-5 w-5" />
+          </DialogClose>
+          
+          {/* Video Content */}
+          <div className="w-full">
+            {currentVideo?.videoUrl ? (
+              <SimpleVideoPlayer url={currentVideo.videoUrl} />
+            ) : (
+              <div className="aspect-video w-full flex items-center justify-center bg-black">
+                <p className="text-muted-foreground">Video unavailable</p>
+              </div>
+            )}
+          </div>
+          
+          {/* Navigation Controls - Only show if there are multiple videos */}
+          {videos.length > 1 && (
+            <>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="absolute left-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
+                onClick={goToPrevious}
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
+                onClick={goToNext}
+              >
+                <ChevronRight className="h-6 w-6" />
+              </Button>
+              
+              <div className="absolute bottom-3 left-0 right-0 flex justify-center">
+                <div className="bg-black/50 px-3 py-1 rounded-full text-xs flex gap-1.5">
+                  {videos.map((_, idx) => (
+                    <div 
+                      key={idx} 
+                      className={`w-2 h-2 rounded-full ${idx === currentIndex ? 'bg-primary' : 'bg-white/30'}`}
+                      style={{ backgroundColor: idx === currentIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
+                      onClick={() => setCurrentIndex(idx)}
+                    ></div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+        
+        {/* Video Info */}
+        <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-medium" style={{ color: '#FFEA00' }}>
+                {username}'s Video
+              </h3>
+              <p className="text-xs text-muted-foreground">{timeAgo}</p>
+            </div>
+            
+            {videos.length > 1 && (
+              <div className="text-xs text-muted-foreground">
+                Video {currentIndex + 1} of {videos.length}
+              </div>
+            )}
+          </div>
+          
+          {currentVideo?.description && (
+            <p className="mt-2 text-sm">{currentVideo.description}</p>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

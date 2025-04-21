@@ -14,8 +14,7 @@ import {
   CardHeader, 
   CardTitle 
 } from "@/components/ui/card";
-// Removed dialog imports to favor direct page flow
-// Removed tabs imports since we're using a direct layout
+import { VideoModal } from "@/components/video/video-modal";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -44,6 +43,10 @@ export default function GroupViewPage() {
   const [copied, setCopied] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
   const [isWaffleDay, setIsWaffleDay] = useState(false);
+  
+  // Video modal state
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<any>(null);
   
   // Get the tab from URL query parameter (if any)
   const [location] = useLocation();
@@ -294,15 +297,13 @@ export default function GroupViewPage() {
                 className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
                 onClick={() => {
                   if (memberVideos.length > 0) {
-                    // In a real implementation, this would open a proper video player modal
-                    // For now, let's log the video URL and show a toast
-                    const latestVideo = memberVideos[0];
-                    console.log("Playing video URL:", latestVideo.videoUrl);
-                    
-                    toast({
-                      title: `Playing ${displayName}'s video`,
-                      description: `Video ID: ${latestVideo.id}, URL: ${latestVideo.videoUrl}`
+                    // Open the video modal with the selected member's videos
+                    setSelectedMember({
+                      ...member,
+                      displayName,
+                      videos: memberVideos
                     });
+                    setVideoModalOpen(true);
                   }
                 }}
               >
@@ -379,6 +380,16 @@ export default function GroupViewPage() {
           Add Members
         </Button>
       </div>
+      
+      {/* Video Modal */}
+      {selectedMember && (
+        <VideoModal
+          open={videoModalOpen}
+          onOpenChange={setVideoModalOpen}
+          videos={selectedMember.videos}
+          username={selectedMember.displayName}
+        />
+      )}
     </PageLayout>
   );
 }
