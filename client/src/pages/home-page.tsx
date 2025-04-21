@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useSettings } from "@/hooks/use-settings";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { PageLayout } from "@/components/layout/page-layout";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -175,38 +176,37 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-black min-h-screen text-primary overflow-y-auto">
-      <div className="max-w-md mx-auto p-6 space-y-6 pb-24">
+    <PageLayout>
+      <div className="p-4 space-y-6 pb-16">
         {/* Header with Waffle Logo and Name */}
-        <div className="flex flex-col items-center mb-10">
+        <div className="flex flex-col items-center mb-8">
           {/* Waffle Logo Grid */}
-          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6 waffle-glow">
+          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-4 waffle-glow">
             {[...Array(9)].map((_, i) => (
               <div key={i} className="bg-primary rounded-lg"></div>
             ))}
           </div>
           
           {/* Waffle Text */}
-          <h1 className="text-primary text-6xl font-bold mb-10 waffle-gradient-text">
+          <h1 className="text-primary text-5xl font-bold mb-6">
             Waffle
           </h1>
           
           {/* Action Button - Only Create Group */}
           <div className="w-full">
             <Button 
-              variant="outline"
-              className="py-4 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
-                text-lg font-medium transition-all duration-300 w-full waffle-selection"
+              className="w-full py-5 bg-primary text-black hover:bg-primary/90 border-2 border-primary
+                font-semibold text-lg transition-all duration-300"
               onClick={() => setLocation("/create-group")}
             >
-              <Plus className="h-5 w-5 mr-2 text-primary" />
+              <Plus className="h-5 w-5 mr-2 text-black" />
               Create Group
             </Button>
           </div>
         </div>
         
         {/* Groups List */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {sortedGroups.map((group) => {
             const isToday = isWaffleDay(group.waffleDay);
             const unwatchedCount = getUnwatchedCount(group);
@@ -217,8 +217,8 @@ export default function HomePage() {
             return (
               <div 
                 key={group.id} 
-                className={`border-2 ${needsAction ? 'waffle-neon-border' : 'border-primary/30'} 
-                  rounded-[32px] p-5 hover:border-primary cursor-pointer transition-all duration-300
+                className={`border-2 ${needsAction ? 'border-primary waffle-selection' : 'border-primary/30'} 
+                  rounded-xl p-4 hover:border-primary cursor-pointer transition-all duration-300
                   ${!needsAction && 'hover:shadow-[0_0_15px_rgba(255,215,0,0.15)]'}`}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '?tab=videos' : ''}`)}
               >
@@ -269,51 +269,51 @@ export default function HomePage() {
                     
                     {/* Group Info */}
                     <div className="flex-1">
-                      <h3 className={`text-xl font-bold transition-all duration-500
-                        ${needsAction ? 'text-primary drop-shadow-[0_0_2px_rgba(255,234,0,0.3)]' : 'text-primary/80'}`}>
+                      <h3 className={`text-xl font-bold mb-1
+                        ${needsAction ? 'text-primary' : 'text-primary/80'}`}>
                         {group.name}
                       </h3>
-                      <div className="flex items-center text-primary/70 text-sm">
-                        {getPromptModeIcon(group.promptMode)}
-                        <span className="ml-1">{group.promptName}</span>
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary text-xs h-5 px-1.5">
+                          <Calendar className="h-3 w-3" />
+                          <span>{getDayName(group.waffleDay)}</span>
+                        </Badge>
+                        
+                        <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary text-xs h-5 px-1.5">
+                          {getPromptModeIcon(group.promptMode)}
+                          <span>
+                            {group.promptMode === "fixed" ? "Fixed Prompt" : 
+                             group.promptMode === "random" ? "Random Prompts" : 
+                             "First Waffler Chooses"}
+                          </span>
+                        </Badge>
                       </div>
                     </div>
                   </div>
                   
-                  {/* Right side with day indicator and status */}
+                  {/* Right side with status indicators */}
                   <div className="flex flex-col items-end">
-                    {/* User/Day badge */}
-                    <div className={`rounded-full 
-                      ${isToday ? 'bg-primary waffle-glow' : 'bg-primary/30'} 
-                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold`}>
-                      <span>{getDayName(group.waffleDay)}</span>
-                    </div>
+                    {/* Day indicator */}
+                    {isToday && (
+                      <div className="rounded-full bg-primary text-black px-3 py-1 flex items-center justify-center mb-2 font-bold text-sm">
+                        <span>Today!</span>
+                      </div>
+                    )}
                     
-                    {/* Bookmark/Tag indicator for waffle day */}
-                    <div className="relative w-10 h-12 flex items-center justify-center">
-                      {/* Bookmark shape */}
-                      <div className={`absolute w-8 h-12 
-                        ${isToday ? 'bg-primary waffle-glow' : 'bg-primary/25'} 
-                        rounded-t-md transition-all duration-300`}
-                      ></div>
-                      <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/80'} 
-                        bottom-0 rounded-t-full transition-all duration-300`}
-                      ></div>
-                      
-                      {/* Notification indicator for unwatched videos */}
-                      {unwatchedCount > 0 && (
-                        <div className="absolute -right-1 -top-1 bg-red-600 text-white w-5 h-5 rounded-full 
-                          flex items-center justify-center text-xs font-bold z-10">
-                          {unwatchedCount}
-                        </div>
-                      )}
-                    </div>
+                    {/* Notification indicator for unwatched videos */}
+                    {unwatchedCount > 0 && (
+                      <div className="flex items-center gap-1 text-primary">
+                        <Video className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-medium">{unwatchedCount} new</span>
+                      </div>
+                    )}
                     
-                    {/* Day text below bookmark */}
-                    <div className={`text-sm font-bold mt-1 
-                      ${isToday ? 'text-primary waffle-gradient-text' : 'text-primary/50'}`}>
-                      {isToday ? 'Today!' : `in ${getDaysUntilWaffle(group.waffleDay)} days`}
-                    </div>
+                    {/* Post reminder if it's waffle day and user hasn't posted */}
+                    {canPost && (
+                      <Badge className="bg-primary/10 border border-primary/30 text-primary mt-1">
+                        Record today
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </div>
@@ -321,7 +321,7 @@ export default function HomePage() {
           })}
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 }
 
