@@ -238,9 +238,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-2 gap-3">
             {/* Single Prompt Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all rounded-lg ${
+              className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
                 groupData.promptMode === 'single' 
-                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
                   : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'single', promptIds: []})}
@@ -262,9 +262,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
             {/* Rotate Prompts Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all rounded-lg ${
+              className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
                 groupData.promptMode === 'rotate' 
-                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
                   : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'rotate', promptIds: []})}
@@ -286,9 +286,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
             {/* Random Prompt Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all rounded-lg ${
+              className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
                 groupData.promptMode === 'random' 
-                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
                   : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'random', promptIds: []})}
@@ -310,9 +310,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
 
             {/* First Waffler Mode */}
             <div 
-              className={`cursor-pointer border-2 transition-all rounded-lg ${
+              className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
                 groupData.promptMode === 'firstWaffler' 
-                  ? 'border-primary bg-primary/15 shadow-lg scale-105 transform z-10' 
+                  ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
                   : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
               }`}
               onClick={() => setGroupData({...groupData, promptMode: 'firstWaffler', promptIds: []})}
