@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --primary: 61 100% 50%; /* FFEA00 in hsl */
+  --primary-foreground: 0 0% 0%; /* Black for better contrast */
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -26,7 +31,7 @@
   
   .waffle-glow {
     /* Reduced glow for better readability */
-    @apply shadow-[0_0_10px_rgba(255,234,0,0.25)];
+    @apply shadow-[0_0_10px_rgba(255,234,0,0.3)];
   }
   
   .waffle-button {

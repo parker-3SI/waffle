@@ -173,43 +173,43 @@ export default function GroupViewPage() {
         
         {/* Group name and details */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-primary mb-3">
+          <h1 className="text-2xl font-bold text-primary mb-3" style={{ color: '#FFEA00' }}>
             {group?.name || "Wednesday Waffle"}
           </h1>
           
           <div className="flex flex-wrap gap-2 mb-3">
             {group?.isPrivate ? (
-              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-                <Lock className="h-3 w-3" />
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
+                <Lock className="h-3 w-3" style={{ color: '#FFEA00' }} />
                 <span>Private Group</span>
               </Badge>
             ) : (
-              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-                <Globe className="h-3 w-3" />
+              <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
+                <Globe className="h-3 w-3" style={{ color: '#FFEA00' }} />
                 <span>Public Group</span>
               </Badge>
             )}
             
-            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <Calendar className="h-3 w-3" />
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
+              <Calendar className="h-3 w-3" style={{ color: '#FFEA00' }} />
               <span>Waffle Day: Wednesday</span>
             </Badge>
             
-            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <Users className="h-3 w-3" />
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
+              <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
               <span>{group?.members?.length || 3} members</span>
             </Badge>
             
-            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10 text-primary">
-              <ArrowClockwise className="h-3 w-3" />
+            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
+              <ArrowClockwise className="h-3 w-3" style={{ color: '#FFEA00' }} />
               <span>Weekly Rotation</span>
             </Badge>
           </div>
           
           <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
-            <MessageSquare className="h-4 w-4 text-primary mr-2" />
+            <MessageSquare className="h-4 w-4 mr-2" style={{ color: '#FFEA00' }} />
             <div className="text-sm">
-              <span className="font-medium">Current Prompt:</span>
+              <span className="font-medium" style={{ color: '#FFEA00' }}>Current Prompt:</span>
               <span className="ml-1 text-muted-foreground">Rose/Thorn - Share a high and low from your week</span>
             </div>
           </div>
@@ -328,8 +328,9 @@ export default function GroupViewPage() {
         {/* Add Member Button - Opens SMS with invite link */}
         <Button 
           variant="outline" 
-          className="w-full py-4 border-2 border-primary/70 rounded-xl text-primary 
+          className="w-full py-4 border-2 rounded-xl 
             font-medium transition-all duration-300 mb-6"
+          style={{ borderColor: '#FFEA00', color: '#FFEA00' }}
           onClick={() => {
             // This would open the SMS app in a real mobile implementation
             // For web, we'll simulate it with a toast and copy to clipboard
@@ -342,7 +343,7 @@ export default function GroupViewPage() {
             // window.open(`sms:?body=${encodeURIComponent('Join my waffle group: ' + inviteUrl)}`, '_system');
           }}
         >
-          <UserPlus className="h-5 w-5 mr-2 text-primary" />
+          <UserPlus className="h-5 w-5 mr-2" style={{ color: '#FFEA00' }} />
           Add Members
         </Button>
       </div>
