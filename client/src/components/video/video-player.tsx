@@ -112,9 +112,12 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden waffle-card shadow-md">
       <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
-        <Avatar className="h-7 w-7 waffle-avatar">
+        <Avatar className="h-7 w-7 waffle-avatar"
+          style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
           <AvatarImage src={""} alt={video.username || "User"} />
-          <AvatarFallback className="text-xs">{video.username?.[0] || "U"}</AvatarFallback>
+          <AvatarFallback className="text-xs" style={{ color: '#FFEA00' }}>
+            {video.username?.[0] || "U"}
+          </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
           <div className="font-medium text-sm truncate">{video.username || "User"}</div>
@@ -129,7 +132,8 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
           </div>
         </div>
         {video.prompt && (
-          <div className="waffle-badge text-xs py-0.5 px-1.5 rounded-full truncate max-w-[100px]">
+          <div className="waffle-badge text-xs py-0.5 px-1.5 rounded-full truncate max-w-[100px]" 
+            style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)', backgroundColor: 'rgba(255, 234, 0, 0.1)' }}>
             {video.prompt.name}
           </div>
         )}
@@ -148,21 +152,39 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
       
       <CardFooter className="p-2 flex justify-between">
         <div className="flex gap-1">
-          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
-            <ThumbsUp className="h-3.5 w-3.5 mr-1" />
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-7 px-2 text-xs hover:bg-primary/10"
+            style={{ color: '#FFEA00' }}
+          >
+            <ThumbsUp className="h-3.5 w-3.5 mr-1" style={{ color: '#FFEA00' }} />
             <span>Like</span>
           </Button>
-          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
-            <MessageSquare className="h-3.5 w-3.5 mr-1" />
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-7 px-2 text-xs hover:bg-primary/10"
+            style={{ color: '#FFEA00' }}
+          >
+            <MessageSquare className="h-3.5 w-3.5 mr-1" style={{ color: '#FFEA00' }} />
             <span>Comment</span>
           </Button>
         </div>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Share2 className="h-3.5 w-3.5" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-7 w-7 hover:bg-primary/10"
+          >
+            <Share2 className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Flag className="h-3.5 w-3.5" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-7 w-7 hover:bg-primary/10"
+          >
+            <Flag className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
           </Button>
         </div>
       </CardFooter>
@@ -181,6 +203,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     key={section} 
                     value={section}
                     className="text-xs py-1 px-1 waffle-tab"
+                    style={{ color: section === activeSection ? '#FFEA00' : 'white' }}
                   >
                     {section}
                   </TabsTrigger>
@@ -204,6 +227,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                       disabled={!commentText.trim() || isSubmitting}
                       className="self-end text-xs h-8 px-2 waffle-button"
                       size="sm"
+                      style={{ backgroundColor: '#FFEA00', color: '#000000' }}
                     >
                       Post
                     </Button>
@@ -214,8 +238,9 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     {video.commentsBySection && video.commentsBySection[section]?.length ? (
                       video.commentsBySection[section].map(comment => (
                         <div key={comment.id} className="flex gap-1.5 group">
-                          <Avatar className="h-6 w-6 waffle-avatar">
-                            <AvatarFallback className="text-xs">U</AvatarFallback>
+                          <Avatar className="h-6 w-6 waffle-avatar"
+                            style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
+                            <AvatarFallback className="text-xs" style={{ color: '#FFEA00' }}>U</AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
                             <div className="bg-muted rounded-lg p-1.5">
@@ -229,8 +254,13 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                                 className="h-4 px-1 text-[10px] hover:bg-transparent hover:opacity-70"
                                 onClick={() => toggleLike(comment.id, comment.isLiked)}
                               >
-                                <ThumbsUp className={`h-2.5 w-2.5 mr-0.5 ${comment.isLiked ? "fill-primary text-primary" : ""}`} />
-                                <span>{comment.likesCount > 0 ? comment.likesCount : ""} Like</span>
+                                <ThumbsUp 
+                                  className={`h-2.5 w-2.5 mr-0.5`}
+                                  style={comment.isLiked ? { fill: '#FFEA00', color: '#FFEA00' } : {}}
+                                />
+                                <span style={comment.isLiked ? { color: '#FFEA00' } : {}}>
+                                  {comment.likesCount > 0 ? comment.likesCount : ""} Like
+                                </span>
                               </Button>
                             </div>
                           </div>
