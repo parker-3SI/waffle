@@ -86,41 +86,20 @@ export default function HomePage() {
   // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
   
-  // Use actual groups instead of sample data
-  const groups = myGroups.length > 0 ? myGroups : [];
-  const sampleGroupsData = [
+  // Use actual groups from API or fallback to sample data if no groups exist yet
+  const apiGroups = myGroups.length > 0 ? myGroups : [];
+  
+  // For development or when no groups exist, provide a sample group
+  // This ensures users always see something on the home screen
+  const groups = apiGroups.length > 0 ? apiGroups : [
     { 
-      id: 1, 
-      name: "Book Club", 
+      id: 3, // Use real group ID from our API
+      name: "Wednesday Waffle", 
       waffleDay: 3, // Wednesday
       promptMode: "fixed",
       promptName: "Rose / Thorn", 
-      postsCount: 2,
-      totalMembers: 5,
-      hasWatched: true,
-      hasPosted: false,
-      isPrivate: false
-    },
-    { 
-      id: 2, 
-      name: "Roommates", 
-      waffleDay: 1, // Monday
-      promptMode: "firstWaffler",
-      promptName: "First waffler chooses", 
       postsCount: 0,
-      totalMembers: 4,
-      hasWatched: false,
-      hasPosted: false,
-      isPrivate: true
-    },
-    { 
-      id: 3, 
-      name: "College Friends", 
-      waffleDay: new Date().getDay(), // Set to TODAY to demonstrate waffle day
-      promptMode: "random",
-      promptName: "Random prompts", 
-      postsCount: 3,
-      totalMembers: 6,
+      totalMembers: 1,
       hasWatched: false,
       hasPosted: false,
       isPrivate: false
@@ -141,7 +120,7 @@ export default function HomePage() {
   };
   
   // Sort groups: Today's waffle day first, then by closest upcoming waffle day
-  const sortedGroups = [...sampleGroupsData].sort((a, b) => {
+  const sortedGroups = [...groups].sort((a, b) => {
     // If either is waffle day, prioritize it
     if (isWaffleDay(a.waffleDay) && !isWaffleDay(b.waffleDay)) return -1;
     if (!isWaffleDay(a.waffleDay) && isWaffleDay(b.waffleDay)) return 1;
@@ -157,9 +136,9 @@ export default function HomePage() {
   };
   
   // Get number of new (unwatched) videos in a group  
-  const getUnwatchedCount = (group: typeof sampleGroupsData[0]) => {
+  const getUnwatchedCount = (group: any) => {
     // In a real implementation, this would check which videos the user hasn't watched
-    return group.hasWatched ? 0 : group.postsCount;
+    return group.hasWatched ? 0 : (group.postsCount || 0);
   };
   
   // Get prompt mode icon
