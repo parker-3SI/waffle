@@ -75,20 +75,27 @@ export default function GroupViewPage() {
     queryFn: async () => {
       console.log("Fetching videos for group:", id);
       try {
-        const res = await fetch(`/api/groups/${id}/videos`);
-        if (!res.ok) {
-          console.error("Failed to fetch group videos:", await res.text());
+        // Use apiRequest instead of fetch to ensure proper authentication
+        const res = await apiRequest("GET", `/api/groups/${id}/videos`);
+        
+        // Check for invalid response (not JSON)
+        const text = await res.text();
+        let videoData;
+        try {
+          videoData = JSON.parse(text);
+          console.log("Group videos:", videoData);
+        } catch (e) {
+          console.error("Failed to parse video response as JSON:", text.substring(0, 100));
           return [];
         }
-        const videoData = await res.json();
-        console.log("Group videos:", videoData);
+        
         return videoData;
       } catch (error) {
         console.error("Error fetching videos:", error);
         return [];
       }
     },
-    enabled: !!id
+    enabled: !!id && !!user // Only run when we have both ID and user
   });
   
   // Update the tab parameter when location changes
