@@ -10,6 +10,7 @@
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
+      background-color: #f5f5f5;
     }
     .form-group {
       margin-bottom: 15px;
@@ -17,57 +18,230 @@
     label {
       display: block;
       margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="number"], input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
     }
     button {
       padding: 10px 15px;
-      background-color: #4CAF50;
-      color: white;
+      background-color: #FFEA00;
+      color: black;
       border: none;
+      border-radius: 4px;
       cursor: pointer;
+      font-weight: bold;
     }
-    #result {
+    button:hover {
+      background-color: #E6D200;
+    }
+    #result, #debugInfo {
       margin-top: 20px;
       padding: 10px;
       border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: white;
       display: none;
+    }
+    .tab {
+      overflow: hidden;
+      border: 1px solid #ccc;
+      background-color: #f1f1f1;
+      border-radius: 4px 4px 0 0;
+    }
+    .tab button {
+      background-color: inherit;
+      float: left;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 10px 16px;
+      transition: 0.3s;
+      font-weight: normal;
+    }
+    .tab button:hover {
+      background-color: #ddd;
+    }
+    .tab button.active {
+      background-color: #FFEA00;
+    }
+    .tabcontent {
+      display: none;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-top: none;
+      background-color: white;
+      border-radius: 0 0 4px 4px;
+    }
+    .log {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #f9f9f9;
+      font-family: monospace;
+      max-height: 200px;
+      overflow: auto;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
     }
   </style>
 </head>
 <body>
-  <h1>Video Upload Test</h1>
+  <h1 style="color: #333;">Waffle Video Upload Test</h1>
   
-  <form id="uploadForm" enctype="multipart/form-data">
-    <div class="form-group">
-      <label for="groupId">Group ID:</label>
-      <input type="number" id="groupId" name="groupId" required value="8">
-    </div>
+  <div class="tab">
+    <button class="tablinks active" onclick="openTab(event, 'BasicUpload')">Basic Upload</button>
+    <button class="tablinks" onclick="openTab(event, 'AdvancedUpload')">Advanced Upload</button>
+    <button class="tablinks" onclick="openTab(event, 'DebugInfo')">Debug Info</button>
+  </div>
+  
+  <div id="BasicUpload" class="tabcontent" style="display: block;">
+    <h2>Basic Upload Test</h2>
+    <p>Use this form to test uploading videos using the standard API endpoints.</p>
     
-    <div class="form-group">
-      <label for="promptId">Prompt ID:</label>
-      <input type="number" id="promptId" name="promptId" required value="1">
-    </div>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="groupId">Group ID:</label>
+        <input type="number" id="groupId" name="groupId" required value="8">
+      </div>
+      
+      <div class="form-group">
+        <label for="promptId">Prompt ID:</label>
+        <input type="number" id="promptId" name="promptId" required value="1">
+      </div>
+      
+      <div class="form-group">
+        <label for="section1">Section video (Rose):</label>
+        <input type="file" id="section1" name="section1" accept="video/*">
+      </div>
+      
+      <div class="form-group">
+        <label for="section2">Section video (Thorn):</label>
+        <input type="file" id="section2" name="section2" accept="video/*">
+      </div>
+      
+      <button type="submit">Upload</button>
+    </form>
+  </div>
+  
+  <div id="AdvancedUpload" class="tabcontent">
+    <h2>Advanced Upload Test</h2>
+    <p>Use this form to test more advanced scenarios for video uploads.</p>
     
-    <div class="form-group">
-      <label for="section">Section video (Rose):</label>
-      <input type="file" id="section1" name="section1" accept="video/*">
-    </div>
+    <form id="advancedUploadForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="adv_groupId">Group ID:</label>
+        <input type="number" id="adv_groupId" name="adv_groupId" required value="8">
+      </div>
+      
+      <div class="form-group">
+        <label for="adv_promptId">Prompt ID:</label>
+        <input type="number" id="adv_promptId" name="adv_promptId" required value="1">
+      </div>
+      
+      <div class="form-group">
+        <label for="upload_method">Upload Method:</label>
+        <select id="upload_method" name="upload_method">
+          <option value="sections">Multiple Sections</option>
+          <option value="single">Single Video</option>
+        </select>
+      </div>
+      
+      <div id="sectionsContainer">
+        <div class="form-group">
+          <label for="adv_section1">Section 1 Video:</label>
+          <input type="file" id="adv_section1" name="adv_section1" accept="video/*">
+          <input type="text" id="section1_id" name="section1_id" placeholder="Section ID" value="rose">
+        </div>
+        
+        <div class="form-group">
+          <label for="adv_section2">Section 2 Video:</label>
+          <input type="file" id="adv_section2" name="adv_section2" accept="video/*">
+          <input type="text" id="section2_id" name="section2_id" placeholder="Section ID" value="thorn">
+        </div>
+      </div>
+      
+      <div id="singleContainer" style="display: none;">
+        <div class="form-group">
+          <label for="adv_video">Main Video:</label>
+          <input type="file" id="adv_video" name="adv_video" accept="video/*">
+        </div>
+      </div>
+      
+      <button type="submit">Upload</button>
+    </form>
+  </div>
+  
+  <div id="DebugInfo" class="tabcontent">
+    <h2>Debug Information</h2>
+    <p>This section shows debugging info about the video upload API.</p>
     
-    <div class="form-group">
-      <label for="section">Section video (Thorn):</label>
-      <input type="file" id="section2" name="section2" accept="video/*">
-    </div>
+    <button id="checkAuth">Check Authentication Status</button>
+    <button id="checkAPI">Test API Connection</button>
+    <button id="checkUploadsDir">Check Uploads Directory</button>
     
-    <button type="submit">Upload</button>
-  </form>
+    <div id="debugResults" class="log"></div>
+  </div>
   
   <div id="result">
     <h2>Upload Result:</h2>
+    <div id="status" class="status"></div>
     <pre id="resultJson"></pre>
   </div>
   
+  <div id="reqLog" class="log">
+    <h3>Request Log:</h3>
+    <div id="logContent"></div>
+  </div>
+  
   <script>
+    // Tab navigation
+    function openTab(evt, tabName) {
+      const tabcontent = document.getElementsByClassName("tabcontent");
+      for (let i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+      
+      const tablinks = document.getElementsByClassName("tablinks");
+      for (let i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+      
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+    }
+    
+    // Log function
+    function log(message) {
+      const logElement = document.getElementById('logContent');
+      const time = new Date().toLocaleTimeString();
+      logElement.innerHTML += `<div>[${time}] ${message}</div>`;
+      console.log(message);
+    }
+    
+    // Basic upload form
     document.getElementById('uploadForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      log('Starting basic upload...');
       
       const formData = new FormData();
       
@@ -85,6 +259,7 @@
       };
       
       formData.append('data', JSON.stringify(metadata));
+      log(`Metadata added: ${JSON.stringify(metadata)}`);
       
       // Add section files
       const section1File = document.getElementById('section1').files[0];
@@ -92,39 +267,238 @@
       
       if (section1File) {
         formData.append('sections', section1File);
+        log(`Added section1 file: ${section1File.name}, size: ${section1File.size} bytes`);
+      } else {
+        log('No section1 file selected');
       }
       
       if (section2File) {
         formData.append('sections', section2File);
+        log(`Added section2 file: ${section2File.name}, size: ${section2File.size} bytes`);
+      } else {
+        log('No section2 file selected');
       }
       
-      // Log the form data
-      console.log('Form data entries:');
-      for (let pair of formData.entries()) {
-        if (pair[0] === 'data') {
-          console.log(pair[0], pair[1]);
+      // Log the form data entries
+      log('Form data entries:');
+      for (let [key, value] of formData.entries()) {
+        if (key === 'data') {
+          log(`${key}: ${value}`);
+        } else if (value instanceof File) {
+          log(`${key}: File: ${value.name}, size: ${value.size} bytes, type: ${value.type}`);
         } else {
-          console.log(pair[0], pair[1] instanceof File ? `File: ${pair[1].name}, size: ${pair[1].size}` : pair[1]);
+          log(`${key}: ${value}`);
         }
       }
       
       try {
+        log('Sending upload request...');
         const response = await fetch('/api/videos', {
           method: 'POST',
           body: formData
         });
         
-        const result = await response.json();
+        log(`Received response with status: ${response.status}`);
+        
+        let result;
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          result = await response.json();
+        } else {
+          const text = await response.text();
+          log(`Received non-JSON response: ${text}`);
+          result = { message: text };
+        }
         
         // Display result
+        const statusElement = document.getElementById('status');
+        if (response.ok) {
+          statusElement.textContent = 'Success: Video uploaded successfully';
+          statusElement.className = 'status success';
+        } else {
+          statusElement.textContent = `Error: ${result.error || 'Unknown error'}`;
+          statusElement.className = 'status error';
+        }
+        
         document.getElementById('resultJson').textContent = JSON.stringify(result, null, 2);
         document.getElementById('result').style.display = 'block';
         
-        console.log('Upload result:', result);
+        log('Upload completed with result: ' + JSON.stringify(result));
       } catch (error) {
-        console.error('Error uploading:', error);
-        document.getElementById('resultJson').textContent = 'Error: ' + error.message;
+        log(`Error during upload: ${error.message}`);
+        const statusElement = document.getElementById('status');
+        statusElement.textContent = `Error: ${error.message}`;
+        statusElement.className = 'status error';
+        
+        document.getElementById('resultJson').textContent = `Error: ${error.message}\n\nStack: ${error.stack}`;
         document.getElementById('result').style.display = 'block';
+      }
+    });
+    
+    // Advanced upload form
+    document.getElementById('advancedUploadForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      log('Starting advanced upload...');
+      
+      const uploadMethod = document.getElementById('upload_method').value;
+      log(`Upload method: ${uploadMethod}`);
+      
+      const formData = new FormData();
+      
+      // Add metadata
+      const metadata = {
+        groupId: parseInt(document.getElementById('adv_groupId').value),
+        promptId: parseInt(document.getElementById('adv_promptId').value),
+        videoUrl: "",
+        userId: 0,
+        expiresAt: null,
+        sections: []
+      };
+      
+      if (uploadMethod === 'sections') {
+        // Sections method
+        const section1Id = document.getElementById('section1_id').value;
+        const section2Id = document.getElementById('section2_id').value;
+        
+        metadata.sections = [
+          { sectionId: section1Id },
+          { sectionId: section2Id }
+        ];
+        
+        const section1File = document.getElementById('adv_section1').files[0];
+        const section2File = document.getElementById('adv_section2').files[0];
+        
+        if (section1File) {
+          formData.append('sections', section1File);
+          log(`Added section file for ${section1Id}: ${section1File.name}`);
+        }
+        
+        if (section2File) {
+          formData.append('sections', section2File);
+          log(`Added section file for ${section2Id}: ${section2File.name}`);
+        }
+      } else {
+        // Single video method
+        const videoFile = document.getElementById('adv_video').files[0];
+        
+        if (videoFile) {
+          formData.append('video', videoFile);
+          log(`Added main video file: ${videoFile.name}`);
+        }
+      }
+      
+      formData.append('data', JSON.stringify(metadata));
+      log(`Metadata added: ${JSON.stringify(metadata)}`);
+      
+      try {
+        log('Sending advanced upload request...');
+        const response = await fetch('/api/videos', {
+          method: 'POST',
+          body: formData
+        });
+        
+        log(`Received response with status: ${response.status}`);
+        
+        let result;
+        try {
+          result = await response.json();
+        } catch (e) {
+          const text = await response.text();
+          log(`Received non-JSON response: ${text}`);
+          result = { message: text };
+        }
+        
+        // Display result
+        const statusElement = document.getElementById('status');
+        if (response.ok) {
+          statusElement.textContent = 'Success: Video uploaded successfully';
+          statusElement.className = 'status success';
+        } else {
+          statusElement.textContent = `Error: ${result.error || 'Unknown error'}`;
+          statusElement.className = 'status error';
+        }
+        
+        document.getElementById('resultJson').textContent = JSON.stringify(result, null, 2);
+        document.getElementById('result').style.display = 'block';
+        
+        log('Advanced upload completed with result: ' + JSON.stringify(result));
+      } catch (error) {
+        log(`Error during advanced upload: ${error.message}`);
+        const statusElement = document.getElementById('status');
+        statusElement.textContent = `Error: ${error.message}`;
+        statusElement.className = 'status error';
+        
+        document.getElementById('resultJson').textContent = `Error: ${error.message}\n\nStack: ${error.stack}`;
+        document.getElementById('result').style.display = 'block';
+      }
+    });
+    
+    // Toggle upload method display
+    document.getElementById('upload_method').addEventListener('change', function() {
+      const method = this.value;
+      if (method === 'sections') {
+        document.getElementById('sectionsContainer').style.display = 'block';
+        document.getElementById('singleContainer').style.display = 'none';
+      } else {
+        document.getElementById('sectionsContainer').style.display = 'none';
+        document.getElementById('singleContainer').style.display = 'block';
+      }
+    });
+    
+    // Debug buttons
+    document.getElementById('checkAuth').addEventListener('click', async function() {
+      const debugResults = document.getElementById('debugResults');
+      debugResults.innerHTML += '<div>Checking authentication status...</div>';
+      
+      try {
+        const response = await fetch('/api/user');
+        const result = await response.json();
+        
+        if (response.ok) {
+          debugResults.innerHTML += `<div class="success">Authenticated as user ID: ${result.id}</div>`;
+        } else {
+          debugResults.innerHTML += `<div class="error">Not authenticated: ${result.error}</div>`;
+        }
+      } catch (error) {
+        debugResults.innerHTML += `<div class="error">Error checking auth: ${error.message}</div>`;
+      }
+    });
+    
+    document.getElementById('checkAPI').addEventListener('click', async function() {
+      const debugResults = document.getElementById('debugResults');
+      debugResults.innerHTML += '<div>Testing API connection...</div>';
+      
+      try {
+        const response = await fetch('/api/groups');
+        const result = await response.json();
+        
+        if (response.ok) {
+          debugResults.innerHTML += `<div class="success">API connection successful. Found ${result.length} groups.</div>`;
+        } else {
+          debugResults.innerHTML += `<div class="error">API error: ${result.error}</div>`;
+        }
+      } catch (error) {
+        debugResults.innerHTML += `<div class="error">Error connecting to API: ${error.message}</div>`;
+      }
+    });
+    
+    document.getElementById('checkUploadsDir').addEventListener('click', async function() {
+      const debugResults = document.getElementById('debugResults');
+      debugResults.innerHTML += '<div>Checking uploads directory...</div>';
+      
+      try {
+        // We'll use a simple GET request that will check if the uploads directory exists
+        const response = await fetch('/uploads/test-access.txt', { method: 'HEAD' });
+        
+        if (response.status === 404) {
+          debugResults.innerHTML += '<div class="success">Uploads directory exists but test file not found (expected).</div>';
+        } else if (response.ok) {
+          debugResults.innerHTML += '<div class="success">Uploads directory and test file exist.</div>';
+        } else {
+          debugResults.innerHTML += `<div class="error">Error checking uploads directory: ${response.status}</div>`;
+        }
+      } catch (error) {
+        debugResults.innerHTML += `<div class="error">Error checking uploads directory: ${error.message}</div>`;
       }
     });
   </script>
