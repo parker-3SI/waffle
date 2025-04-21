@@ -86,7 +86,8 @@ export default function HomePage() {
   // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
   
-  // Creating sample groups for UI design - in practice this would use myGroups
+  // Use actual groups instead of sample data
+  const groups = myGroups.length > 0 ? myGroups : [];
   const sampleGroupsData = [
     { 
       id: 1, 
