@@ -53,7 +53,7 @@ export default function VideoRecordPage() {
     isLoading: isLoadingPrompt,
     error: promptError
   } = useQuery<Prompt>({
-    queryKey: ['/api/prompts', group?.currentPromptId],
+    queryKey: [`/api/prompts/${group?.currentPromptId}`],
     enabled: !!group?.currentPromptId
   });
   
@@ -132,6 +132,10 @@ export default function VideoRecordPage() {
     }
   };
   
+  // Create simple staged record flow - declare hooks at the top level
+  const [stage, setStage] = useState<'overview' | 'recording' | 'preview'>('overview');
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+  
   // Handle going back to group page
   const handleClose = () => {
     setLocation(`/group/${parsedId}`);
@@ -172,10 +176,8 @@ export default function VideoRecordPage() {
     );
   }
   
-  // Create simple staged record flow
-  const [stage, setStage] = useState<'overview' | 'recording' | 'preview'>('overview');
+  // Generate prompt sections data after we have the prompt data
   const promptSections = getPromptSections(prompt);
-  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const currentSection = promptSections[currentSectionIndex];
     
   return (
