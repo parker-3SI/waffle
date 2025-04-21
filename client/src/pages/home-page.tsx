@@ -178,14 +178,14 @@ export default function HomePage() {
         {/* Header with Waffle Logo and Name */}
         <div className="flex flex-col items-center mb-10">
           {/* Waffle Logo Grid */}
-          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6 drop-shadow-[0_0_8px_rgba(255,234,0,0.6)]">
+          <div className="grid grid-cols-3 gap-1 w-24 h-24 mb-6 drop-shadow-[0_0_5px_rgba(255,234,0,0.3)]">
             {[...Array(9)].map((_, i) => (
-              <div key={i} className="bg-primary rounded-md shadow-[0_0_6px_rgba(255,234,0,0.6)]"></div>
+              <div key={i} className="bg-primary rounded-md shadow-[0_0_3px_rgba(255,234,0,0.3)]"></div>
             ))}
           </div>
           
           {/* Waffle Text */}
-          <h1 className="text-primary text-6xl font-bold mb-10 drop-shadow-[0_0_10px_rgba(255,234,0,0.7)]">
+          <h1 className="text-primary text-6xl font-bold mb-10 drop-shadow-[0_0_4px_rgba(255,234,0,0.4)]">
             Waffle
           </h1>
           
@@ -193,9 +193,9 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-6 w-full">
             <Button 
               variant="outline"
-              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/10 
-                text-lg font-medium shadow-[0_0_10px_rgba(255,234,0,0.4)] hover:shadow-[0_0_15px_rgba(255,234,0,0.7)] 
-                transition-all duration-300"
+              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
+                text-lg font-medium shadow-[0_0_4px_rgba(255,234,0,0.2)] hover:shadow-[0_0_8px_rgba(255,234,0,0.4)] 
+                transition-all duration-500"
               onClick={() => setLocation("/join")}
             >
               <Plus className="h-5 w-5 mr-2" />
@@ -203,9 +203,9 @@ export default function HomePage() {
             </Button>
             <Button 
               variant="outline"
-              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/10 
-                text-lg font-medium shadow-[0_0_10px_rgba(255,234,0,0.4)] hover:shadow-[0_0_15px_rgba(255,234,0,0.7)]
-                transition-all duration-300"
+              className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/5 
+                text-lg font-medium shadow-[0_0_4px_rgba(255,234,0,0.2)] hover:shadow-[0_0_8px_rgba(255,234,0,0.4)]
+                transition-all duration-500"
               onClick={() => setLocation("/create-group")}
             >
               <Plus className="h-5 w-5 mr-2" />
@@ -226,9 +226,9 @@ export default function HomePage() {
             return (
               <div 
                 key={group.id} 
-                className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/40'} 
-                  rounded-3xl p-4 hover:border-primary cursor-pointer transition-all duration-300
-                  ${needsAction ? 'shadow-[0_0_15px_rgba(255,234,0,0.5)]' : 'hover:shadow-[0_0_10px_rgba(255,234,0,0.3)]'}`}
+                className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/30'} 
+                  rounded-3xl p-4 hover:border-primary cursor-pointer transition-all duration-500
+                  ${needsAction ? 'shadow-[0_0_6px_rgba(255,234,0,0.25)]' : 'hover:shadow-[0_0_4px_rgba(255,234,0,0.15)]'}`}
                 onClick={() => setLocation(`/group/${group.id}${canWatch ? '/videos' : ''}`)}
               >
                 <div className="flex justify-between items-center">
@@ -236,9 +236,9 @@ export default function HomePage() {
                     {/* Group Icon (Waffle Logo) - Clickable to record */}
                     <button
                       className={`w-14 h-14 mr-4 relative 
-                        ${!canPost && 'opacity-70'}
-                        ${canPost ? 'animate-pulse shadow-[0_0_20px_rgba(255,234,0,0.8)] rounded-lg' : ''}
-                        transition-all duration-300`}
+                        ${!canPost && 'opacity-80'}
+                        ${canPost ? 'animate-[pulse_3s_ease-in-out_infinite] shadow-[0_0_6px_rgba(255,234,0,0.4)] rounded-lg' : ''}
+                        transition-all duration-500`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (canPost) {
@@ -263,7 +263,7 @@ export default function HomePage() {
                       <div className="grid grid-cols-3 gap-0.5 w-full h-full">
                         {[...Array(9)].map((_, i) => (
                           <div key={i} className={`
-                            ${canPost ? 'bg-primary shadow-[0_0_4px_rgba(255,234,0,0.9)]' : 'bg-primary/60'} 
+                            ${canPost ? 'bg-primary shadow-[0_0_2px_rgba(255,234,0,0.3)]' : 'bg-primary/70'} 
                             rounded-sm`}
                           ></div>
                         ))}
@@ -271,17 +271,17 @@ export default function HomePage() {
                       
                       {/* If it's waffle day and user hasn't posted, show a recording indicator */}
                       {canPost && (
-                        <div className="absolute -right-1 -top-1 bg-red-500 w-5 h-5 rounded-full 
-                          flex items-center justify-center animate-pulse shadow-[0_0_8px_rgba(255,0,0,0.6)]">
-                          <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                        <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
+                          flex items-center justify-center animate-[pulse_3s_ease-in-out_infinite] shadow-[0_0_3px_rgba(255,0,0,0.4)]">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                       )}
                     </button>
                     
                     {/* Group Info */}
                     <div className="flex-1">
-                      <h3 className={`text-xl font-bold transition-all duration-300
-                        ${needsAction ? 'text-primary drop-shadow-[0_0_4px_rgba(255,234,0,0.8)]' : 'text-primary/80'}`}>
+                      <h3 className={`text-xl font-bold transition-all duration-500
+                        ${needsAction ? 'text-primary drop-shadow-[0_0_2px_rgba(255,234,0,0.3)]' : 'text-primary/80'}`}>
                         {group.name}
                       </h3>
                       <div className="flex items-center text-primary/70 text-sm">
@@ -295,8 +295,8 @@ export default function HomePage() {
                   <div className="flex flex-col items-end">
                     {/* User/Day badge */}
                     <div className={`rounded-full 
-                      ${isToday ? 'bg-primary shadow-[0_0_10px_rgba(255,234,0,0.7)]' : 'bg-primary/40'} 
-                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold`}>
+                      ${isToday ? 'bg-primary shadow-[0_0_4px_rgba(255,234,0,0.3)]' : 'bg-primary/30'} 
+                      text-black px-3 py-1 flex items-center justify-center mb-2 font-bold transition-all duration-500`}>
                       <span>{getDayName(group.waffleDay)}</span>
                     </div>
                     
@@ -304,26 +304,26 @@ export default function HomePage() {
                     <div className="relative w-10 h-12 flex items-center justify-center">
                       {/* Bookmark shape */}
                       <div className={`absolute w-8 h-12 
-                        ${isToday ? 'bg-primary shadow-[0_0_10px_rgba(255,234,0,0.6)]' : 'bg-primary/30'} 
-                        rounded-t-md`}
+                        ${isToday ? 'bg-primary shadow-[0_0_4px_rgba(255,234,0,0.3)]' : 'bg-primary/25'} 
+                        rounded-t-md transition-all duration-500`}
                       ></div>
-                      <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/70'} 
-                        bottom-0 rounded-t-full`}
+                      <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/80'} 
+                        bottom-0 rounded-t-full transition-all duration-500`}
                       ></div>
                       
                       {/* Notification indicator for unwatched videos */}
                       {unwatchedCount > 0 && (
-                        <div className="absolute -right-1 -top-1 bg-red-600 text-white w-6 h-6 rounded-full 
-                          flex items-center justify-center text-xs font-bold z-10 shadow-[0_0_8px_rgba(255,0,0,0.7)]
-                          animate-pulse">
+                        <div className="absolute -right-1 -top-1 bg-red-600 text-white w-5 h-5 rounded-full 
+                          flex items-center justify-center text-xs font-bold z-10 shadow-[0_0_4px_rgba(255,0,0,0.4)]
+                          animate-[pulse_3s_ease-in-out_infinite]">
                           {unwatchedCount}
                         </div>
                       )}
                     </div>
                     
                     {/* Day text below bookmark */}
-                    <div className={`text-sm font-bold mt-1 
-                      ${isToday ? 'text-primary drop-shadow-[0_0_3px_rgba(255,234,0,0.7)]' : 'text-primary/60'}`}>
+                    <div className={`text-sm font-bold mt-1 transition-all duration-500
+                      ${isToday ? 'text-primary' : 'text-primary/50'}`}>
                       {isToday ? 'Today!' : `in ${getDaysUntilWaffle(group.waffleDay)} days`}
                     </div>
                   </div>
