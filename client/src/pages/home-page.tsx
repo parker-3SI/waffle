@@ -72,8 +72,6 @@ type HandPreference = 'right' | 'left';
 export default function HomePage() {
   const { user } = useAuth();
   const [_, setLocation] = useLocation();
-  // Removed dialog state for direct navigation
-  // Get settings from global context
   const { handPreference } = useSettings();
   const { toast } = useToast();
   
@@ -85,7 +83,7 @@ export default function HomePage() {
   // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
   
-  // Sample group data for mock view
+  // Creating sample groups for UI design - in practice this would use myGroups
   const sampleGroupsData = [
     { 
       id: 1, 
@@ -93,8 +91,10 @@ export default function HomePage() {
       waffleDay: 3, // Wednesday
       promptMode: "fixed",
       promptName: "Rose / Thorn", 
-      postsCount: 3,
+      postsCount: 2,
       totalMembers: 5,
+      hasWatched: true,
+      hasPosted: false,
       isPrivate: false
     },
     { 
@@ -105,84 +105,90 @@ export default function HomePage() {
       promptName: "First waffler chooses", 
       postsCount: 0,
       totalMembers: 4,
+      hasWatched: false,
+      hasPosted: false,
       isPrivate: true
     },
     { 
       id: 3, 
       name: "College Friends", 
-      waffleDay: 3, // Wednesday
+      waffleDay: new Date().getDay(), // Set to TODAY to demonstrate waffle day
       promptMode: "random",
       promptName: "Random prompts", 
-      postsCount: 1,
+      postsCount: 3,
       totalMembers: 6,
+      hasWatched: false,
+      hasPosted: false,
       isPrivate: false
     }
   ];
   
-  // Function to get the next waffle day date
-  const getNextWaffleDay = (waffleDay: number) => {
+  // Days until next waffle day (0 if today)
+  const getDaysUntilWaffle = (waffleDay: number) => {
     const today = new Date();
     const dayOfWeek = today.getDay();
-    const daysUntilWaffle = (waffleDay + 7 - dayOfWeek) % 7;
-    return daysUntilWaffle === 0 ? 7 : daysUntilWaffle; // If today is waffle day, show next week
+    const daysUntil = (waffleDay - dayOfWeek + 7) % 7;
+    return daysUntil;
   };
   
-  // Helper function to check if today is the waffle day
+  // Check if today is the waffle day for a group
   const isWaffleDay = (waffleDay: number) => {
-    const today = new Date();
-    const dayOfWeek = today.getDay();
-    return dayOfWeek === waffleDay;
+    return getDaysUntilWaffle(waffleDay) === 0;
   };
   
-  // Sort groups by closest waffle day - prioritize waffle day groups
+  // Sort groups: Today's waffle day first, then by closest upcoming waffle day
   const sortedGroups = [...sampleGroupsData].sort((a, b) => {
+    // If either is waffle day, prioritize it
     if (isWaffleDay(a.waffleDay) && !isWaffleDay(b.waffleDay)) return -1;
     if (!isWaffleDay(a.waffleDay) && isWaffleDay(b.waffleDay)) return 1;
-    return getNextWaffleDay(a.waffleDay) - getNextWaffleDay(b.waffleDay);
+    
+    // Otherwise sort by days until waffle
+    return getDaysUntilWaffle(a.waffleDay) - getDaysUntilWaffle(b.waffleDay);
   });
   
-  // Function to get the correct prompt text based on promptMode and promptName
-  const getPromptText = (group: typeof sampleGroupsData[0]) => {
-    return group.promptName;
-  };
-
   // Get day name from day number
   const getDayName = (day: number) => {
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     return days[day];
   };
   
+  // Get number of new (unwatched) videos in a group  
+  const getUnwatchedCount = (group: typeof sampleGroupsData[0]) => {
+    // In a real implementation, this would check which videos the user hasn't watched
+    return group.hasWatched ? 0 : group.postsCount;
+  };
+  
   // Get prompt mode icon
   const getPromptModeIcon = (mode: string) => {
     switch (mode) {
       case "fixed":
-        return <span className="text-primary">○</span>;
+        return <span className="text-primary">⬤</span>;
       case "random":
         return <span className="text-primary">↻</span>;
       case "firstWaffler":
-        return <span className="text-primary">G</span>;
+        return <span className="text-primary">👑</span>;
       default:
-        return <span className="text-primary">○</span>;
+        return <span className="text-primary">⬤</span>;
     }
   };
 
   return (
     <div className="bg-black min-h-screen text-primary">
-      <div className="max-w-md mx-auto p-6 space-y-8">
+      <div className="max-w-md mx-auto p-6 space-y-6">
         {/* Header with Waffle Logo and Name */}
-        <div className="flex flex-col items-center mb-8">
+        <div className="flex flex-col items-center mb-10">
           {/* Waffle Logo Grid */}
-          <div className="grid grid-cols-3 gap-1 w-20 h-20 mb-4">
+          <div className="grid grid-cols-3 gap-1 w-20 h-20 mb-6">
             {[...Array(9)].map((_, i) => (
               <div key={i} className="bg-primary rounded-md"></div>
             ))}
           </div>
           
           {/* Waffle Text */}
-          <h1 className="text-primary text-5xl font-bold mb-8">Waffle</h1>
+          <h1 className="text-primary text-5xl font-bold mb-10">Waffle</h1>
           
           {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-4 w-full mb-8">
+          <div className="grid grid-cols-2 gap-4 w-full">
             <Button 
               variant="outline"
               className="py-6 border-2 border-primary rounded-full text-primary hover:bg-primary/10 text-lg font-medium"
@@ -204,60 +210,111 @@ export default function HomePage() {
         
         {/* Groups List */}
         <div className="space-y-4">
-          {sortedGroups.map((group) => (
-            <div 
-              key={group.id} 
-              className="border border-primary rounded-3xl p-4 hover:border-primary/80 cursor-pointer"
-              onClick={() => setLocation(`/group/${group.id}`)}
-            >
-              <div className="flex justify-between items-center">
-                <div className="flex items-center">
-                  {/* Group Icon (Waffle Logo) - Clickable to record */}
-                  <button
-                    className="w-12 h-12 mr-4 relative"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (isWaffleDay(group.waffleDay)) {
-                        toast({ title: `Recording for ${group.name}` });
-                        setLocation(`/group/${group.id}/record`);
-                      }
-                    }}
-                  >
-                    <div className="grid grid-cols-2 gap-0.5">
-                      {[...Array(4)].map((_, i) => (
-                        <div key={i} className="bg-primary w-5 h-5 rounded-sm"></div>
-                      ))}
+          {sortedGroups.map((group) => {
+            const isToday = isWaffleDay(group.waffleDay);
+            const unwatchedCount = getUnwatchedCount(group);
+            const needsAction = isToday && (!group.hasPosted || unwatchedCount > 0);
+            const canPost = isToday && !group.hasPosted;
+            const canWatch = unwatchedCount > 0;
+            
+            return (
+              <div 
+                key={group.id} 
+                className={`border-2 ${needsAction ? 'border-primary' : 'border-primary/40'} 
+                  rounded-3xl p-4 hover:border-primary cursor-pointer
+                  ${needsAction ? 'shadow-[0_0_10px_rgba(255,215,0,0.3)]' : ''}`}
+                onClick={() => setLocation(`/group/${group.id}${canWatch ? '/videos' : ''}`)}
+              >
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center">
+                    {/* Group Icon (Waffle Logo) - Clickable to record */}
+                    <button
+                      className={`w-12 h-12 mr-4 relative 
+                        ${!canPost && 'opacity-60'}
+                        ${canPost && 'animate-pulse shadow-[0_0_15px_rgba(255,215,0,0.5)] rounded-lg'}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (canPost) {
+                          toast({ 
+                            title: `Recording for ${group.name}`,
+                            description: `Using prompt: ${group.promptName}`
+                          });
+                          setLocation(`/group/${group.id}/record`);
+                        } else if (isToday) {
+                          toast({ 
+                            title: "Already posted",
+                            description: "You've already posted your waffle for today!"
+                          });
+                        } else {
+                          toast({ 
+                            title: "Not waffle day",
+                            description: `Waffle day is on ${getDayName(group.waffleDay)}`
+                          });
+                        }
+                      }}
+                    >
+                      <div className="grid grid-cols-3 gap-0.5 w-full h-full">
+                        {[...Array(9)].map((_, i) => (
+                          <div key={i} className={`${canPost ? 'bg-primary' : 'bg-primary/60'} rounded-sm`}></div>
+                        ))}
+                      </div>
+                      
+                      {/* If it's waffle day and user hasn't posted, show a recording indicator */}
+                      {canPost && (
+                        <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                        </div>
+                      )}
+                    </button>
+                    
+                    {/* Group Info */}
+                    <div className="flex-1">
+                      <h3 className={`text-xl font-bold 
+                        ${needsAction ? 'text-primary' : 'text-primary/80'}`}>
+                        {group.name}
+                      </h3>
+                      <div className="flex items-center text-primary/70 text-sm">
+                        {getPromptModeIcon(group.promptMode)}
+                        <span className="ml-1">{group.promptName}</span>
+                      </div>
                     </div>
-                  </button>
+                  </div>
                   
-                  {/* Group Info */}
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-primary">{group.name}</h3>
-                    <div className="flex items-center text-primary/70 text-sm">
-                      {getPromptModeIcon(group.promptMode)}
-                      <span className="ml-1">{group.promptName}</span>
+                  {/* Right side with day indicator and status */}
+                  <div className="flex flex-col items-end">
+                    {/* User/Day badge */}
+                    <div className={`rounded-full ${isToday ? 'bg-primary' : 'bg-primary/40'} 
+                      text-black px-3 py-1 flex items-center justify-center mb-2`}>
+                      <span className="font-bold">{getDayName(group.waffleDay)}</span>
+                    </div>
+                    
+                    {/* Bookmark/Tag indicator for waffle day */}
+                    <div className="relative w-10 h-10 flex items-center justify-center">
+                      {/* Bookmark shape */}
+                      <div className={`absolute w-8 h-10 ${isToday ? 'bg-primary' : 'bg-primary/30'} 
+                        rounded-t-md`}></div>
+                      <div className={`absolute w-8 h-4 ${isToday ? 'bg-black' : 'bg-black/70'} 
+                        bottom-0 rounded-t-full`}></div>
+                      
+                      {/* Notification indicator for unwatched videos */}
+                      {unwatchedCount > 0 && (
+                        <div className="absolute -right-1 -top-1 bg-red-500 text-white w-5 h-5 rounded-full 
+                          flex items-center justify-center text-xs font-bold z-10">
+                          {unwatchedCount}
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Day text below bookmark */}
+                    <div className={`text-sm font-bold mt-1 
+                      ${isToday ? 'text-primary' : 'text-primary/60'}`}>
+                      {isToday ? 'Today!' : `in ${getDaysUntilWaffle(group.waffleDay)} days`}
                     </div>
                   </div>
-                </div>
-                
-                {/* Right side with day indicator */}
-                <div className="flex flex-col items-end">
-                  <div className="rounded-full bg-primary text-black px-3 py-1 flex items-center justify-center mb-2">
-                    <span className="font-bold">{getDayName(group.waffleDay)}</span>
-                  </div>
-                  
-                  {/* Bookmark indicator for waffle day */}
-                  <div className="w-8 h-10 flex items-center justify-center">
-                    <div className="w-8 h-10 bg-primary flex items-center justify-center relative">
-                      <div className="absolute bottom-0 w-8 h-2 bg-primary"></div>
-                      <div className="w-8 h-5 bg-primary absolute bottom-2 rounded-b-md"></div>
-                    </div>
-                  </div>
-                  <div className="text-primary text-sm font-bold mt-1">{getDayName(group.waffleDay)}</div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
