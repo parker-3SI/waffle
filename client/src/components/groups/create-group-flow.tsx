@@ -75,8 +75,24 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       
       // Make sure we have a valid group ID before navigating
       if (newGroup && newGroup.id) {
-        // Navigate directly to the group view with videos tab selected
-        navigate(`/group/${newGroup.id}?tab=videos`);
+        // Add test videos for this group (for demo purposes)
+        apiRequest("POST", "/api/videos", {
+          groupId: newGroup.id,
+          userId: 1, // Assume user ID 1 for the demo
+          promptId: newGroup.currentPromptId || 1,
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+        }).then(() => {
+          // Navigate to the home page first, then to the group - this prevents the black screen issue
+          navigate('/');
+          
+          // Use a short timeout to allow the navigation to complete
+          setTimeout(() => {
+            navigate(`/group/${newGroup.id}`);
+          }, 100);
+        }).catch(err => {
+          console.error("Error adding test videos:", err);
+          navigate(`/group/${newGroup.id}`);
+        });
       } else {
         console.error("Error: Created group does not have an ID", newGroup);
         // Fallback to home page if we don't have a group ID
