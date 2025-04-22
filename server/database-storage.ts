@@ -173,6 +173,35 @@ export class DatabaseStorage implements IStorage {
     return updatedGroup;
   }
 
+  async deleteGroup(groupId: number): Promise<void> {
+    // Delete all group members first
+    await db.delete(groupMembers)
+      .where(eq(groupMembers.groupId, groupId));
+    
+    // Delete group comments and likes
+    const groupVideos = await this.getGroupVideos(groupId);
+    
+    // Delete video comments and associated likes
+    for (const video of groupVideos) {
+      // Get all video comments
+      const videoComments = await this.getVideoComments(video.id);
+      
+      // For each comment, delete its likes, then delete the comment
+      for (const comment of videoComments) {
+        await db.delete(commentLikes).where(eq(commentLikes.commentId, comment.id));
+      }
+      
+      // Delete all video comments
+      await db.delete(comments).where(eq(comments.videoId, video.id));
+    }
+    
+    // Delete all videos in the group
+    await db.delete(videos).where(eq(videos.groupId, groupId));
+    
+    // Finally delete the group itself
+    await db.delete(groups).where(eq(groups.id, groupId));
+  }
+
   // GROUP MEMBER METHODS
   async joinGroup(groupId: number, userId: number, role: string = "member"): Promise<GroupMember> {
     const [member] = await db.insert(groupMembers).values({

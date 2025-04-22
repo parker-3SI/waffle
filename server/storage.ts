@@ -30,9 +30,11 @@ export interface IStorage {
   updateGroupPrompt(groupId: number, promptId: number): Promise<Group>;
   getGroupByInviteCode(inviteCode: string): Promise<Group | undefined>;
   updateGroupPrivacy(groupId: number, isPrivate: boolean): Promise<Group>;
+  deleteGroup(groupId: number): Promise<void>;
 
   // Group Member methods
   joinGroup(groupId: number, userId: number, role?: string): Promise<GroupMember>;
+  leaveGroup(groupId: number, userId: number): Promise<void>;
   getGroupMembers(groupId: number): Promise<GroupMember[]>;
   getGroupMember(groupId: number, userId: number): Promise<GroupMember | undefined>;
   isGroupMember(groupId: number, userId: number): Promise<boolean>;
@@ -228,6 +230,52 @@ export class MemStorage implements IStorage {
     return updatedGroup;
   }
 
+  async deleteGroup(groupId: number): Promise<void> {
+    // Check if group exists
+    if (!this.groups.has(groupId)) {
+      throw new Error(`Group with ID ${groupId} not found`);
+    }
+    
+    // Delete the group
+    this.groups.delete(groupId);
+    
+    // Delete all group members
+    const groupMemberIds = Array.from(this.groupMembers.values())
+      .filter(member => member.groupId === groupId)
+      .map(member => member.id);
+      
+    for (const memberId of groupMemberIds) {
+      this.groupMembers.delete(memberId);
+    }
+    
+    // Delete all videos for this group
+    const groupVideoIds = Array.from(this.videos.values())
+      .filter(video => video.groupId === groupId)
+      .map(video => video.id);
+      
+    for (const videoId of groupVideoIds) {
+      this.videos.delete(videoId);
+      
+      // Delete all comments for this video
+      const commentIds = Array.from(this.comments.values())
+        .filter(comment => comment.videoId === videoId)
+        .map(comment => comment.id);
+        
+      for (const commentId of commentIds) {
+        this.comments.delete(commentId);
+        
+        // Delete all likes for these comments
+        const likeIds = Array.from(this.commentLikes.values())
+          .filter(like => like.commentId === commentId)
+          .map(like => like.id);
+          
+        for (const likeId of likeIds) {
+          this.commentLikes.delete(likeId);
+        }
+      }
+    }
+  }
+
   // GROUP MEMBER METHODS
   async joinGroup(groupId: number, userId: number, role: string = "member"): Promise<GroupMember> {
     const id = this.currentId++;
@@ -240,6 +288,15 @@ export class MemStorage implements IStorage {
     };
     this.groupMembers.set(id, member);
     return member;
+  }
+
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    const member = await this.getGroupMember(groupId, userId);
+    if (!member) {
+      throw new Error(`User ${userId} is not a member of group ${groupId}`);
+    }
+    
+    this.groupMembers.delete(member.id);
   }
 
   async getGroupMembers(groupId: number): Promise<GroupMember[]> {
