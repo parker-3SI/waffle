@@ -37,9 +37,12 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           </Link>
           
           {/* Center: Waffle Wordmark */}
-          <h1 className="text-xl font-bold" style={{ color: '#FFEA00' }}>
-            Waffle
-          </h1>
+          <img 
+            src="/images/waffle_wordmark.svg" 
+            alt="Waffle" 
+            className="h-7"
+            style={{ filter: "drop-shadow(0 0 2px rgba(255, 234, 0, 0.3))" }}
+          />
           
           {/* Right: Profile Button */}
           <Link to="/profile">
