@@ -110,16 +110,15 @@ export default function GroupViewPage() {
       // Set isWaffleDay to true if today matches the group's waffle day
       setIsWaffleDay(today === groupWaffleDay);
       
-      // Also show the button if the user doesn't have a video for today
+      // Check if user has already submitted a video today
       const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
         video.userId === user?.id && 
         new Date(video.postedAt).toDateString() === new Date().toDateString()
       );
       
-      // If it's waffle day or user hasn't submitted video yet, show the record button
-      if (!userHasVideoToday) {
-        setIsWaffleDay(true);
-      }
+      // Store whether user already has a video today separately
+      // This allows us to show the button only if it's waffle day AND user hasn't recorded
+      setIsWaffleDay(today === groupWaffleDay && !userHasVideoToday);
     }
   }, [group, videos, user]);
 
@@ -252,26 +251,65 @@ export default function GroupViewPage() {
             </div>
           </div>
           
-          {/* Record Video Button - Only show on Waffle Day */}
-          {isWaffleDay && (
-            <Button 
-              className="w-full py-5 mb-2 bg-primary text-black hover:bg-primary/90 border-2 border-primary
-                font-semibold text-lg transition-all duration-300"
-              style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
-              onClick={(e) => {
-                e.preventDefault(); // Prevent default behavior
-                console.log("Record button clicked, navigating to:", `/group/${id}/record`);
-                
-                // Use a timeout to ensure the navigation happens after event handling
-                setTimeout(() => {
-                  setLocation(`/group/${id}/record`);
-                }, 50);
-              }}
-            >
-              <Video className="h-5 w-5 mr-2 text-black" />
-              Record Your Waffle
-            </Button>
-          )}
+          {/* Record Video Button or Already Recorded Message */}
+          {(() => {
+            // Check if user already has a video for today
+            const today = new Date().toDateString();
+            const userVideosToday = Array.isArray(videos) 
+              ? videos.filter((video: any) => 
+                  video.userId === user?.id && 
+                  new Date(video.postedAt).toDateString() === today)
+              : [];
+            
+            const isRealWaffleDay = group?.waffleDay === new Date().getDay();
+            const hasRecordedToday = userVideosToday.length > 0;
+            
+            // Show different UI based on whether user has recorded today
+            if (isRealWaffleDay) {
+              if (!hasRecordedToday) {
+                return (
+                  <Button 
+                    className="w-full py-5 mb-2 bg-primary text-black hover:bg-primary/90 border-2 border-primary
+                      font-semibold text-lg transition-all duration-300"
+                    style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
+                    onClick={(e) => {
+                      e.preventDefault(); // Prevent default behavior
+                      console.log("Record button clicked, navigating to:", `/group/${id}/record`);
+                      
+                      // Use a timeout to ensure the navigation happens after event handling
+                      setTimeout(() => {
+                        setLocation(`/group/${id}/record`);
+                      }, 50);
+                    }}
+                  >
+                    <Video className="h-5 w-5 mr-2 text-black" />
+                    Record Your Waffle
+                  </Button>
+                );
+              } else {
+                return (
+                  <div className="w-full mb-2 p-4 border-2 border-dashed border-primary/30 rounded-xl text-center">
+                    <p className="text-primary text-sm font-medium">You've already recorded your waffle today!</p>
+                    <p className="text-xs text-muted-foreground mt-1">Check back next week on Waffle Day</p>
+                  </div>
+                );
+              }
+            } else {
+              return (
+                <div className="w-full mb-2 p-4 border-2 border-dashed border-primary/30 rounded-xl text-center">
+                  <p className="text-primary text-sm font-medium">Today is not Waffle Day</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Come back on {group?.waffleDay === 0 ? 'Sunday' : 
+                               group?.waffleDay === 1 ? 'Monday' : 
+                               group?.waffleDay === 2 ? 'Tuesday' : 
+                               group?.waffleDay === 3 ? 'Wednesday' : 
+                               group?.waffleDay === 4 ? 'Thursday' : 
+                               group?.waffleDay === 5 ? 'Friday' : 'Saturday'}
+                  </p>
+                </div>
+              );
+            }
+          })()}
         </div>
 
         {/* Member cards with small hint text */}
@@ -309,9 +347,8 @@ export default function GroupViewPage() {
               const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
               const initial = displayName.charAt(0);
               
-              // IMPORTANT: Always show current user's card with ability to watch videos
-              // For testing purposes, we'll always show the card as if it has videos
-              if (isCurrentUser || hasVideo) {
+              // Show user card if they have videos or if they are current user (but don't use "Just recorded" text unless there are videos)
+              if (hasVideo || isCurrentUser) {
                 return (
                   <div
                     key={member.id}
@@ -352,7 +389,7 @@ export default function GroupViewPage() {
                           <p className="text-xs text-muted-foreground">
                             <span className="capitalize">{member.role}</span>
                             <span className="ml-2 text-primary">
-                              • {isCurrentUser && memberVideos.length === 0 ? 'Just recorded' : `${memberVideos.length} video${memberVideos.length > 1 || memberVideos.length === 0 ? 's' : ''} available`}
+                              • {memberVideos.length > 0 ? `${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available` : 'No videos yet'}
                             </span>
                           </p>
                         </div>
