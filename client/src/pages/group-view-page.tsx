@@ -33,7 +33,10 @@ import {
   MessageSquare,
   Calendar,
   Loader2,
-  RotateCw as ArrowClockwise
+  RotateCw as ArrowClockwise,
+  LogOut,
+  Trash2,
+  AlertTriangle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -190,6 +193,52 @@ export default function GroupViewPage() {
       toast({
         title: "Failed to update privacy",
         description: "Please try again",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Leave group mutation
+  const leaveGroupMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", `/api/groups/${id}/leave`, {});
+      return res.ok;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Left group successfully",
+        description: "You have been removed from this group"
+      });
+      // Redirect to home page after leaving
+      setLocation("/");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to leave group",
+        description: error.message || "Please try again",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Delete group mutation (admin only)
+  const deleteGroupMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", `/api/groups/${id}`, {});
+      return res.ok;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Group deleted",
+        description: "The group has been permanently deleted"
+      });
+      // Redirect to home page after deletion
+      setLocation("/");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to delete group",
+        description: error.message || "Please try again",
         variant: "destructive"
       });
     }
@@ -548,6 +597,63 @@ export default function GroupViewPage() {
           <UserPlus className="h-5 w-5 mr-2" style={{ color: '#FFEA00' }} />
           Add Members
         </Button>
+        
+        {/* Group Management Section */}
+        <div className="mt-8 mb-4">
+          <h3 className="text-sm font-semibold mb-4 text-primary" style={{ color: '#FFEA00' }}>Group Management</h3>
+          
+          <div className="space-y-4">
+            {/* Leave Group Button - For all members */}
+            <Button
+              variant="outline"
+              className="w-full border-orange-500/30 text-orange-500 hover:bg-orange-500/10"
+              onClick={() => {
+                if (confirm("Are you sure you want to leave this group?")) {
+                  leaveGroupMutation.mutate();
+                }
+              }}
+              disabled={leaveGroupMutation.isPending}
+            >
+              {leaveGroupMutation.isPending ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <LogOut className="h-4 w-4 mr-2" />
+              )}
+              Leave Group
+            </Button>
+            
+            {/* Delete Group Button - Admins only */}
+            {group?.isAdmin && (
+              <Button
+                variant="outline"
+                className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10"
+                onClick={() => {
+                  if (confirm("Are you sure you want to permanently delete this group? This action cannot be undone.")) {
+                    deleteGroupMutation.mutate();
+                  }
+                }}
+                disabled={deleteGroupMutation.isPending}
+              >
+                {deleteGroupMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Trash2 className="h-4 w-4 mr-2" />
+                )}
+                Delete Group
+              </Button>
+            )}
+          </div>
+          
+          {/* Warning Note */}
+          <div className="mt-4 px-3 py-2 bg-orange-500/10 border border-orange-500/20 rounded-md flex">
+            <AlertTriangle className="h-4 w-4 text-orange-500 mr-2 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-muted-foreground">
+              {group?.isAdmin 
+                ? "Deleting a group will permanently remove all videos and cannot be undone."
+                : "Leaving the group will remove your access to all videos in this group."}
+            </p>
+          </div>
+        </div>
       </div>
       
       {/* Video Modal */}
