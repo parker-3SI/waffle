@@ -301,87 +301,100 @@ export default function GroupViewPage() {
         
         {/* Actual group members from database */}
         <div className="space-y-4 mb-6">
-          {group?.members?.map((member: any) => {
-            // For debugging purposes, log the member and video data
-            console.log("Member:", member, "User ID:", member.userId);
-            console.log("All videos:", videos);
+          {/* Display members with their videos */}
+          {group?.members && Array.isArray(group.members) && (() => {
+            // Create a map to deduplicate members by userId
+            const uniqueMembersMap = new Map();
             
-            // Check if this member has uploaded any videos
-            const memberVideos = Array.isArray(videos) ? videos.filter((video: any) => video.userId === member.userId) : [];
-            console.log("Member videos:", memberVideos);
+            // Only include each member once based on userId
+            group.members.forEach((member: any) => {
+              if (!uniqueMembersMap.has(member.userId)) {
+                uniqueMembersMap.set(member.userId, member);
+              }
+            });
             
-            // Look for the member's videos among fetched videos
-            // Only show video indicator if they actually have videos
-            const hasVideo = memberVideos.length > 0;
-            const isCurrentUser = user?.id === member.userId;
-            const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
-            const initial = displayName.charAt(0);
+            // Convert to array for rendering
+            const uniqueMembers = Array.from(uniqueMembersMap.values());
             
-            return hasVideo ? (
-              <div
-                key={member.id}
-                className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
-                onClick={() => {
-                  if (memberVideos.length > 0) {
-                    // Open the video modal with the selected member's videos
-                    setSelectedMember({
-                      ...member,
-                      displayName,
-                      videos: memberVideos
-                    });
-                    setVideoModalOpen(true);
-                  }
-                }}
-              >
-                <div className="p-4">
-                  <div className="flex items-center">
-                    <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                      {initial}
-                    </div>
-                    <div className="flex-1 min-w-0">
+            // Return the JSX elements directly
+            return uniqueMembers.map((member: any) => {
+              // Check if this member has uploaded any videos
+              const memberVideos = Array.isArray(videos) 
+                ? videos.filter((video: any) => video.userId === member.userId) 
+                : [];
+              
+              // Member details
+              const hasVideo = memberVideos.length > 0;
+              const isCurrentUser = user?.id === member.userId;
+              const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
+              const initial = displayName.charAt(0);
+              
+              if (hasVideo) {
+                return (
+                  <div
+                    key={member.id}
+                    className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
+                    onClick={() => {
+                      setSelectedMember({
+                        ...member,
+                        displayName,
+                        videos: memberVideos
+                      });
+                      setVideoModalOpen(true);
+                    }}
+                  >
+                    <div className="p-4">
                       <div className="flex items-center">
-                        <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
-                        <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
-                        {member.role === 'admin' && (
-                          <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
-                        )}
+                        <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                          {initial}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center">
+                            <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
+                            <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                            {member.role === 'admin' && (
+                              <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            <span className="capitalize">{member.role}</span>
+                            <span className="ml-2 text-primary">• {memberVideos.length} video{memberVideos.length > 1 ? 's' : ''} available</span>
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="capitalize">{member.role}</span>
-                        <span className="ml-2 text-primary">• {memberVideos.length > 0 ? `${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available` : 'Video available'}</span>
-                      </p>
+                    </div>
+                    
+                    <div className="bg-black/40 border-t border-primary/20 py-2 px-4 flex items-center justify-between">
+                      <span className="text-xs text-primary/70">Tap to watch</span>
+                      <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
+                        <Video className="h-3.5 w-3.5 text-primary mr-1.5" />
+                        <span className="text-xs text-primary font-medium">Watch Video</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-                
-                <div className="bg-black/40 border-t border-primary/20 py-2 px-4 flex items-center justify-between">
-                  <span className="text-xs text-primary/70">Tap to watch</span>
-                  <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
-                    <Video className="h-3.5 w-3.5 text-primary mr-1.5" />
-                    <span className="text-xs text-primary font-medium">Watch Video</span>
+                );
+              } else {
+                return (
+                  <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+                    <div className="flex items-center">
+                      <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
+                        {initial}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-primary/70 text-lg truncate">
+                          {displayName} {isCurrentUser && '(You)'}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          <span className="capitalize">{member.role}</span>
+                          <span className="ml-2 text-muted-foreground">• No video yet</span>
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ) : (
-              // Member has not submitted a video
-              <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
-                <div className="flex items-center">
-                  <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
-                    {initial}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-medium text-primary/70 text-lg truncate">
-                      {displayName} {isCurrentUser && '(You)'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      <span className="capitalize">{member.role}</span>
-                      <span className="ml-2 text-muted-foreground">• No video yet</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              }
+            });
+          })()}
         </div>
         
         {/* Add Member Button - Opens SMS with invite link */}
