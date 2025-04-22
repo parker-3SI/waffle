@@ -202,15 +202,25 @@ export default function GroupViewPage() {
   const leaveGroupMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("DELETE", `/api/groups/${id}/leave`, {});
-      return res.ok;
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to leave group");
+      }
+      return true;
     },
     onSuccess: () => {
       toast({
         title: "Left group successfully",
         description: "You have been removed from this group"
       });
-      // Redirect to home page after leaving
-      setLocation("/");
+      
+      // Force invalidate groups query to update the UI
+      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
+      
+      // Use setTimeout to ensure toast is shown before redirect
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
     },
     onError: (error: any) => {
       toast({
@@ -225,15 +235,25 @@ export default function GroupViewPage() {
   const deleteGroupMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("DELETE", `/api/groups/${id}`, {});
-      return res.ok;
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to delete group");
+      }
+      return true;
     },
     onSuccess: () => {
       toast({
         title: "Group deleted",
         description: "The group has been permanently deleted"
       });
-      // Redirect to home page after deletion
-      setLocation("/");
+      
+      // Force invalidate groups query to update the UI
+      queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
+      
+      // Use setTimeout to ensure toast is shown before redirect
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
     },
     onError: (error: any) => {
       toast({
