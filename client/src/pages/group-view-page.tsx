@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { VideoModal } from "@/components/video/video-modal";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { 
   ArrowLeft, 
@@ -91,17 +91,24 @@ export default function GroupViewPage() {
     }
   ];
 
-  // Fetch group videos 
-  const { data: videos = testVideos } = useQuery({
+  // Fetch group videos
+  const { data: fetchedVideos, error: videoError } = useQuery({
     queryKey: [`/api/groups/${id}/videos`],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!id && !!user, // Only run when we have both ID and user
-    // Use test videos if API call fails
-    onError: () => {
-      console.log("Using test videos due to API error");
-      return testVideos;
-    }
   });
+  
+  // Always use the test videos for now to ensure we have something to display
+  const videos = videoError || !fetchedVideos || (Array.isArray(fetchedVideos) && fetchedVideos.length === 0) 
+    ? testVideos 
+    : fetchedVideos;
+    
+  // Log if we're using test videos due to an error
+  useEffect(() => {
+    if (videoError) {
+      console.log("Using test videos due to API error:", videoError);
+    }
+  }, [videoError]);
   
   // Update the tab parameter when location changes
   useEffect(() => {
@@ -112,18 +119,19 @@ export default function GroupViewPage() {
   // Determine if today is waffle day for this group
   useEffect(() => {
     if (group) {
-      // In a real app, we'd get the waffleDay property from the group
-      // and compare it with the current day of the week
+      // Get the waffleDay property from the group (0-based for proper comparison)
+      // 0 = Sunday, 1 = Monday, etc.
       const today = new Date().getDay(); // 0 for Sunday, 1 for Monday, etc.
       
-      // For demo purposes, let's say this group's waffle day is Wednesday (3)
-      const groupWaffleDay = 3; // Wednesday
+      // Get the actual waffle day from the group
+      const groupWaffleDay = group.waffleDay;
+      console.log("Today:", today, "Group Waffle Day:", groupWaffleDay);
       
       // Set isWaffleDay to true if today matches the group's waffle day
       setIsWaffleDay(today === groupWaffleDay);
       
       // Also show the button if the user doesn't have a video for today
-      const userHasVideoToday = videos && videos.some((video: any) => 
+      const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
         video.userId === user?.id && 
         new Date(video.postedAt).toDateString() === new Date().toDateString()
       );
@@ -236,7 +244,13 @@ export default function GroupViewPage() {
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Calendar className="h-3 w-3" style={{ color: '#FFEA00' }} />
-              <span>Waffle Day: Wednesday</span>
+              <span>Waffle Day: {group?.waffleDay === 0 ? 'Sunday' : 
+                                 group?.waffleDay === 1 ? 'Monday' : 
+                                 group?.waffleDay === 2 ? 'Tuesday' : 
+                                 group?.waffleDay === 3 ? 'Wednesday' : 
+                                 group?.waffleDay === 4 ? 'Thursday' : 
+                                 group?.waffleDay === 5 ? 'Friday' : 
+                                 group?.waffleDay === 6 ? 'Saturday' : 'Wednesday'}</span>
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
@@ -293,7 +307,7 @@ export default function GroupViewPage() {
             console.log("All videos:", videos);
             
             // Check if this member has uploaded any videos
-            const memberVideos = videos?.filter((video: any) => video.userId === member.userId) || [];
+            const memberVideos = Array.isArray(videos) ? videos.filter((video: any) => video.userId === member.userId) : [];
             console.log("Member videos:", memberVideos);
             
             // Look for the member's videos among fetched videos
