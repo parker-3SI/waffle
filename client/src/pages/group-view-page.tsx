@@ -28,9 +28,11 @@ import {
   Globe, 
   Copy, 
   Check,
+  CheckCircle,
   UserPlus,
   MessageSquare,
   Calendar,
+  Loader2,
   RotateCw as ArrowClockwise
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -382,19 +384,41 @@ export default function GroupViewPage() {
               
               // Special case: Just recorded but no video yet
               if (isCurrentUser && !hasVideo && hasJustRecorded) {
+                // Format today's date for display
+                const today = new Date();
+                const formattedDate = today.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric'
+                });
+                
                 return (
                   <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
-                    <div className="flex items-center">
-                      <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                    <div className="flex items-start">
+                      <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
                         {initial}
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-primary text-lg truncate">{displayName}</p>
-                        <p className="text-xs text-muted-foreground">
-                          <span className="capitalize">{member.role}</span>
-                          <span className="ml-2 text-primary">• Recording complete</span>
-                        </p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center">
+                          <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
+                          <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                          {member.role === 'admin' && (
+                            <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between mt-1">
+                          <p className="text-xs text-muted-foreground">
+                            <span className="capitalize">{member.role}</span>
+                            <span className="ml-2 text-primary/70">
+                              • Posted {formattedDate}
+                            </span>
+                          </p>
+                        </div>
                       </div>
+                    </div>
+                    
+                    <div className="w-full mt-3 py-2 px-4 bg-primary/10 border border-primary/30 rounded-md flex items-center justify-center">
+                      <Loader2 className="h-4 w-4 animate-spin mr-2 text-primary/70" />
+                      <span className="text-sm text-primary/70 font-medium">Processing Waffle</span>
                     </div>
                   </div>
                 );
@@ -402,6 +426,18 @@ export default function GroupViewPage() {
               
               // Case: Has actual videos to watch
               if (hasVideo) {
+                // Get the latest video's timestamp for display
+                const latestVideo = memberVideos.sort((a, b) => 
+                  new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime()
+                )[0];
+                
+                // Format the date for display
+                const postedDate = new Date(latestVideo.postedAt);
+                const formattedDate = postedDate.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric'
+                });
+                
                 return (
                   <div
                     key={member.id}
@@ -417,8 +453,8 @@ export default function GroupViewPage() {
                     }}
                   >
                     <div className="p-4">
-                      <div className="flex items-center">
-                        <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                      <div className="flex items-start">
+                        <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
                           {initial}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -429,22 +465,25 @@ export default function GroupViewPage() {
                               <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            <span className="capitalize">{member.role}</span>
-                            <span className="ml-2 text-primary">
-                              • {memberVideos.length} video{memberVideos.length > 1 ? 's' : ''} available
-                            </span>
-                          </p>
+                          <div className="flex items-center justify-between mt-1">
+                            <p className="text-xs text-muted-foreground">
+                              <span className="capitalize">{member.role}</span>
+                              <span className="ml-2 text-primary/70">
+                                • Posted {formattedDate}
+                              </span>
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    
-                    <div className="bg-black/40 border-t border-primary/20 py-2 px-4 flex items-center justify-between">
-                      <span className="text-xs text-primary/70">Tap to watch</span>
-                      <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 flex items-center">
-                        <Video className="h-3.5 w-3.5 text-primary mr-1.5" />
-                        <span className="text-xs text-primary font-medium">Watch Video</span>
-                      </div>
+                      
+                      <Button 
+                        className="w-full mt-3 bg-primary hover:bg-primary/90 text-black font-semibold flex items-center justify-center"
+                        style={{ backgroundColor: '#FFEA00' }}
+                        size="sm"
+                      >
+                        <Video className="h-4 w-4 mr-2 text-black" />
+                        Watch Waffle
+                      </Button>
                     </div>
                   </div>
                 );
@@ -453,18 +492,21 @@ export default function GroupViewPage() {
               // Default case: No videos yet
               return (
                 <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
-                  <div className="flex items-center">
-                    <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
+                  <div className="flex items-start">
+                    <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
                       {initial}
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-medium text-primary/70 text-lg truncate">
-                        {displayName} {isCurrentUser && '(You)'}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="capitalize">{member.role}</span>
-                        <span className="ml-2 text-muted-foreground">• No video yet</span>
-                      </p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center">
+                        <p className="font-medium text-primary/70 text-lg mr-2 truncate">{displayName}</p>
+                        {isCurrentUser && <span className="text-xs bg-primary/10 px-2 py-0.5 rounded text-primary/70">You</span>}
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-xs text-muted-foreground">
+                          <span className="capitalize">{member.role}</span>
+                          <span className="ml-2 text-muted-foreground">• No videos yet</span>
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
