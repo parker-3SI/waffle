@@ -264,6 +264,8 @@ export default function GroupViewPage() {
             </Badge>
           </div>
           
+          {/* Current prompt display - in future versions, first person to record will be able to pick the prompt */}
+          {/* FUTURE FEATURE: Allow first recorder to pick prompt */}
           <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
             <MessageSquare className="h-4 w-4 mr-2" style={{ color: '#FFEA00' }} />
             <div className="text-sm">
@@ -384,11 +386,16 @@ export default function GroupViewPage() {
               
               // Special case: Just recorded but no video yet
               if (isCurrentUser && !hasVideo && hasJustRecorded) {
-                // Format today's date for display
+                // Format today's date and time for display
                 const today = new Date();
                 const formattedDate = today.toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric'
+                });
+                const formattedTime = today.toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true
                 });
                 
                 return (
@@ -409,7 +416,7 @@ export default function GroupViewPage() {
                           <p className="text-xs text-muted-foreground">
                             <span className="capitalize">{member.role}</span>
                             <span className="ml-2 text-primary/70">
-                              • Posted {formattedDate}
+                              • Posted {formattedDate} at {formattedTime}
                             </span>
                           </p>
                         </div>
@@ -431,11 +438,16 @@ export default function GroupViewPage() {
                   new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime()
                 )[0];
                 
-                // Format the date for display
+                // Format the date for display with time
                 const postedDate = new Date(latestVideo.postedAt);
                 const formattedDate = postedDate.toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric'
+                });
+                const formattedTime = postedDate.toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true
                 });
                 
                 return (
@@ -469,7 +481,7 @@ export default function GroupViewPage() {
                             <p className="text-xs text-muted-foreground">
                               <span className="capitalize">{member.role}</span>
                               <span className="ml-2 text-primary/70">
-                                • Posted {formattedDate}
+                                • Posted {formattedDate} at {formattedTime}
                               </span>
                             </p>
                           </div>
