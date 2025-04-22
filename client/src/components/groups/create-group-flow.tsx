@@ -23,7 +23,8 @@ import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Type definitions
-type PromptMode = "single" | "rotate" | "random" | "firstWaffler";
+// Note: "firstWaffler" mode removed for MVP, will be added in future
+type PromptMode = "single" | "rotate" | "random";
 
 type GroupData = {
   name: string;
@@ -194,7 +195,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       case "single": return "Using one prompt weekly";
       case "rotate": return "Rotating through selected prompts";
       case "random": return "Using random prompts each week";
-      case "firstWaffler": return "First person to post chooses the prompt";
+      // "firstWaffler" case removed for MVP, will be added in future
       default: return "";
     }
   };
@@ -342,27 +343,17 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
               </div>
             </div>
 
-            {/* First Waffler Mode */}
+            {/* First Waffler Mode - DISABLED for MVP */}
+            {/* FUTURE FEATURE: First person to record will be able to pick the prompt */}
             <div 
-              className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
-                groupData.promptMode === 'firstWaffler' 
-                  ? 'border-primary bg-background waffle-neon-border shadow-lg transform z-10' 
-                  : 'border-border hover:border-primary/70 hover:shadow hover:bg-primary/5'
-              }`}
-              onClick={() => setGroupData({...groupData, promptMode: 'firstWaffler', promptIds: []})}
+              className="border-2 transition-all duration-300 rounded-lg border-border/30 bg-background/30 opacity-50"
             >
               <div className="p-4 flex flex-col items-center text-center">
-                <div className={`h-10 w-10 rounded-full ${
-                  groupData.promptMode === 'firstWaffler'
-                    ? 'bg-primary text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]'
-                    : 'bg-primary/10 text-primary'
-                } flex items-center justify-center mb-2 transition-all duration-300`}>
-                  <Trophy className={`h-5 w-5 ${
-                    groupData.promptMode === 'firstWaffler' ? 'scale-110' : ''
-                  }`} />
+                <div className="h-10 w-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center mb-2 transition-all duration-300">
+                  <Trophy className="h-5 w-5" />
                 </div>
-                <h3 className={`font-medium ${groupData.promptMode === 'firstWaffler' ? 'text-primary font-semibold' : ''}`}>First waffler</h3>
-                <p className={`text-xs ${groupData.promptMode === 'firstWaffler' ? 'text-primary/70' : 'text-muted-foreground'}`}>picks</p>
+                <h3 className="font-medium text-muted-foreground">First waffler</h3>
+                <p className="text-xs text-muted-foreground">Coming soon</p>
               </div>
             </div>
           </div>
