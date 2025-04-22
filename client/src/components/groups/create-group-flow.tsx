@@ -54,9 +54,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   
   // Log prompts when they change
   React.useEffect(() => {
-    if (prompts.length > 0) {
-      console.log("Prompts loaded:", prompts);
-    }
+    console.log("Prompts state:", prompts);
+    console.log("Should show prompt selection:", shouldShowPromptSelection());
   }, [prompts]);
 
   // Create group mutation
@@ -75,13 +74,22 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       
       // Make sure we have a valid group ID before navigating
       if (newGroup && newGroup.id) {
-        // Add test videos for this group (for demo purposes)
-        apiRequest("POST", "/api/videos", {
-          groupId: newGroup.id,
-          userId: 1, // Assume user ID 1 for the demo
-          promptId: newGroup.currentPromptId || 1,
-          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+        // Add the current user as a member first
+        apiRequest("POST", `/api/groups/${newGroup.id}/join`, {
+          role: "admin"
         }).then(() => {
+          console.log("Added user as member to group");
+          
+          // Then add test videos for this group (for demo purposes)
+          return apiRequest("POST", "/api/videos", {
+            groupId: newGroup.id,
+            userId: 1, // Assume user ID 1 for the demo
+            promptId: newGroup.currentPromptId || 1,
+            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+          });
+        }).then(() => {
+          console.log("Added test video to group");
+          
           // Navigate to the home page first, then to the group - this prevents the black screen issue
           navigate('/');
           
@@ -90,7 +98,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
             navigate(`/group/${newGroup.id}`);
           }, 100);
         }).catch(err => {
-          console.error("Error adding test videos:", err);
+          console.error("Error with group setup:", err);
           navigate(`/group/${newGroup.id}`);
         });
       } else {
