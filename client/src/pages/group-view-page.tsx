@@ -253,7 +253,14 @@ export default function GroupViewPage() {
           
           {/* Record Video Button or Already Recorded Message */}
           {(() => {
-            // Check if user already has a video for today
+            // WORKAROUND for API inconsistency: Since our video API may not be working properly yet,
+            // let's implement a separate way to track if the user recorded a video today
+            
+            // Check for URL parameters indicating a recent submission
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasParam = urlParams.has('ts') || urlParams.has('refresh');
+            
+            // Check if user already has a video for today the normal way
             const today = new Date().toDateString();
             const userVideosToday = Array.isArray(videos) 
               ? videos.filter((video: any) => 
@@ -262,7 +269,10 @@ export default function GroupViewPage() {
               : [];
             
             const isRealWaffleDay = group?.waffleDay === new Date().getDay();
-            const hasRecordedToday = userVideosToday.length > 0;
+            
+            // Consider a recording as done either if there are videos in the API response
+            // OR if we've just been redirected from the recording page with a timestamp parameter
+            const hasRecordedToday = userVideosToday.length > 0 || hasParam;
             
             // Show different UI based on whether user has recorded today
             if (isRealWaffleDay) {
@@ -389,7 +399,20 @@ export default function GroupViewPage() {
                           <p className="text-xs text-muted-foreground">
                             <span className="capitalize">{member.role}</span>
                             <span className="ml-2 text-primary">
-                              • {memberVideos.length > 0 ? `${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available` : 'No videos yet'}
+                              {(() => {
+                                // Check for URL parameters indicating a recent submission
+                                const urlParams = new URLSearchParams(window.location.search);
+                                const hasParam = urlParams.has('ts') || urlParams.has('refresh');
+                                
+                                // If this is the current user and they just recorded (URL has params)
+                                if (isCurrentUser && hasParam && memberVideos.length === 0) {
+                                  return '• Video processing';
+                                } else if (memberVideos.length > 0) {
+                                  return `• ${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available`;
+                                } else {
+                                  return '• No videos yet';
+                                }
+                              })()}
                             </span>
                           </p>
                         </div>
