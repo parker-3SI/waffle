@@ -376,59 +376,42 @@ export default function GroupViewPage() {
               const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
               const initial = displayName.charAt(0);
               
-              // Check for URL parameters indicating a recent submission (for highlighting user card)
+              // Check for URL parameters indicating a recent submission
               const urlParams = new URLSearchParams(window.location.search);
               const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
               
-              // Only show a normal card for non-videos or processing videos
-              const hideVideoProcessing = isCurrentUser && !hasVideo && hasJustRecorded;
-              
-              // Show user card with video controls only if they have actual videos with URLs
-              // Or if it's the current user but without video controls when processing
-              if (hasVideo || isCurrentUser) {
-                
-                // Don't allow tapping to view videos that are processing
-                if (hideVideoProcessing) {
-                  return (
-                    <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
-                      <div className="flex items-center">
-                        <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                          {initial}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-primary text-lg truncate">
-                            {displayName}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            <span className="capitalize">{member.role}</span>
-                            <span className="ml-2 text-primary">• Recording complete</span>
-                          </p>
-                        </div>
+              // Special case: Just recorded but no video yet
+              if (isCurrentUser && !hasVideo && hasJustRecorded) {
+                return (
+                  <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+                    <div className="flex items-center">
+                      <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                        {initial}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-primary text-lg truncate">{displayName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          <span className="capitalize">{member.role}</span>
+                          <span className="ml-2 text-primary">• Recording complete</span>
+                        </p>
                       </div>
                     </div>
-                  );
-                }
+                  </div>
+                );
+              }
               
+              // Case: Has actual videos to watch
+              if (hasVideo) {
                 return (
                   <div
                     key={member.id}
                     className="block rounded-xl border-2 border-primary waffle-selection cursor-pointer transition-all duration-300 overflow-hidden"
                     onClick={() => {
                       console.log("Selected member videos:", memberVideos);
-                      // Even if there are no videos yet, we'll allow viewing the empty state
                       setSelectedMember({
                         ...member,
                         displayName,
-                        videos: memberVideos.length ? memberVideos : [{
-                          id: 0,
-                          userId: member.userId,
-                          groupId: member.groupId,
-                          promptId: group.currentPromptId,
-                          videoUrl: '',
-                          thumbnailUrl: '', 
-                          postedAt: new Date().toISOString(),
-                          sections: []
-                        }]
+                        videos: memberVideos
                       });
                       setVideoModalOpen(true);
                     }}
@@ -449,20 +432,7 @@ export default function GroupViewPage() {
                           <p className="text-xs text-muted-foreground">
                             <span className="capitalize">{member.role}</span>
                             <span className="ml-2 text-primary">
-                              {(() => {
-                                // Check for URL parameters indicating a recent submission
-                                const urlParams = new URLSearchParams(window.location.search);
-                                const hasParam = urlParams.has('ts') || urlParams.has('refresh');
-                                
-                                // If this is the current user and they just recorded (URL has params)
-                                if (isCurrentUser && hasParam && (!memberVideos || memberVideos.length === 0)) {
-                                  return '• Recent upload';
-                                } else if (memberVideos && memberVideos.length > 0) {
-                                  return `• ${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available`;
-                                } else {
-                                  return '• No videos yet';
-                                }
-                              })()}
+                              • {memberVideos.length} video{memberVideos.length > 1 ? 's' : ''} available
                             </span>
                           </p>
                         </div>
@@ -478,26 +448,27 @@ export default function GroupViewPage() {
                     </div>
                   </div>
                 );
-              } else {
-                return (
-                  <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
-                    <div className="flex items-center">
-                      <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
-                        {initial}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-primary/70 text-lg truncate">
-                          {displayName} {isCurrentUser && '(You)'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          <span className="capitalize">{member.role}</span>
-                          <span className="ml-2 text-muted-foreground">• No video yet</span>
-                        </p>
-                      </div>
+              } 
+              
+              // Default case: No videos yet
+              return (
+                <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+                  <div className="flex items-center">
+                    <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
+                      {initial}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-primary/70 text-lg truncate">
+                        {displayName} {isCurrentUser && '(You)'}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        <span className="capitalize">{member.role}</span>
+                        <span className="ml-2 text-muted-foreground">• No video yet</span>
+                      </p>
                     </div>
                   </div>
-                );
-              }
+                </div>
+              );
             });
           })()}
         </div>
