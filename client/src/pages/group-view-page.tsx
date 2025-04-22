@@ -72,7 +72,7 @@ export default function GroupViewPage() {
   // No longer using test videos
 
   // Fetch group videos
-  const { data: fetchedVideos, error: videoError, refetch: refetchVideos } = useQuery({
+  const { data: fetchedVideos, error: videoError, refetch: refetchVideos } = useQuery<any[] | null>({
     queryKey: [`/api/groups/${id}/videos`],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!id && !!user, // Only run when we have both ID and user
@@ -99,7 +99,7 @@ export default function GroupViewPage() {
   ] : [];
   
   // Use videos from the API if available, otherwise use simulated videos when we've just recorded
-  const videos = (fetchedVideos && fetchedVideos.length > 0) ? fetchedVideos : 
+  const videos = (fetchedVideos && Array.isArray(fetchedVideos) && fetchedVideos.length > 0) ? fetchedVideos : 
                  hasJustRecorded ? simulatedVideos : [];
     
   // Log API errors for videos
@@ -380,8 +380,35 @@ export default function GroupViewPage() {
               const urlParams = new URLSearchParams(window.location.search);
               const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
               
-              // Show user card if they have videos OR if they are current user OR if they just recorded a video
+              // Only show a normal card for non-videos or processing videos
+              const hideVideoProcessing = isCurrentUser && !hasVideo && hasJustRecorded;
+              
+              // Show user card with video controls only if they have actual videos with URLs
+              // Or if it's the current user but without video controls when processing
               if (hasVideo || isCurrentUser) {
+                
+                // Don't allow tapping to view videos that are processing
+                if (hideVideoProcessing) {
+                  return (
+                    <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
+                      <div className="flex items-center">
+                        <div className="h-12 w-12 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
+                          {initial}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-primary text-lg truncate">
+                            {displayName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            <span className="capitalize">{member.role}</span>
+                            <span className="ml-2 text-primary">• Recording complete</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+              
                 return (
                   <div
                     key={member.id}
@@ -428,9 +455,9 @@ export default function GroupViewPage() {
                                 const hasParam = urlParams.has('ts') || urlParams.has('refresh');
                                 
                                 // If this is the current user and they just recorded (URL has params)
-                                if (isCurrentUser && hasParam && memberVideos.length === 0) {
-                                  return '• Video processing';
-                                } else if (memberVideos.length > 0) {
+                                if (isCurrentUser && hasParam && (!memberVideos || memberVideos.length === 0)) {
+                                  return '• Recent upload';
+                                } else if (memberVideos && memberVideos.length > 0) {
                                   return `• ${memberVideos.length} video${memberVideos.length > 1 ? 's' : ''} available`;
                                 } else {
                                   return '• No videos yet';
