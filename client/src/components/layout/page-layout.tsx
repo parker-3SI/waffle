@@ -38,10 +38,14 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           
           {/* Center: Waffle Wordmark */}
           <img 
-            src="/images/waffle_wordmark.svg" 
+            src="/images/waffle_wordmark.png" 
             alt="Waffle" 
-            className="h-7"
-            style={{ filter: "drop-shadow(0 0 2px rgba(255, 234, 0, 0.3))" }}
+            className="h-8"
+            style={{ 
+              filter: "drop-shadow(0 0 2px rgba(255, 234, 0, 0.3))",
+              margin: "0 auto",
+              display: "block"
+            }}
           />
           
           {/* Right: Profile Button */}
