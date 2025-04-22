@@ -80,7 +80,17 @@ router.post('/', ensureUser, async (req, res) => {
       currentPromptId
     });
     
-    res.status(201).json(group);
+    // Automatically add the creator as an admin
+    await storage.joinGroup(group.id, req.user!.id, 'admin');
+    
+    // Get the group with members for the response
+    const updatedGroup = await storage.getGroup(group.id);
+    const members = await storage.getGroupMembers(group.id);
+    
+    res.status(201).json({
+      ...updatedGroup,
+      members
+    });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: 'Invalid group data', details: error.errors });
@@ -161,6 +171,47 @@ router.post('/join', ensureUser, async (req, res) => {
     }
     
     console.error('Error joining group:', error);
+    res.status(500).json({ error: 'Failed to join group' });
+  }
+});
+
+// Join a specific group by ID (for direct invitations or when creating a group)
+router.post('/:groupId/join', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    const group = await storage.getGroup(groupId);
+    if (!group) {
+      return res.status(404).json({ error: 'Group not found' });
+    }
+    
+    // Check if already a member
+    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    if (isMember) {
+      // Already a member - let's return success so the flow continues
+      return res.status(200).json({ message: 'Already a member of this group', groupId });
+    }
+    
+    // Get role from request or default to member
+    const schema = z.object({
+      role: z.enum(['admin', 'member']).optional()
+    }).optional();
+    
+    // Default role is 'member' unless specified
+    const { role = 'member' } = schema.parse(req.body) || {};
+    
+    // If group was created by this user, make them an admin
+    const finalRole = group.createdBy === req.user!.id ? 'admin' : role;
+    
+    // Join the group with the appropriate role
+    const member = await storage.joinGroup(groupId, req.user!.id, finalRole);
+    
+    res.status(200).json({ message: 'Successfully joined group', groupId, member });
+  } catch (error) {
+    console.error('Error joining group by ID:', error);
     res.status(500).json({ error: 'Failed to join group' });
   }
 });

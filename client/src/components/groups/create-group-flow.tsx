@@ -184,9 +184,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
   };
 
   // Show prompts section based on prompt mode
-  const shouldShowPromptSelection = () => {
+  function shouldShowPromptSelection() {
     return groupData.promptMode === "single" || groupData.promptMode === "rotate";
-  };
+  }
 
   // Get the text to display for prompt mode
   const getPromptModeText = () => {
@@ -369,7 +369,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Prompt Selection (if applicable) */}
-        {shouldShowPromptSelection() && (
+        {(groupData.promptMode === 'single' || groupData.promptMode === 'rotate') && (
           <div className="space-y-4 mb-6">
             <div>
               <Label className="text-base font-medium">
@@ -387,9 +387,13 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
                 <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground">Loading prompts...</p>
               </div>
+            ) : prompts.length === 0 ? (
+              <div className="text-center py-4">
+                <p className="text-sm text-muted-foreground">No prompts available</p>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 pb-2">
-                {(prompts as Prompt[]).map((prompt: Prompt) => (
+                {prompts.map((prompt) => (
                   <div 
                     key={prompt.id}
                     className={`cursor-pointer border-2 transition-all duration-300 rounded-lg ${
