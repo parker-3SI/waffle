@@ -80,8 +80,27 @@ export default function GroupViewPage() {
     refetchOnWindowFocus: true, // Refetch when window regains focus
   });
   
-  // Use only real videos from the API
-  const videos = fetchedVideos || [];
+  // Check for URL parameters indicating a recent submission
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+  
+  // Create a synthetic video entry if we just recorded but don't have a real entry yet
+  const simulatedVideos = hasJustRecorded ? [
+    {
+      id: 0,
+      userId: user?.id,
+      groupId: parseInt(id as string, 10),
+      promptId: group?.currentPromptId || 1,
+      videoUrl: '',
+      thumbnailUrl: '', 
+      postedAt: new Date().toISOString(),
+      sections: []
+    }
+  ] : [];
+  
+  // Use videos from the API if available, otherwise use simulated videos when we've just recorded
+  const videos = (fetchedVideos && fetchedVideos.length > 0) ? fetchedVideos : 
+                 hasJustRecorded ? simulatedVideos : [];
     
   // Log API errors for videos
   useEffect(() => {
