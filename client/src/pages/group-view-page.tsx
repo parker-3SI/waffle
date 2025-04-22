@@ -69,27 +69,7 @@ export default function GroupViewPage() {
     enabled: !!id // Only run the query if we have an ID
   });
   
-  // Directly use test video data for demonstration
-  const testVideos = [
-    {
-      id: 1,
-      userId: user?.id || 1,
-      groupId: parseInt(id || '0'),
-      promptId: 1,
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-      expiresAt: null,
-      postedAt: new Date().toISOString()
-    },
-    {
-      id: 2,
-      userId: user?.id || 1,
-      groupId: parseInt(id || '0'),
-      promptId: 1,
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-      expiresAt: null,
-      postedAt: new Date().toISOString()
-    }
-  ];
+  // No longer using test videos
 
   // Fetch group videos
   const { data: fetchedVideos, error: videoError } = useQuery({
@@ -98,15 +78,13 @@ export default function GroupViewPage() {
     enabled: !!id && !!user, // Only run when we have both ID and user
   });
   
-  // Always use the test videos for now to ensure we have something to display
-  const videos = videoError || !fetchedVideos || (Array.isArray(fetchedVideos) && fetchedVideos.length === 0) 
-    ? testVideos 
-    : fetchedVideos;
+  // Use only real videos from the API
+  const videos = fetchedVideos || [];
     
-  // Log if we're using test videos due to an error
+  // Log API errors for videos
   useEffect(() => {
     if (videoError) {
-      console.log("Using test videos due to API error:", videoError);
+      console.log("Error fetching videos:", videoError);
     }
   }, [videoError]);
   
