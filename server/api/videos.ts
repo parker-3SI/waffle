@@ -77,12 +77,17 @@ router.get('/groups/:groupId/videos', async (req: Request, res: Response) => {
     const videos = await storage.getGroupVideos(groupId);
     debug('Found', videos.length, 'videos');
     
-    // Hard-coding videos for testing if none are found
-    if (videos.length === 0 && process.env.NODE_ENV !== 'production') {
+    // Respond with actual videos if we have any
+    if (videos.length > 0) {
+      return res.json(videos);
+    }
+    
+    // Only add test videos if no real videos exist
+    if (process.env.NODE_ENV !== 'production') {
       debug('No videos found, adding test videos for development');
       
-      // Get test videos from database (they should be created by test-data.ts)
-      const testVideos = await storage.createVideo({
+      // Create a test video for each member in the group
+      const testVideo = await storage.createVideo({
         userId: req.user.id,
         groupId: groupId,
         promptId: 1,
@@ -90,13 +95,23 @@ router.get('/groups/:groupId/videos', async (req: Request, res: Response) => {
         expiresAt: null
       });
       
-      debug('Created test video for group:', testVideos);
+      // Create a second test video with a different URL
+      const testVideo2 = await storage.createVideo({
+        userId: req.user.id,
+        groupId: groupId, 
+        promptId: 1,
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        expiresAt: null
+      });
       
-      // Return the test video in the response
-      return res.json([testVideos]);
+      debug('Created test videos for group:', testVideo, testVideo2);
+      
+      // Return the test videos in the response
+      return res.json([testVideo, testVideo2]);
     }
     
-    res.json(videos);
+    // If we get here, there are no videos and we're not adding test ones
+    res.json([]);
   } catch (error) {
     console.error('Error fetching group videos:', error);
     res.status(500).json({ error: 'Failed to fetch videos' });

@@ -115,8 +115,15 @@ export default function VideoRecordPage() {
         // Get the test result
         let testResponseData;
         try {
-          testResponseData = await testRes.json();
-          console.log("Test upload result:", testResponseData);
+          const testResText = await testRes.text();
+          console.log("Test response text:", testResText);
+          
+          if (testResText && testResText.trim()) {
+            testResponseData = JSON.parse(testResText);
+            console.log("Test upload result:", testResponseData);
+          } else {
+            console.log("Empty test response");
+          }
         } catch (e) {
           console.error("Error parsing test response:", e);
         }
