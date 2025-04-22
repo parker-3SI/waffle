@@ -357,7 +357,11 @@ export default function GroupViewPage() {
               const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
               const initial = displayName.charAt(0);
               
-              // Show user card if they have videos or if they are current user (but don't use "Just recorded" text unless there are videos)
+              // Check for URL parameters indicating a recent submission (for highlighting user card)
+              const urlParams = new URLSearchParams(window.location.search);
+              const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+              
+              // Show user card if they have videos OR if they are current user OR if they just recorded a video
               if (hasVideo || isCurrentUser) {
                 return (
                   <div

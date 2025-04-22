@@ -36,10 +36,19 @@ export function VideoModal({
     }
   }, [open, initialVideoIndex, videos]);
 
-  // Handle empty videos array
-  // We'll still show the modal but with a message
+  // Handle empty videos array or processing videos
+  // We'll still show the modal but with appropriate messages
+  
+  // Check for URL parameters indicating a recent submission
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+  
   const hasVideos = videos && videos.length > 0 && videos[0].videoUrl;
-  const isEmptyVideo = videos && videos.length > 0 && !videos[0].videoUrl;
+  
+  // Consider a video as empty/processing if:
+  // 1. There's a video entry but it has no videoUrl OR
+  // 2. We just redirected from recording page with timestamp parameters
+  const isEmptyVideo = (videos && videos.length > 0 && !videos[0].videoUrl) || hasJustRecorded;
   
   const currentVideo = videos[currentIndex];
   
@@ -59,6 +68,10 @@ export function VideoModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-lg bg-black border-primary/20" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
+        <DialogHeader className="sr-only">
+          <DialogTitle>Video Playback</DialogTitle>
+          <DialogDescription>Watch videos shared in your group</DialogDescription>
+        </DialogHeader>
         <div className="relative">
           {/* Close Button */}
           <DialogClose className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70">
