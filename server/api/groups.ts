@@ -315,4 +315,71 @@ router.patch('/:groupId/privacy', ensureUser, async (req, res) => {
   }
 });
 
+// Leave a group
+router.delete('/:groupId/leave', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Check if user is a member
+    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    if (!isMember) {
+      return res.status(404).json({ error: 'You are not a member of this group' });
+    }
+    
+    // Check if user is the only admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (isAdmin) {
+      const members = await storage.getGroupMembers(groupId);
+      const adminCount = members.filter(m => m.role === 'admin').length;
+      
+      if (adminCount === 1 && members.length > 1) {
+        return res.status(400).json({ 
+          error: 'You are the only admin. Please assign another admin before leaving the group.'
+        });
+      }
+    }
+    
+    // Leave the group
+    await storage.leaveGroup(groupId, req.user!.id);
+    
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Error leaving group:', error);
+    res.status(500).json({ error: 'Failed to leave group' });
+  }
+});
+
+// Delete a group (admin only)
+router.delete('/:groupId', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure the group exists
+    const group = await storage.getGroup(groupId);
+    if (!group) {
+      return res.status(404).json({ error: 'Group not found' });
+    }
+    
+    // Ensure user is an admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Only group admins can delete groups' });
+    }
+    
+    // Delete the group
+    await storage.deleteGroup(groupId);
+    
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Error deleting group:', error);
+    res.status(500).json({ error: 'Failed to delete group' });
+  }
+});
+
 export default router;

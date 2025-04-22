@@ -213,6 +213,16 @@ export class DatabaseStorage implements IStorage {
     return member;
   }
 
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    await db.delete(groupMembers)
+      .where(
+        and(
+          eq(groupMembers.groupId, groupId),
+          eq(groupMembers.userId, userId)
+        )
+      );
+  }
+
   async getGroupMembers(groupId: number): Promise<GroupMember[]> {
     return await db.select().from(groupMembers).where(eq(groupMembers.groupId, groupId));
   }
