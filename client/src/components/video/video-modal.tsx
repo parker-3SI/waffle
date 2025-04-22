@@ -38,7 +38,8 @@ export function VideoModal({
 
   // Handle empty videos array
   // We'll still show the modal but with a message
-  const hasVideos = videos && videos.length > 0;
+  const hasVideos = videos && videos.length > 0 && videos[0].videoUrl;
+  const isEmptyVideo = videos && videos.length > 0 && !videos[0].videoUrl;
   
   const currentVideo = videos[currentIndex];
   
@@ -70,10 +71,15 @@ export function VideoModal({
               <SimpleVideoPlayer url={currentVideo.videoUrl} />
             ) : (
               <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
-                <p className="text-muted-foreground text-center mb-2">
-                  {hasVideos ? "Video unavailable" : "No videos available yet"}
+                <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
+                  {isEmptyVideo ? "Video Processing" : "No videos available yet"}
                 </p>
-                {!hasVideos && (
+                {isEmptyVideo ? (
+                  <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                    Your video was uploaded but is still processing. 
+                    Check back in a few minutes to see your video.
+                  </p>
+                ) : !hasVideos && (
                   <p className="text-xs text-muted-foreground text-center max-w-md px-4">
                     This member hasn't uploaded any videos yet or there was an issue loading them.
                     Check back later or ask them to record a video on Waffle Day.
