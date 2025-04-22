@@ -72,10 +72,12 @@ export default function GroupViewPage() {
   // No longer using test videos
 
   // Fetch group videos
-  const { data: fetchedVideos, error: videoError } = useQuery({
+  const { data: fetchedVideos, error: videoError, refetch: refetchVideos } = useQuery({
     queryKey: [`/api/groups/${id}/videos`],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!id && !!user, // Only run when we have both ID and user
+    staleTime: 0, // Always consider data stale, force refetch
+    refetchOnWindowFocus: true, // Refetch when window regains focus
   });
   
   // Use only real videos from the API
