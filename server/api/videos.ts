@@ -79,10 +79,10 @@ const videoUpload = upload.fields([
   { name: 'sections', maxCount: 10 } // Allow up to 10 section videos
 ]);
 
-// FIXED: Route removed due to conflict with group endpoints
+// Get videos for a specific group (moved to groups.ts)
 
 // Get a specific video
-router.get('/videos/:videoId', async (req: Request, res: Response) => {
+router.get('/:videoId', async (req: Request, res: Response) => {
   try {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ error: 'Not authenticated' });
@@ -110,7 +110,7 @@ router.get('/videos/:videoId', async (req: Request, res: Response) => {
 });
 
 // Simple test upload endpoint for debugging
-router.post('/videos/test', videoUpload, async (req: Request, res: Response) => {
+router.post('/test', videoUpload, async (req: Request, res: Response) => {
   try {
     debug('Test upload endpoint called');
     
@@ -181,7 +181,7 @@ router.post('/videos/test', videoUpload, async (req: Request, res: Response) => 
 });
 
 // Upload a new video
-router.post('/videos', videoUpload, async (req: Request, res: Response) => {
+router.post('/', videoUpload, async (req: Request, res: Response) => {
   try {
     debug('Video upload request received');
     

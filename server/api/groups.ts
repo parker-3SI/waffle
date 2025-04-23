@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { storage } from '../storage';
 import { insertGroupSchema } from '@shared/schema';
 
+// Debug helper for group videos logging
+function log(...args: any[]) {
+  console.log("[Group API]", ...args);
+}
+
 const router = express.Router();
 
 // Middleware to ensure a user is available in dev mode
@@ -280,6 +285,44 @@ router.patch('/:groupId/prompt', ensureUser, async (req, res) => {
     
     console.error('Error updating group prompt:', error);
     res.status(500).json({ error: 'Failed to update group prompt' });
+  }
+});
+
+// Get videos for a specific group
+router.get('/:groupId/videos', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    log('Fetching videos for group ID:', groupId);
+    
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is a member
+    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    if (!isMember) {
+      return res.status(403).json({ error: 'You are not a member of this group' });
+    }
+    
+    // Fetch videos for this group - include all videos regardless of date
+    log('Getting videos for group:', groupId);
+    let videos = await storage.getGroupVideos(groupId);
+    log('Found', videos.length, 'videos for group', groupId);
+    
+    // Add username to each video
+    videos = await Promise.all(videos.map(async (video) => {
+      const user = await storage.getUser(video.userId);
+      return {
+        ...video,
+        username: video.userId === req.user!.id ? 'You' : (user?.username || `User ${video.userId}`)
+      };
+    }));
+    
+    // Return all videos without date filtering
+    return res.json(videos);
+  } catch (error) {
+    console.error('Error fetching group videos:', error);
+    res.status(500).json({ error: 'Failed to fetch videos' });
   }
 });
 
