@@ -9,9 +9,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SimpleVideoPlayer } from "@/components/video/video-player";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, MessageSquare } from "lucide-react";
 import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { formatDistanceToNow } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
+import CommentsSection from "./comments-section";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface VideoModalProps {
   open: boolean;
@@ -92,6 +95,23 @@ export function VideoModal({
     }
   };
 
+  // Fetch prompt data for the current video
+  const { data: promptData } = useQuery({
+    queryKey: ['/api/prompts', currentVideo?.promptId],
+    queryFn: async () => {
+      if (!currentVideo?.promptId) return null;
+      const res = await fetch(`/api/prompts/${currentVideo.promptId}`);
+      if (!res.ok) throw new Error('Failed to fetch prompt');
+      return res.json();
+    },
+    enabled: !!currentVideo?.promptId && !!currentVideo?.id && hasVideos
+  });
+  
+  // Get the prompt sections for comments
+  const promptSections = promptData?.sections || ['Comment'];
+  
+  const [activeTab, setActiveTab] = useState<string>('video');
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-lg bg-black border-primary/20" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
@@ -99,94 +119,126 @@ export function VideoModal({
           <DialogTitle>Video Playback</DialogTitle>
           <DialogDescription>Watch videos shared in your group</DialogDescription>
         </DialogHeader>
-        <div className="relative">
-          {/* Close Button */}
-          <DialogClose className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70">
-            <Icon icon={X} size={18} />
-          </DialogClose>
+        
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="w-full rounded-none border-b bg-background flex justify-center">
+            <TabsTrigger value="video" className="rounded-none data-[state=active]:bg-background">
+              Video
+            </TabsTrigger>
+            <TabsTrigger value="comments" className="rounded-none data-[state=active]:bg-background" disabled={!hasVideos || !currentVideo?.id}>
+              <MessageSquare className="h-4 w-4 mr-2" />
+              Comments
+            </TabsTrigger>
+          </TabsList>
           
-          {/* Video Content */}
-          <div className="w-full">
-            {hasVideos && currentVideo?.videoUrl ? (
-              <SimpleVideoPlayer url={currentVideo.videoUrl} />
-            ) : (
-              <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
-                <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
-                  {isEmptyVideo ? "Video Processing" : "No videos available yet"}
-                </p>
-                {isEmptyVideo ? (
-                  <p className="text-xs text-muted-foreground text-center max-w-md px-4">
-                    Your video was uploaded but is still processing. 
-                    Check back in a few minutes to see your video.
-                  </p>
-                ) : !hasVideos && (
-                  <p className="text-xs text-muted-foreground text-center max-w-md px-4">
-                    This member hasn't uploaded any videos yet or there was an issue loading them.
-                    Check back later or ask them to record a video on Waffle Day.
-                  </p>
+          <TabsContent value="video" className="p-0 m-0">
+            <div className="relative">
+              {/* Close Button */}
+              <DialogClose className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70">
+                <Icon icon={X} size={18} />
+              </DialogClose>
+              
+              {/* Video Content */}
+              <div className="w-full">
+                {hasVideos && currentVideo?.videoUrl ? (
+                  <SimpleVideoPlayer url={currentVideo.videoUrl} />
+                ) : (
+                  <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
+                    <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
+                      {isEmptyVideo ? "Video Processing" : "No videos available yet"}
+                    </p>
+                    {isEmptyVideo ? (
+                      <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                        Your video was uploaded but is still processing. 
+                        Check back in a few minutes to see your video.
+                      </p>
+                    ) : !hasVideos && (
+                      <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                        This member hasn't uploaded any videos yet or there was an issue loading them.
+                        Check back later or ask them to record a video on Waffle Day.
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-          
-          {/* Navigation Controls - Only show if there are multiple videos */}
-          {processedVideos.length > 1 && (
-            <>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="absolute left-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
-                onClick={goToPrevious}
-              >
-                <Icon icon={ChevronLeft} size={24} />
-              </Button>
               
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
-                onClick={goToNext}
-              >
-                <Icon icon={ChevronRight} size={24} />
-              </Button>
-              
-              <div className="absolute bottom-3 left-0 right-0 flex justify-center">
-                <div className="bg-black/50 px-3 py-1 rounded-full text-xs flex gap-1.5">
-                  {processedVideos.map((_, idx) => (
-                    <div 
-                      key={idx} 
-                      className={`w-2 h-2 rounded-full ${idx === safeIndex ? 'bg-primary' : 'bg-white/30'}`}
-                      style={{ backgroundColor: idx === safeIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
-                      onClick={() => setCurrentIndex(idx)}
-                    ></div>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-        
-        {/* Video Info */}
-        <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-medium" style={{ color: '#FFEA00' }}>
-                {username}'s Video
-              </h3>
-              <p className="text-xs text-muted-foreground">{timeAgo}</p>
+              {/* Navigation Controls - Only show if there are multiple videos */}
+              {processedVideos.length > 1 && (
+                <>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute left-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
+                    onClick={goToPrevious}
+                  >
+                    <Icon icon={ChevronLeft} size={24} />
+                  </Button>
+                  
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
+                    onClick={goToNext}
+                  >
+                    <Icon icon={ChevronRight} size={24} />
+                  </Button>
+                  
+                  <div className="absolute bottom-3 left-0 right-0 flex justify-center">
+                    <div className="bg-black/50 px-3 py-1 rounded-full text-xs flex gap-1.5">
+                      {processedVideos.map((_, idx) => (
+                        <div 
+                          key={idx} 
+                          className={`w-2 h-2 rounded-full ${idx === safeIndex ? 'bg-primary' : 'bg-white/30'}`}
+                          style={{ backgroundColor: idx === safeIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
+                          onClick={() => setCurrentIndex(idx)}
+                        ></div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
             
-            {processedVideos.length > 1 && (
-              <div className="text-xs text-muted-foreground">
-                Video {safeIndex + 1} of {processedVideos.length}
+            {/* Video Info */}
+            <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-medium" style={{ color: '#FFEA00' }}>
+                    {username}'s Video
+                  </h3>
+                  <p className="text-xs text-muted-foreground">{timeAgo}</p>
+                </div>
+                
+                {processedVideos.length > 1 && (
+                  <div className="text-xs text-muted-foreground">
+                    Video {safeIndex + 1} of {processedVideos.length}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+              
+              {currentVideo?.description && (
+                <p className="mt-2 text-sm">{currentVideo.description}</p>
+              )}
+              
+              {/* Show prompt info */}
+              {promptData && (
+                <div className="mt-2 pt-2 border-t border-border">
+                  <h4 className="text-xs font-medium text-muted-foreground">Prompt: {promptData.name}</h4>
+                </div>
+              )}
+            </div>
+          </TabsContent>
           
-          {currentVideo?.description && (
-            <p className="mt-2 text-sm">{currentVideo.description}</p>
-          )}
-        </div>
+          <TabsContent value="comments" className="pt-0 px-0 m-0 max-h-[70vh] overflow-auto">
+            {currentVideo?.id && (
+              <CommentsSection 
+                videoId={currentVideo.id} 
+                sections={promptSections}
+                username={username}
+              />
+            )}
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );
