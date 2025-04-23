@@ -257,7 +257,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                           </div>
                           <div className="flex-1">
                             <div className="bg-muted rounded-lg p-1.5">
-                              <div className="font-medium text-xs" style={{ color: '#FFEA00' }}>{comment.username || "User"}</div>
+                              <div className="font-medium text-xs" style={{ color: '#FFEA00' }}>User</div>
                               <div className="text-xs">{comment.text}</div>
                             </div>
                             <div className="flex text-[10px] text-muted-foreground mt-0.5 items-center">
