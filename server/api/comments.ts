@@ -42,10 +42,15 @@ router.get('/videos/:videoId/comments', async (req: Request, res: Response) => {
       const likes = await storage.getCommentLikes(comment.id);
       const isLiked = await storage.isCommentLiked(comment.id, req.user.id);
       
+      // Get the username of the commenter
+      const commenter = comment.userId ? await storage.getUser(comment.userId) : null;
+      const username = commenter ? commenter.username : "Unknown User";
+      
       return {
         ...comment,
         likesCount: likes.length,
-        isLiked
+        isLiked,
+        username: username
       };
     }));
     
@@ -111,13 +116,15 @@ router.post('/videos/:videoId/comments', async (req: Request, res: Response) => 
       userId: req.user.id
     });
     
-    // Return the created comment with likes info
+    // Return the created comment with likes info and username
     const likes = await storage.getCommentLikes(comment.id);
+    const commenter = await storage.getUser(req.user.id);
     
     res.status(201).json({
       ...comment,
       likesCount: likes.length,
-      isLiked: false
+      isLiked: false,
+      username: commenter ? commenter.username : "Unknown User"
     });
   } catch (error) {
     console.error('Error creating comment:', error);
