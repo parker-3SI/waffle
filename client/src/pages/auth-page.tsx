@@ -26,10 +26,16 @@ export default function AuthPage() {
         <div className="w-full h-full p-12 flex items-center justify-center">
           <div className="text-white max-w-xl text-center">
             <div className="flex flex-col items-center gap-4 mb-6">
-              <div className="w-24 h-24 rounded-full flex items-center justify-center bg-[#FFEA00] mb-3">
-                <span className="text-black text-3xl font-bold">W</span>
-              </div>
-              <h1 className="text-4xl font-bold" style={{ color: '#FFEA00' }}>Weekly Waffle</h1>
+              <img 
+                src="/images/waffle-logo.svg" 
+                alt="Waffle Logo" 
+                className="w-24 h-24 mb-3"
+              />
+              <img 
+                src="/images/waffle-wordmark.svg" 
+                alt="Weekly Waffle" 
+                className="h-12 w-auto"
+              />
             </div>
             <p className="text-lg opacity-90">
               Share your weekly life updates with friends through short videos. 
@@ -43,12 +49,18 @@ export default function AuthPage() {
       <div className="flex-1 flex flex-col items-center justify-center p-4">
         {/* Mobile-only welcome text */}
         <div className="lg:hidden text-center mb-8">
-          <div className="flex justify-center mb-3">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center bg-[#FFEA00] mb-1">
-              <span className="text-black text-xl font-bold">W</span>
-            </div>
+          <div className="flex flex-col items-center gap-2 mb-2">
+            <img 
+              src="/images/waffle-logo.svg" 
+              alt="Waffle Logo" 
+              className="w-16 h-16 mb-1"
+            />
+            <img 
+              src="/images/waffle-wordmark.svg" 
+              alt="Weekly Waffle" 
+              className="h-8 w-auto"
+            />
           </div>
-          <h1 className="text-2xl font-bold mb-2" style={{ color: '#FFEA00' }}>Weekly Waffle</h1>
           <p className="text-sm text-muted-foreground">Share your weekly updates with friends</p>
         </div>
 
