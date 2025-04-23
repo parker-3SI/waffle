@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
@@ -6,6 +6,7 @@ import { Loader2, Video as VideoIcon, AlertTriangle } from "lucide-react";
 import { useQuery } from '@tanstack/react-query';
 import CommentForm from './comment-form';
 import CommentItem from './comment-item';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface SimpleVideoLayoutProps {
   video: any;
@@ -25,11 +26,14 @@ interface Comment {
 export default function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeVideoSectionIndex, setActiveVideoSectionIndex] = useState<number | null>(null);
+  const isMobile = useIsMobile();
   
   const postedDate = video.postedAt ? new Date(video.postedAt) : new Date();
   const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
   
   const isProcessing = video.processing || !video.videoUrl;
+  
+  console.log("Video prompt sections:", video.prompt?.sections);
   
   // Fetch comments for this video
   const { data: allComments = [] } = useQuery<Comment[]>({
@@ -71,7 +75,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   }
   
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${isMobile ? 'pb-20' : ''}`}>
       <Card className="overflow-hidden waffle-card shadow-md">
         <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
           <Avatar className="h-7 w-7 waffle-avatar"
@@ -114,19 +118,41 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                 controls 
                 className="w-full h-full object-contain bg-black"
                 poster="/placeholder-video.jpg"
+                playsInline // Better for iOS
+                controlsList="nodownload" // Prevent downloads on supported browsers
                 onError={() => console.error("Video playback error")}
+                // Mobile-friendly attributes
+                webkit-playsinline="true"
+                preload="metadata"
               />
             )}
           </div>
         </CardContent>
       </Card>
       
+      {/* Section divider header - helps clarify that there are multiple sections */}
+      {video.prompt?.name && (
+        <div className="py-2 px-4 bg-primary/10 rounded-lg my-4">
+          <h2 className="font-bold text-center" style={{ color: '#FFEA00' }}>
+            {video.prompt.name} Video Sections
+          </h2>
+          <p className="text-xs text-center mt-1 text-muted-foreground">
+            Scroll down to view all sections and comments
+          </p>
+        </div>
+      )}
+      
       {/* Sections with comments */}
-      {video.prompt?.sections && (
+      {video.prompt?.sections && video.prompt.sections.length > 0 ? (
         <div className="space-y-6">
           {video.prompt.sections.map((section: string, index: number) => (
-            <div key={section} className="bg-card rounded-lg p-4 space-y-4">
-              <h3 className="text-lg font-semibold">{section}</h3>
+            <div key={section} 
+              className="bg-card rounded-lg p-4 space-y-4 border-2" 
+              style={{ borderColor: 'rgba(255, 234, 0, 0.3)' }}
+            >
+              <h3 className="text-lg font-semibold py-2 border-b mb-3" style={{ borderColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00' }}>
+                Section {index + 1}: {section}
+              </h3>
               
               {/* Comments for this section */}
               <div className="space-y-4">
@@ -153,6 +179,10 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
               </div>
             </div>
           ))}
+        </div>
+      ) : (
+        <div className="text-center p-4 bg-card rounded-lg text-muted-foreground">
+          No sections found for this video prompt
         </div>
       )}
     </div>

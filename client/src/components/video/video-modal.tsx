@@ -120,7 +120,7 @@ export function VideoModal({
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl p-0 overflow-hidden rounded-lg bg-black border-primary/20 max-h-[90vh]" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
+      <DialogContent className="max-w-3xl w-[95vw] p-0 overflow-hidden rounded-lg bg-black border-primary/20 max-h-[90vh]" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
         <DialogHeader className="sr-only">
           <DialogTitle>Video Playback</DialogTitle>
           <DialogDescription>Watch videos shared in your group</DialogDescription>
