@@ -136,6 +136,9 @@ export default function GroupViewPage() {
     setTabFromURL(urlParams.get('tab'));
   }, [location]);
   
+  // Track both if today is waffle day and if user has already recorded
+  const [hasUserRecordedToday, setHasUserRecordedToday] = useState(false);
+  
   // Determine if today is waffle day for this group
   useEffect(() => {
     if (group) {
@@ -148,6 +151,7 @@ export default function GroupViewPage() {
       console.log("Today:", today, "Group Waffle Day:", groupWaffleDay);
       
       // Set isWaffleDay to true if today matches the group's waffle day
+      // According to requirements, this should be independent of whether user has recorded
       setIsWaffleDay(today === groupWaffleDay);
       
       // Check if user has already submitted a video today
@@ -156,9 +160,8 @@ export default function GroupViewPage() {
         new Date(video.postedAt).toDateString() === new Date().toDateString()
       );
       
-      // Store whether user already has a video today separately
-      // This allows us to show the button only if it's waffle day AND user hasn't recorded
-      setIsWaffleDay(today === groupWaffleDay && !userHasVideoToday);
+      // Update recording status separately from waffle day status
+      setHasUserRecordedToday(userHasVideoToday);
     }
   }, [group, videos, user]);
 
@@ -367,30 +370,13 @@ export default function GroupViewPage() {
           
           {/* Record Video Button or Already Recorded Message */}
           {(() => {
-            // WORKAROUND for API inconsistency: Since our video API may not be working properly yet,
-            // let's implement a separate way to track if the user recorded a video today
+            // Check if today is the waffle day for this group
+            const isRealWaffleDay = isWaffleDay;
             
-            // Check for URL parameters indicating a recent submission
-            const urlParams = new URLSearchParams(window.location.search);
-            const hasParam = urlParams.has('ts') || urlParams.has('refresh');
-            
-            // Check if user already has a video for today the normal way
-            const today = new Date().toDateString();
-            const userVideosToday = Array.isArray(videos) 
-              ? videos.filter((video: any) => 
-                  video.userId === user?.id && 
-                  new Date(video.postedAt).toDateString() === today)
-              : [];
-            
-            const isRealWaffleDay = group?.waffleDay === new Date().getDay();
-            
-            // Consider a recording as done either if there are videos in the API response
-            // OR if we've just been redirected from the recording page with a timestamp parameter
-            const hasRecordedToday = userVideosToday.length > 0 || hasParam;
-            
-            // Show different UI based on whether user has recorded today
+            // Show different UI based on whether user has recorded today and if it's waffle day
             if (isRealWaffleDay) {
-              if (!hasRecordedToday) {
+              if (!hasUserRecordedToday) {
+                // If it's waffle day and user hasn't recorded yet, show record button
                 return (
                   <Button 
                     className="w-full py-5 mb-2 bg-primary text-black hover:bg-primary/90 border-2 border-primary
@@ -398,7 +384,6 @@ export default function GroupViewPage() {
                     style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
                     onClick={(e) => {
                       e.preventDefault(); // Prevent default behavior
-                      console.log("Record button clicked, navigating to:", `/group/${id}/record`);
                       
                       // Use a timeout to ensure the navigation happens after event handling
                       setTimeout(() => {
@@ -406,29 +391,34 @@ export default function GroupViewPage() {
                       }, 50);
                     }}
                   >
-                    <Icon icon={VideoIcon} size={20} className="mr-2" color="#000" />
+                    <VideoIcon size={20} className="mr-2" style={{ color: '#000000' }} />
                     Record Your Waffle
                   </Button>
                 );
               } else {
+                // If it's waffle day but user already recorded, show completed message with checkmark
                 return (
-                  <div className="w-full mb-2 p-4 border-2 border-dashed border-primary/30 rounded-xl text-center">
-                    <p className="text-primary text-sm font-medium">You've already recorded your waffle today!</p>
-                    <p className="text-xs text-muted-foreground mt-1">Check back next week on Waffle Day</p>
+                  <div className="w-full mb-2 p-4 border-2 border-primary/30 rounded-xl text-center bg-primary/5">
+                    <div className="flex justify-center mb-1">
+                      <Check size={20} className="text-primary" style={{ color: '#FFEA00' }} />
+                    </div>
+                    <p className="text-primary text-sm font-medium">You've recorded your waffle for today!</p>
+                    <p className="text-xs text-muted-foreground mt-1">Your waffle is available to view until the end of today</p>
                   </div>
                 );
               }
             } else {
+              // If it's not waffle day, show that information
               return (
                 <div className="w-full mb-2 p-4 border-2 border-dashed border-primary/30 rounded-xl text-center">
                   <p className="text-primary text-sm font-medium">Today is not Waffle Day</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Come back on {group?.waffleDay === 0 ? 'Sunday' : 
-                               group?.waffleDay === 1 ? 'Monday' : 
-                               group?.waffleDay === 2 ? 'Tuesday' : 
-                               group?.waffleDay === 3 ? 'Wednesday' : 
-                               group?.waffleDay === 4 ? 'Thursday' : 
-                               group?.waffleDay === 5 ? 'Friday' : 'Saturday'}
+                             group?.waffleDay === 1 ? 'Monday' : 
+                             group?.waffleDay === 2 ? 'Tuesday' : 
+                             group?.waffleDay === 3 ? 'Wednesday' : 
+                             group?.waffleDay === 4 ? 'Thursday' : 
+                             group?.waffleDay === 5 ? 'Friday' : 'Saturday'}
                   </p>
                 </div>
               );
