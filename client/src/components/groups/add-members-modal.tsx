@@ -92,11 +92,11 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg">
+        <DialogHeader className="text-center">
+          <DialogTitle className="flex items-center justify-center gap-2 text-lg">
             <Users size={18} /> Add Members
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-center">
             Select users you want to add to this group
           </DialogDescription>
         </DialogHeader>
@@ -110,7 +110,7 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
           </div>
         ) : availableUsers.length === 0 ? (
           <div className="text-center py-10">
-            <p className="text-muted-foreground">No available users to add</p>
+            <p className="text-muted-foreground text-center font-medium">No available users to add</p>
           </div>
         ) : (
           <>
@@ -119,7 +119,7 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
                 {availableUsers.map((user) => (
                   <Card
                     key={user.id}
-                    className={`flex items-center p-3 cursor-pointer transition-colors ${
+                    className={`flex items-center justify-center p-3 cursor-pointer transition-colors ${
                       selectedUsers.includes(user.id)
                         ? "bg-primary/10 border-primary"
                         : ""
@@ -136,31 +136,33 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
                         {user.username[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="flex-1 text-sm font-medium">
+                    <span className="text-sm font-medium text-center">
                       {user.username}
                     </span>
                     {selectedUsers.includes(user.id) && (
-                      <Check size={16} className="text-primary" />
+                      <Check size={16} className="ml-3 text-primary" />
                     )}
                   </Card>
                 ))}
               </div>
             </ScrollArea>
 
-            <div className="flex justify-between items-center mt-4 pt-4 border-t">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onClose}
-                className="gap-1"
-              >
-                <X size={14} /> Cancel
-              </Button>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">
-                  {selectedUsers.length} selected
+            <div className="flex flex-col justify-center items-center mt-4 pt-4 border-t space-y-3">
+              <div className="text-center">
+                <span className="text-sm text-muted-foreground">
+                  {selectedUsers.length} users selected
                 </span>
+              </div>
+              <div className="flex justify-center gap-4 w-full">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onClose}
+                  className="gap-1"
+                >
+                  <X size={14} /> Cancel
+                </Button>
                 <Button
                   type="button"
                   size="sm"

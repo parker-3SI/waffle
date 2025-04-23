@@ -471,8 +471,11 @@ router.get('/:groupId/available-users', ensureUser, async (req, res) => {
     const groupMembers = await storage.getGroupMembers(groupId);
     const memberUserIds = groupMembers.map(member => member.userId);
     
-    // Filter out users who are already members
+    // Filter out users who are already members and don't include current user
     const availableUsers = allUsers
+      // First, filter out the current user
+      .filter((user: User) => user.id !== req.user?.id)
+      // Then, filter out existing group members
       .filter((user: User) => !memberUserIds.includes(user.id))
       .map((user: User) => ({
         id: user.id,
