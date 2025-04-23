@@ -284,14 +284,29 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
 
 // Simple video player for basic use cases
 export function SimpleVideoPlayer({ url }: { url: string }) {
+  // Safety check to handle empty or malformed URLs
+  const videoUrl = url && url.startsWith('/') 
+    ? `http://localhost:5000${url}` // For local development
+    : url;
+  
   return (
-    <div className="aspect-video w-full rounded-md overflow-hidden">
-      <video
-        src={url}
-        controls
-        className="w-full h-full object-cover"
-        playsInline
-      />
+    <div className="aspect-video w-full rounded-md overflow-hidden bg-black/40">
+      {videoUrl ? (
+        <video
+          src={videoUrl}
+          controls
+          className="w-full h-full object-cover"
+          playsInline
+          onError={(e) => {
+            console.log("Error loading video:", e);
+            // Don't show error toasts to user, just log for debugging
+          }}
+        />
+      ) : (
+        <div className="flex items-center justify-center w-full h-full text-gray-400 text-sm">
+          Video unavailable
+        </div>
+      )}
     </div>
   );
 }
