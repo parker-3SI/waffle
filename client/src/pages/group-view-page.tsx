@@ -18,11 +18,19 @@ import { VideoModal } from "@/components/video/video-modal";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
+import type { Group, GroupMember, Prompt, Video as VideoType } from "@shared/schema";
+
+// Type for the group data returned from the API
+interface GroupResponse extends Group {
+  currentPrompt?: Prompt;
+  members?: GroupMember[];
+  isAdmin?: boolean;
+}
 import { 
   ArrowLeft, 
   Users, 
   Settings, 
-  Video, 
+  Video as VideoIcon, 
   Share2, 
   Lock, 
   Globe, 
@@ -59,7 +67,7 @@ export default function GroupViewPage() {
   const [tabFromURL, setTabFromURL] = useState<string | null>(null);
   
   // Fetch group details
-  const { data: group, isLoading } = useQuery({
+  const { data: group, isLoading } = useQuery<GroupResponse>({
     queryKey: ['/api/groups', id],
     queryFn: getQueryFn({ on401: "throw" }),
     enabled: !!id && !!user // Only run the query if we have an ID and user
@@ -193,26 +201,7 @@ export default function GroupViewPage() {
   const leaveGroupMutation = useMutation({
     mutationFn: async () => {
       try {
-        // Use fetch directly for more control over the response
-        const res = await fetch(`/api/groups/${id}/leave`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!res.ok) {
-          let errorMessage = "Failed to leave group";
-          try {
-            const errorData = await res.json();
-            errorMessage = errorData.error || errorMessage;
-          } catch (e) {
-            // If we can't parse JSON, use the status text
-            errorMessage = res.statusText || errorMessage;
-          }
-          throw new Error(errorMessage);
-        }
-        
+        const res = await apiRequest("DELETE", `/api/groups/${id}/leave`);
         return await res.json();
       } catch (error) {
         console.error("Leave group error:", error);
@@ -248,26 +237,7 @@ export default function GroupViewPage() {
   const deleteGroupMutation = useMutation({
     mutationFn: async () => {
       try {
-        // Use fetch directly for more control over the response
-        const res = await fetch(`/api/groups/${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!res.ok) {
-          let errorMessage = "Failed to delete group";
-          try {
-            const errorData = await res.json();
-            errorMessage = errorData.error || errorMessage;
-          } catch (e) {
-            // If we can't parse JSON, use the status text
-            errorMessage = res.statusText || errorMessage;
-          }
-          throw new Error(errorMessage);
-        }
-        
+        const res = await apiRequest("DELETE", `/api/groups/${id}`);
         return await res.json();
       } catch (error) {
         console.error("Delete group error:", error);
