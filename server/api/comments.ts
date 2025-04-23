@@ -21,6 +21,9 @@ router.get('/videos/:videoId/comments', async (req: Request, res: Response) => {
     }
     
     // Check if the user is a member of the group that owns this video
+    if (video.groupId === null) {
+      return res.status(400).json({ error: 'Video is not associated with a group' });
+    }
     const isGroupMember = await storage.isGroupMember(video.groupId, req.user.id);
     if (!isGroupMember) {
       return res.status(403).json({ error: 'Not authorized to access this video' });
@@ -83,12 +86,18 @@ router.post('/videos/:videoId/comments', async (req: Request, res: Response) => 
     }
     
     // Check if the user is a member of the group that owns this video
+    if (video.groupId === null) {
+      return res.status(400).json({ error: 'Video is not associated with a group' });
+    }
     const isGroupMember = await storage.isGroupMember(video.groupId, req.user.id);
     if (!isGroupMember) {
       return res.status(403).json({ error: 'Not authorized to comment on this video' });
     }
     
     // Ensure the section exists in the prompt
+    if (video.promptId === null) {
+      return res.status(400).json({ error: 'Video is not associated with a prompt' });
+    }
     const prompt = await storage.getPrompt(video.promptId);
     if (!prompt || !prompt.sections.includes(req.body.section)) {
       return res.status(400).json({ error: 'Invalid section' });

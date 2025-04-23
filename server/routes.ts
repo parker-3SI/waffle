@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import groupsRouter from "./api/groups";
 import videosRouter from "./api/videos";
 import promptsRouter from "./api/prompts";
+import commentsRouter from "./api/comments";
 import { WebSocketServer } from "ws";
 
 // Development mock user
@@ -39,6 +40,7 @@ export function registerRoutes(app: Express): Server {
   app.use("/api/groups", groupsRouter);
   app.use("/api/videos", videosRouter);
   app.use("/api/prompts", promptsRouter);
+  app.use("/api", commentsRouter);
 
   // Create HTTP server
   const httpServer = createServer(app);
