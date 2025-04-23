@@ -54,19 +54,14 @@ export default function ProfilePage() {
     updateNotifications
   } = useSettings();
   
-  // Handle logout
-  const handleLogout = async () => {
-    try {
-      await logoutMutation.mutateAsync();
-      // Clear all queries from cache
-      queryClient.clear();
-      toast({ title: "Logged out successfully" });
-    } catch (error) {
-      toast({ 
-        title: "Logout failed", 
-        variant: "destructive" 
-      });
-    }
+  // Handle logout - no confirmation popup
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        // Clear all queries from cache
+        queryClient.clear();
+      }
+    });
   };
 
   return (
@@ -95,76 +90,21 @@ export default function ProfilePage() {
           
           {/* Preferences Tab */}
           <TabsContent value="preferences" className="space-y-4 pt-4">
-            {/* Hand Preference Card */}
             <Card className="overflow-hidden">
               <CardHeader className="pb-2 pt-3 px-3">
-                <CardTitle className="text-sm">Hand Preference</CardTitle>
+                <CardTitle className="text-sm">User Preferences</CardTitle>
                 <CardDescription className="text-xs">
-                  Optimize controls for your dominant hand
+                  Personalize your Waffle experience
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pb-3 px-3">
-                <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant={handPreference === 'left' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-1 h-8"
-                    onClick={() => updateHandPreference('left')}
-                  >
-                    <PanelLeft className="h-3 w-3" />
-                    <span className="text-xs">Left</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={handPreference === 'right' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center gap-1 h-8"
-                    onClick={() => updateHandPreference('right')}
-                  >
-                    <PanelRight className="h-3 w-3" />
-                    <span className="text-xs">Right</span>
-                  </Button>
+              <CardContent className="p-8 flex flex-col items-center justify-center text-center">
+                <div className="mb-3 p-3 rounded-full bg-primary/10 inline-block">
+                  <Settings className="h-6 w-6 text-primary" style={{ color: '#FFEA00' }} />
                 </div>
-              </CardContent>
-            </Card>
-            
-            {/* Theme Preference Card */}
-            <Card className="overflow-hidden">
-              <CardHeader className="pb-2 pt-3 px-3">
-                <CardTitle className="text-sm">Theme</CardTitle>
-                <CardDescription className="text-xs">
-                  Choose your preferred color theme
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="px-3 pb-3">
-                <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant={theme === 'light' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center h-8"
-                    onClick={() => updateTheme('light')}
-                  >
-                    <Sun className="h-3 w-3 mr-1" />
-                    <span className="text-xs">Light</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={theme === 'dark' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center h-8"
-                    onClick={() => updateTheme('dark')}
-                  >
-                    <Moon className="h-3 w-3 mr-1" />
-                    <span className="text-xs">Dark</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={theme === 'system' ? 'default' : 'outline'}
-                    className="flex-1 flex items-center justify-center h-8"
-                    onClick={() => updateTheme('system')}
-                  >
-                    <Monitor className="h-3 w-3 mr-1" />
-                    <span className="text-xs">Auto</span>
-                  </Button>
-                </div>
+                <h3 className="text-sm font-bold mb-1" style={{ color: '#FFEA00' }}>Coming Soon</h3>
+                <p className="text-xs text-muted-foreground max-w-[200px]">
+                  User preferences will be available in an upcoming update.
+                </p>
               </CardContent>
             </Card>
           </TabsContent>
@@ -178,47 +118,14 @@ export default function ProfilePage() {
                   Configure how you receive notifications
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3 px-3 pb-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Bell className="h-3 w-3" />
-                    <span className="text-xs font-medium">Enable Notifications</span>
-                  </div>
-                  <Switch 
-                    checked={notificationsEnabled} 
-                    onCheckedChange={(value) => updateNotifications('notificationsEnabled', value)} 
-                  />
+              <CardContent className="p-8 flex flex-col items-center justify-center text-center">
+                <div className="mb-3 p-3 rounded-full bg-primary/10 inline-block">
+                  <Bell className="h-6 w-6 text-primary" style={{ color: '#FFEA00' }} />
                 </div>
-                
-                <Separator className="my-1" />
-                
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5 flex-1 pr-2">
-                    <div className="text-xs font-medium">Waffle Day Reminders</div>
-                    <div className="text-xs text-muted-foreground">
-                      When it's time to post
-                    </div>
-                  </div>
-                  <Switch 
-                    checked={reminderNotifications} 
-                    onCheckedChange={(value) => updateNotifications('reminderNotifications', value)}
-                    disabled={!notificationsEnabled}
-                  />
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5 flex-1 pr-2">
-                    <div className="text-xs font-medium">Comment Notifications</div>
-                    <div className="text-xs text-muted-foreground">
-                      When someone comments
-                    </div>
-                  </div>
-                  <Switch 
-                    checked={commentNotifications} 
-                    onCheckedChange={(value) => updateNotifications('commentNotifications', value)}
-                    disabled={!notificationsEnabled}
-                  />
-                </div>
+                <h3 className="text-sm font-bold mb-1" style={{ color: '#FFEA00' }}>Coming Soon</h3>
+                <p className="text-xs text-muted-foreground max-w-[200px]">
+                  Notification settings will be available in an upcoming update.
+                </p>
               </CardContent>
             </Card>
           </TabsContent>
