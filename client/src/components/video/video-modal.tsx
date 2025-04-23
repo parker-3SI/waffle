@@ -43,14 +43,38 @@ export function VideoModal({
   const urlParams = new URLSearchParams(window.location.search);
   const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
   
-  const hasVideos = videos && videos.length > 0 && videos[0].videoUrl;
+  // Debug logging
+  console.log("Video Modal - Videos array:", videos?.length, "items");
+  if (videos && videos.length > 0) {
+    console.log("First video URL:", videos[0]?.videoUrl);
+  }
+  
+  // Process videos array to ensure URLs are properly formatted
+  const processedVideos = (videos || []).map(video => {
+    if (!video) return null;
+    
+    // Convert relative URLs to absolute for playing videos
+    let videoUrl = video.videoUrl;
+    if (videoUrl && videoUrl.startsWith('/')) {
+      videoUrl = `http://localhost:5000${videoUrl}`;
+    }
+    
+    return {
+      ...video,
+      videoUrl
+    };
+  }).filter(Boolean);
+  
+  const hasVideos = processedVideos.length > 0 && !!processedVideos[0].videoUrl;
   
   // Consider a video as empty/processing if:
   // 1. There's a video entry but it has no videoUrl OR
   // 2. We just redirected from recording page with timestamp parameters
-  const isEmptyVideo = (videos && videos.length > 0 && !videos[0].videoUrl) || hasJustRecorded;
+  const isEmptyVideo = (processedVideos.length > 0 && !processedVideos[0].videoUrl) || hasJustRecorded;
   
-  const currentVideo = videos[currentIndex];
+  // Get the current video based on the index - ensure we don't go out of bounds
+  const safeIndex = Math.min(currentIndex, Math.max(0, processedVideos.length - 1));
+  const currentVideo = processedVideos.length > 0 ? processedVideos[safeIndex] : null;
   
   // Format the posted date
   const postedDate = currentVideo?.postedAt ? new Date(currentVideo.postedAt) : new Date();
@@ -58,11 +82,15 @@ export function VideoModal({
   
   // Navigation functions
   const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev - 1 + videos.length) % videos.length);
+    if (processedVideos.length > 1) {
+      setCurrentIndex((prev) => (prev - 1 + processedVideos.length) % processedVideos.length);
+    }
   };
   
   const goToNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % videos.length);
+    if (processedVideos.length > 1) {
+      setCurrentIndex((prev) => (prev + 1) % processedVideos.length);
+    }
   };
 
   return (
@@ -103,7 +131,7 @@ export function VideoModal({
           </div>
           
           {/* Navigation Controls - Only show if there are multiple videos */}
-          {videos.length > 1 && (
+          {processedVideos.length > 1 && (
             <>
               <Button 
                 variant="ghost" 
@@ -125,11 +153,11 @@ export function VideoModal({
               
               <div className="absolute bottom-3 left-0 right-0 flex justify-center">
                 <div className="bg-black/50 px-3 py-1 rounded-full text-xs flex gap-1.5">
-                  {videos.map((_, idx) => (
+                  {processedVideos.map((_, idx) => (
                     <div 
                       key={idx} 
-                      className={`w-2 h-2 rounded-full ${idx === currentIndex ? 'bg-primary' : 'bg-white/30'}`}
-                      style={{ backgroundColor: idx === currentIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
+                      className={`w-2 h-2 rounded-full ${idx === safeIndex ? 'bg-primary' : 'bg-white/30'}`}
+                      style={{ backgroundColor: idx === safeIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
                       onClick={() => setCurrentIndex(idx)}
                     ></div>
                   ))}
@@ -149,9 +177,9 @@ export function VideoModal({
               <p className="text-xs text-muted-foreground">{timeAgo}</p>
             </div>
             
-            {videos.length > 1 && (
+            {processedVideos.length > 1 && (
               <div className="text-xs text-muted-foreground">
-                Video {currentIndex + 1} of {videos.length}
+                Video {safeIndex + 1} of {processedVideos.length}
               </div>
             )}
           </div>
