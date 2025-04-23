@@ -2,6 +2,7 @@ import express from 'express';
 import { z } from 'zod';
 import { storage } from '../storage';
 import { insertGroupSchema } from '@shared/schema';
+import { User } from '@shared/schema';
 
 // Debug helper for group videos logging
 function log(...args: any[]) {
