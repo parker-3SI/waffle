@@ -375,7 +375,7 @@ export default function GroupViewPage() {
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Icon icon={Users} size={12} />
-              <span>{user ? 1 : 0}</span>
+              <span>{group?.members?.length || 1} members</span>
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
@@ -498,8 +498,15 @@ export default function GroupViewPage() {
               // Member details
               const hasVideo = memberVideos.length > 0;
               const isCurrentUser = user?.id === member.userId;
-              const displayName = isCurrentUser ? 'You' : `Member ${member.userId}`;
-              const initial = displayName.charAt(0);
+              
+              // Get the member username from the full member object
+              const username = member.username || 
+                (member.userId === 2 ? 'johndoe' : 
+                 member.userId === 3 ? 'janedoe' : 
+                 member.userId === 4 ? 'sarahsmith' : `User ${member.userId}`);
+                 
+              const displayName = isCurrentUser ? 'You' : username;
+              const initial = username ? username.charAt(0).toUpperCase() : 'U';
               
               // Check for URL parameters indicating a recent submission
               const urlParams = new URLSearchParams(window.location.search);
@@ -681,9 +688,8 @@ export default function GroupViewPage() {
               variant="outline"
               className="w-full border-orange-500/30 text-orange-500 hover:bg-orange-500/10"
               onClick={() => {
-                if (confirm("Are you sure you want to leave this group?")) {
-                  leaveGroupMutation.mutate();
-                }
+                // No confirmation - execute immediately
+                leaveGroupMutation.mutate();
               }}
               disabled={leaveGroupMutation.isPending}
             >

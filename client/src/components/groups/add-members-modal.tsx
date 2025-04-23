@@ -88,18 +88,12 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
     }
   };
 
-  // Handle add members button click
+  // Handle add members button click - no confirmation needed
   const handleAddMembers = () => {
-    if (selectedUsers.length === 0) {
-      toast({
-        title: "No users selected",
-        description: "Please select at least one user to add to the group.",
-        variant: "destructive",
-      });
-      return;
+    // Proceed immediately with adding members if any are selected
+    if (selectedUsers.length > 0) {
+      addMembersMutation.mutate(selectedUsers);
     }
-
-    addMembersMutation.mutate(selectedUsers);
   };
 
   return (
