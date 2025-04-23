@@ -27,12 +27,12 @@ export default function AuthPage() {
           <div className="text-white max-w-xl text-center">
             <div className="flex flex-col items-center gap-4 mb-6">
               <img 
-                src="/images/waffle-logo.svg" 
+                src="/images/waffle-logo-fixed.svg" 
                 alt="Waffle Logo" 
                 className="w-24 h-24 mb-3"
               />
               <img 
-                src="/images/waffle-wordmark.svg" 
+                src="/images/waffle-wordmark-fixed.svg" 
                 alt="Weekly Waffle" 
                 className="h-12 w-auto"
               />
@@ -51,12 +51,12 @@ export default function AuthPage() {
         <div className="lg:hidden text-center mb-8">
           <div className="flex flex-col items-center gap-2 mb-2">
             <img 
-              src="/images/waffle-logo.svg" 
+              src="/images/waffle-logo-fixed.svg" 
               alt="Waffle Logo" 
               className="w-16 h-16 mb-1"
             />
             <img 
-              src="/images/waffle-wordmark.svg" 
+              src="/images/waffle-wordmark-fixed.svg" 
               alt="Weekly Waffle" 
               className="h-8 w-auto"
             />
