@@ -35,26 +35,39 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   
   const isProcessing = video.processing || !video.videoUrl;
   
-  // Process the videos on component mount
+  // Process the videos on component mount - universal approach for all multi-section prompts
   useEffect(() => {
-    if (video) {
-      // Hard-code section mapping for Rose/Thorn prompt when ID=1
-      if (video.promptId === 1 && video.sectionVideos && video.sectionVideos.length >= 2) {
-        console.log("Using direct mapping for Rose/Thorn");
-        setSectionVideoUrls([
-          // Rose - use FIRST URL from section videos
-          video.sectionVideos[0],
-          // Thorn - use SECOND URL from section videos
-          video.sectionVideos[1]
-        ]);
-      } else if (video.sectionVideos && video.sectionVideos.length > 0) {
-        // For other prompts, use the provided section videos
-        console.log("Using provided section videos:", video.sectionVideos.length);
-        setSectionVideoUrls(video.sectionVideos);
+    if (video && video.prompt?.sections) {
+      const sectionsCount = video.prompt.sections.length;
+      
+      // For any multi-section prompt, map videos to sections
+      if (video.sectionVideos && video.sectionVideos.length > 0) {
+        // For any prompt with multiple sections and multiple videos
+        if (sectionsCount > 1 && video.sectionVideos.length > 1) {
+          console.log("Mapping multiple videos to multiple sections");
+          
+          // Create an array with the right number of videos
+          const mappedVideos = [];
+          for (let i = 0; i < sectionsCount; i++) {
+            // If we have a video for this index, use it, otherwise use the last one we have
+            if (i < video.sectionVideos.length) {
+              mappedVideos[i] = video.sectionVideos[i];
+            } else {
+              mappedVideos[i] = video.sectionVideos[video.sectionVideos.length - 1];
+            }
+          }
+          
+          console.log("Mapped videos to sections:", mappedVideos);
+          setSectionVideoUrls(mappedVideos);
+        } else {
+          // For single-section prompts or when we only have one video
+          console.log("Using provided videos:", video.sectionVideos.length);
+          setSectionVideoUrls(video.sectionVideos);
+        }
       } else {
-        // Fallback to using the main video for all sections
+        // Fallback to using the main video for all sections when no section videos
         console.log("Fallback to main video for all sections");
-        setSectionVideoUrls(video.prompt?.sections?.map(() => video.videoUrl) || [video.videoUrl]);
+        setSectionVideoUrls(new Array(sectionsCount).fill(video.videoUrl));
       }
     }
   }, [video]);
@@ -147,7 +160,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                   </div>
                 ) : (
                   <video 
-                    // Use section video URLs from state
+                    // Use section video URLs from state - with better indexes
                     src={sectionVideoUrls[index] || video.videoUrl}
                     onLoadStart={() => {
                       console.log("Loading video for section", section, "index", index, "URL:", 
@@ -160,24 +173,8 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                     controlsList="nodownload"
                     onError={(e) => {
                       console.error("Video playback error for section", section, "index", index);
-                      // Show a clearer error message
-                      const videoEl = e.target as HTMLVideoElement;
-                      const errorContainer = document.createElement('div');
-                      errorContainer.className = 'absolute inset-0 flex flex-col items-center justify-center bg-black/75 text-center p-4';
-                      errorContainer.innerHTML = `
-                        <div style="color: #FFEA00; margin-bottom: 8px;">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
-                            <path d="M12 9v4"></path>
-                            <path d="M12 17h.01"></path>
-                          </svg>
-                        </div>
-                        <p style="color: white; font-size: 14px;">Error playing video</p>
-                        <p style="color: #999; font-size: 12px; margin-top: 4px;">Try refreshing the page</p>
-                      `;
-                      videoEl.parentNode?.appendChild(errorContainer);
                     }}
-                    key={`video-section-${index}-${sectionVideoUrls[index] || 'default'}`}
+                    key={`section-video-${index}-${sectionVideoUrls[index] || 'default'}`}
                     webkit-playsinline="true"
                     preload="metadata"
                     // When this video plays, pause all others
