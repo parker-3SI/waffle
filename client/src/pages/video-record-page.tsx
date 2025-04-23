@@ -69,7 +69,7 @@ export default function VideoRecordPage() {
       // Add metadata with actual user ID
       const metadataJson = JSON.stringify({
         groupId: parsedId,
-        promptId: group?.currentPromptId,
+        promptId: group?.currentPromptId || activePrompt.id,
         videoUrl: "", // This will be filled in by the server
         userId: user?.id || 0, // Send the actual user ID if available
         expiresAt: null,
@@ -416,8 +416,8 @@ export default function VideoRecordPage() {
     );
   }
   
-  // Error state or invalid data
-  if (!group || !prompt) {
+  // If we don't have a group, show error
+  if (!group) {
     return (
       <PageLayout>
         <div className="fixed inset-0 flex flex-col items-center justify-center bg-black p-4 text-center">
@@ -425,7 +425,7 @@ export default function VideoRecordPage() {
             Could not load recording
           </h2>
           <p className="text-gray-400 mb-8">
-            We couldn't load the recording flow or find the group.
+            We couldn't find the group you're looking for.
           </p>
           <button
             onClick={() => setLocation('/')}
@@ -440,8 +440,20 @@ export default function VideoRecordPage() {
     );
   }
   
+  // If prompt isn't found, use a default Rose/Thorn prompt
+  // This allows groups without a currentPromptId to still record videos
+  const defaultPrompt: Prompt = {
+    id: 1,
+    name: 'Rose/Thorn',
+    sections: ['Rose (something good)', 'Thorn (something challenging)'],
+    createdAt: new Date()
+  };
+  
+  // Use the fetched prompt if available, otherwise use the default
+  const activePrompt = prompt || defaultPrompt;
+  
   // Generate prompt sections data after we have the prompt data
-  const promptSections = getPromptSections(prompt);
+  const promptSections = getPromptSections(activePrompt);
   const currentSection = promptSections[currentSectionIndex];
     
   return (
@@ -465,7 +477,7 @@ export default function VideoRecordPage() {
                  'Preview'}
               </h1>
               <p className="text-[10px] text-gray-400 truncate max-w-[120px]">
-                {group.name} • {prompt.name}
+                {group.name} • {activePrompt.name}
               </p>
             </div>
             <div className="w-8" />
