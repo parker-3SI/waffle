@@ -105,18 +105,28 @@ router.post('/', ensureUser, async (req, res) => {
 router.get('/:groupId', ensureUser, async (req, res) => {
   try {
     const groupId = parseInt(req.params.groupId);
+    console.log(`[Group API] Fetching group with ID: ${groupId}`);
+    
     if (isNaN(groupId)) {
+      console.log(`[Group API] Invalid group ID: ${req.params.groupId}`);
       return res.status(400).json({ error: 'Invalid group ID' });
     }
     
     const group = await storage.getGroup(groupId);
+    console.log(`[Group API] Group found: ${!!group}`, group ? `name: ${group.name}, id: ${group.id}` : 'null');
+    
     if (!group) {
+      console.log(`[Group API] Group not found with ID: ${groupId}`);
       return res.status(404).json({ error: 'Group not found' });
     }
     
     // Check if user is a member
-    const isMember = await storage.isGroupMember(groupId, req.user!.id);
+    const userId = req.user!.id;
+    const isMember = await storage.isGroupMember(groupId, userId);
+    console.log(`[Group API] User ${userId} is member of group ${groupId}: ${isMember}`);
+    
     if (!isMember) {
+      console.log(`[Group API] User ${userId} is not a member of group ${groupId}`);
       return res.status(403).json({ error: 'You are not a member of this group' });
     }
     
@@ -124,17 +134,31 @@ router.get('/:groupId', ensureUser, async (req, res) => {
     let currentPrompt = null;
     if (group.currentPromptId) {
       currentPrompt = await storage.getPrompt(group.currentPromptId);
+      console.log(`[Group API] Current prompt found: ${!!currentPrompt}`, currentPrompt ? currentPrompt.title : 'null');
     }
     
     // Get group members with user info
     const members = await storage.getGroupMembers(groupId);
+    console.log(`[Group API] Group members found: ${members.length}`, members.map(m => `userId: ${m.userId}, role: ${m.role}`));
     
-    res.json({
+    const isAdmin = await storage.isGroupAdmin(groupId, userId);
+    console.log(`[Group API] User ${userId} is admin of group ${groupId}: ${isAdmin}`);
+    
+    const responseData = {
       ...group,
       currentPrompt,
       members,
-      isAdmin: await storage.isGroupAdmin(groupId, req.user!.id),
-    });
+      isAdmin,
+    };
+    
+    console.log(`[Group API] Returning group response:`, JSON.stringify({
+      id: responseData.id,
+      name: responseData.name,
+      membersCount: responseData.members.length,
+      isAdmin: responseData.isAdmin,
+    }));
+    
+    res.json(responseData);
   } catch (error) {
     console.error('Error fetching group:', error);
     res.status(500).json({ error: 'Failed to fetch group' });
