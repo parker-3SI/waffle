@@ -154,14 +154,16 @@ function LoginForm({ onSubmit }: { onSubmit: (data: LoginFormData) => void }) {
                 </FormItem>
               )}
             />
-            <Button 
-              type="submit" 
-              className="w-full" 
-              style={{ backgroundColor: '#FFEA00', color: 'black' }}
-              disabled={form.formState.isSubmitting}
-            >
-              Login
-            </Button>
+            <div className="flex justify-center mt-6">
+              <Button 
+                type="submit" 
+                className="px-10 font-medium"
+                style={{ backgroundColor: '#FFEA00', color: 'black' }}
+                disabled={form.formState.isSubmitting}
+              >
+                Login
+              </Button>
+            </div>
           </form>
         </Form>
       </CardContent>
@@ -238,14 +240,16 @@ function RegisterForm({ onSubmit }: { onSubmit: (data: RegisterFormData) => void
                 </FormItem>
               )}
             />
-            <Button 
-              type="submit" 
-              className="w-full" 
-              style={{ backgroundColor: '#FFEA00', color: 'black' }}
-              disabled={form.formState.isSubmitting}
-            >
-              Register
-            </Button>
+            <div className="flex justify-center mt-6">
+              <Button 
+                type="submit" 
+                className="px-10 font-medium"
+                style={{ backgroundColor: '#FFEA00', color: 'black' }}
+                disabled={form.formState.isSubmitting}
+              >
+                Register
+              </Button>
+            </div>
           </form>
         </Form>
       </CardContent>
