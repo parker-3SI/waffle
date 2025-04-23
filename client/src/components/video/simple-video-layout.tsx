@@ -135,7 +135,18 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                     poster="/placeholder-video.jpg"
                     playsInline
                     controlsList="nodownload"
-                    onError={() => console.error("Video playback error")}
+                    onError={(e) => {
+                      console.error("Video playback error for section", section, "index", index);
+                      // Attempt to reload the video with a different source on error
+                      const videoElement = e.target as HTMLVideoElement;
+                      if (videoElement && video.sectionVideos && video.sectionVideos[0]) {
+                        console.log("Attempting to use fallback video URL");
+                        videoElement.src = video.videoUrl || video.sectionVideos[0];
+                        videoElement.load();
+                      }
+                    }}
+                    key={`video-section-${index}-${video.sectionVideos && video.sectionVideos[index] 
+                      ? video.sectionVideos[index] : video.videoUrl}`}
                     webkit-playsinline="true"
                     preload="metadata"
                     // When this video plays, pause all others

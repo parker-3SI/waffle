@@ -58,11 +58,19 @@ export function VideoModal({
     // Don't modify the URLs - use them as-is
     let videoUrl = video.videoUrl;
     
+    // Add debug info
+    console.log(`Processing video ID ${video.id} with URL: ${video.videoUrl}`);
+    
     return {
       ...video,
       videoUrl
     };
   }).filter(Boolean);
+  
+  // Log all available videos for debugging
+  if (processedVideos.length > 0) {
+    console.log("All available videos:", processedVideos.map(v => ({ id: v.id, url: v.videoUrl })));
+  }
   
   const hasVideos = processedVideos.length > 0 && !!processedVideos[0].videoUrl;
   
@@ -111,25 +119,55 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // Map videos to sections based on their index
-  // In a real app with multiple recorded sections, videos would have section identifiers
+  // Map videos to sections based on their index and timestamp
+  // This works for any prompt that has multiple sections
   const prepareSectionVideos = () => {
-    // If we have exactly the same number of videos as sections, 
-    // we can assume each video corresponds to a section
+    // First, ensure we have videos and sections to map
+    if (!processedVideos.length || !promptSections.length) {
+      console.log("Video section mapping - No videos or sections available");
+      return [];
+    }
+    
+    // If we have exactly the same number of videos as sections
     if (processedVideos.length === promptSections.length) {
       console.log("Video section mapping - Using exact section-to-video mapping");
-      return processedVideos.map(video => video.videoUrl);
+      
+      // Sort videos by postedAt timestamp to ensure proper order
+      const sortedVideos = [...processedVideos].sort((a, b) => {
+        const dateA = new Date(a.postedAt).getTime();
+        const dateB = new Date(b.postedAt).getTime();
+        return dateA - dateB;
+      });
+      
+      console.log("Sorted videos by timestamp:", 
+        sortedVideos.map(v => ({ id: v.id, time: new Date(v.postedAt).toISOString() })));
+      
+      return sortedVideos.map(video => video.videoUrl);
     } 
-    // If we have at least 2 videos and 2 sections (for Rose/Thorn) 
-    else if (processedVideos.length >= 2 && promptSections.length >= 2) {
-      console.log("Video section mapping - Using videos for Rose/Thorn sections");
-      // Use first video for first section, second video for second section
-      return [
-        processedVideos[0].videoUrl,
-        processedVideos[1].videoUrl,
-        ...promptSections.slice(2).map(() => currentVideo?.videoUrl) // Fill any other sections with current video
-      ];
+    // If we have multiple videos but not exactly matching sections
+    else if (processedVideos.length > 1) {
+      console.log("Video section mapping - Multiple videos available");
+      
+      // Sort videos by postedAt timestamp (oldest first)
+      const sortedVideos = [...processedVideos].sort((a, b) => {
+        const dateA = new Date(a.postedAt).getTime();
+        const dateB = new Date(b.postedAt).getTime();
+        return dateA - dateB;
+      });
+      
+      // Map videos to sections (up to available videos)
+      const mappedUrls = promptSections.map((_, index) => {
+        if (index < sortedVideos.length) {
+          return sortedVideos[index].videoUrl;
+        }
+        // If we run out of videos, use the last available one
+        return sortedVideos[sortedVideos.length - 1].videoUrl;
+      });
+      
+      console.log("Mapped section videos:", mappedUrls);
+      return mappedUrls;
     }
+    
     // Fallback: just use the current video for all sections
     console.log("Video section mapping - Fallback to single video for all sections");
     return promptSections.map(() => currentVideo?.videoUrl);
