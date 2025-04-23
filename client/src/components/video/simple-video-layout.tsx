@@ -120,7 +120,16 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                   </div>
                 ) : (
                   <video 
-                    src={video.videoUrl} 
+                    // Use section index to determine which video to show
+                    src={video.sectionVideos && video.sectionVideos[index] 
+                      ? video.sectionVideos[index]
+                      : video.videoUrl}
+                    onLoadStart={() => {
+                      console.log("Loading video for section", section, "index", index, "URL:", 
+                        video.sectionVideos && video.sectionVideos[index] 
+                          ? video.sectionVideos[index]
+                          : video.videoUrl);
+                    }} 
                     controls 
                     className="w-full h-full object-contain bg-black"
                     poster="/placeholder-video.jpg"

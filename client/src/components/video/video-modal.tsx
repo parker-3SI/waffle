@@ -142,7 +142,8 @@ export function VideoModal({
                   <SimpleVideoLayout 
                     video={{
                       ...currentVideo,
-                      prompt: promptData
+                      prompt: promptData,
+                      sectionVideos: processedVideos.map(video => video.videoUrl)
                     }}
                     username={username}
                   />
