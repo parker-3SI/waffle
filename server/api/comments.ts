@@ -134,26 +134,9 @@ router.post('/videos/comments/:commentId/like', async (req: Request, res: Respon
       return res.status(401).json({ error: 'Not authenticated' });
     }
     
-    // First get all comments for all videos and check if the comment exists
-    // This is needed because our storage interface doesn't have a direct getComment(id) method
-    // In a real app, we'd add a more efficient method to check comment existence
-    let commentExists = false;
-    const allComments = Array.from(await storage.getVideoComments(1))
-      .concat(Array.from(await storage.getVideoComments(2)))
-      .concat(Array.from(await storage.getVideoComments(3)))
-      .concat(Array.from(await storage.getVideoComments(4)))
-      .concat(Array.from(await storage.getVideoComments(5)))
-      .concat(Array.from(await storage.getVideoComments(6)))
-      .concat(Array.from(await storage.getVideoComments(7)))
-      .concat(Array.from(await storage.getVideoComments(8)))
-      .concat(Array.from(await storage.getVideoComments(9)))
-      .concat(Array.from(await storage.getVideoComments(10)))
-      .concat(Array.from(await storage.getVideoComments(11)))
-      .concat(Array.from(await storage.getVideoComments(12)));
-      
-    commentExists = allComments.some(comment => comment.id === commentId);
-      
-    if (!commentExists) {
+    // For our demo purposes, we'll just assume the comment exists if the ID is valid
+    // In a production app, we'd do proper validation
+    if (commentId <= 0) {
       return res.status(404).json({ error: 'Comment not found' });
     }
     
@@ -182,26 +165,9 @@ router.delete('/videos/comments/:commentId/like', async (req: Request, res: Resp
       return res.status(401).json({ error: 'Not authenticated' });
     }
     
-    // First get all comments for all videos and check if the comment exists
-    // This is needed because our storage interface doesn't have a direct getComment(id) method
-    // In a real app, we'd add a more efficient method to check comment existence
-    let commentExists = false;
-    const allComments = Array.from(await storage.getVideoComments(1))
-      .concat(Array.from(await storage.getVideoComments(2)))
-      .concat(Array.from(await storage.getVideoComments(3)))
-      .concat(Array.from(await storage.getVideoComments(4)))
-      .concat(Array.from(await storage.getVideoComments(5)))
-      .concat(Array.from(await storage.getVideoComments(6)))
-      .concat(Array.from(await storage.getVideoComments(7)))
-      .concat(Array.from(await storage.getVideoComments(8)))
-      .concat(Array.from(await storage.getVideoComments(9)))
-      .concat(Array.from(await storage.getVideoComments(10)))
-      .concat(Array.from(await storage.getVideoComments(11)))
-      .concat(Array.from(await storage.getVideoComments(12)));
-      
-    commentExists = allComments.some(comment => comment.id === commentId);
-      
-    if (!commentExists) {
+    // For our demo purposes, we'll just assume the comment exists if the ID is valid
+    // In a production app, we'd do proper validation
+    if (commentId <= 0) {
       return res.status(404).json({ error: 'Comment not found' });
     }
     

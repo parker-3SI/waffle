@@ -5,6 +5,7 @@ import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { format } from 'date-fns';
+import { getInitials } from './utils';
 
 interface CommentItemProps {
   id: number;
@@ -17,20 +18,6 @@ interface CommentItemProps {
   likesCount: number;
   isLiked: boolean;
 }
-
-// Function to get initials from a username
-const getInitials = (name: string): string => {
-  if (!name) return '?';
-  
-  // Split by spaces and get first letters of each word
-  const parts = name.split(' ');
-  if (parts.length === 1) {
-    return name.charAt(0).toUpperCase();
-  }
-  
-  // For multi-word names, take first letter of first and last word
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-};
 
 export default function CommentItem({
   id,
