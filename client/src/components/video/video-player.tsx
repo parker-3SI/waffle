@@ -8,7 +8,7 @@
  */
 
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getInitials } from "./utils";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -118,9 +118,9 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden waffle-card shadow-md">
       <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
-        <div className="h-7 w-7 rounded-full flex items-center justify-center"
+        <div className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium"
           style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
-          <User className="h-4 w-4" style={{ color: '#FFEA00' }} />
+          {getInitials(video.username || "User")}
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-medium text-sm truncate">{video.username || "User"}</div>
@@ -251,13 +251,13 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     {video.commentsBySection && video.commentsBySection[section]?.length ? (
                       video.commentsBySection[section].map((comment: Comment & { likesCount: number; isLiked: boolean }) => (
                         <div key={comment.id} className="flex gap-1.5 group">
-                          <div className="h-6 w-6 rounded-full flex items-center justify-center"
+                          <div className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-medium"
                             style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
-                            <User className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
+                            {"U"}
                           </div>
                           <div className="flex-1">
                             <div className="bg-muted rounded-lg p-1.5">
-                              <div className="font-medium text-xs">User</div>
+                              <div className="font-medium text-xs" style={{ color: '#FFEA00' }}>{comment.username || "User"}</div>
                               <div className="text-xs">{comment.text}</div>
                             </div>
                             <div className="flex text-[10px] text-muted-foreground mt-0.5 items-center">
