@@ -8,7 +8,6 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 import { Check, ChevronLeft, Target, RotateCw, Dice1, Trophy, X, 
   AlertCircle, Flower2, TrendingUp, TrendingDown, Candy, Heart, 
   Lightbulb, MessageSquare } from "lucide-react";
@@ -37,7 +36,6 @@ type GroupData = {
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
-  const { toast } = useToast();
   const [_, navigate] = useLocation();
   const [groupData, setGroupData] = useState<GroupData>({
     name: "",
@@ -68,10 +66,7 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
     onSuccess: (newGroup) => {
       console.log("Group created successfully:", newGroup);
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
-      toast({ 
-        title: "Group created",
-        description: "Your new waffle group is ready"
-      });
+      // Removed toast notification as per user request
       
       // Make sure we have a valid group ID before navigating
       if (newGroup && newGroup.id) {
@@ -110,11 +105,8 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
     },
     onError: (error) => {
       console.error("Failed to create group:", error);
-      toast({ 
-        title: "Failed to create group",
-        description: "Please try again",
-        variant: "destructive"
-      });
+      // Using validation errors display instead of toast
+      setValidationErrors(["Failed to create group. Please try again."]);
     }
   });
 
@@ -175,12 +167,9 @@ export function CreateGroupFlow({ onClose }: { onClose: () => void }) {
       console.log("Creating group with data:", groupData);
       createMutation.mutate(groupData);
     } else {
-      // Show error toast for validation
-      toast({
-        title: "Please fix the following errors",
-        description: validationErrors.join(", "),
-        variant: "destructive"
-      });
+      // Validation errors are already displayed in the UI via the alert component
+      // scrolling to top to ensure users see the validation errors
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
