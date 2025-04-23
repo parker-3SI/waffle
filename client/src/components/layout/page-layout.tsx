@@ -21,7 +21,7 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             title="Go to home page"
           >
             <img 
-              src="/images/waffle_logo.png" 
+              src="/images/waffle-logo.svg" 
               alt="Waffle Logo" 
               className="h-8 w-8"
             />
@@ -29,7 +29,7 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           
           {/* Center: Waffle Wordmark */}
           <img 
-            src="/images/waffle_wordmark.png" 
+            src="/images/waffle-wordmark.svg" 
             alt="Waffle" 
             className="h-8"
             style={{ 
