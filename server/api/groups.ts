@@ -473,8 +473,8 @@ router.get('/:groupId/available-users', ensureUser, async (req, res) => {
     
     // Filter out users who are already members
     const availableUsers = allUsers
-      .filter(user => !memberUserIds.includes(user.id))
-      .map(user => ({
+      .filter((user: User) => !memberUserIds.includes(user.id))
+      .map((user: User) => ({
         id: user.id,
         username: user.username,
         // Exclude sensitive data like password

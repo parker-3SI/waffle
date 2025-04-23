@@ -76,6 +76,10 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
   
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+  
   // PROMPT METHODS
   async getPrompts(): Promise<Prompt[]> {
     return await db.select().from(prompts);

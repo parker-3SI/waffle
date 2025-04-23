@@ -59,6 +59,7 @@ export default function GroupViewPage() {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [isAddMembersModalOpen, setIsAddMembersModalOpen] = useState(false);
   const [isWaffleDay, setIsWaffleDay] = useState(false);
   
   // Video modal state
@@ -647,29 +648,28 @@ export default function GroupViewPage() {
           })()}
         </div>
         
-        {/* Add Member Button - Opens SMS with invite link */}
+        {/* Add Member Button - Opens add members modal */}
         <div className="max-w-md mx-auto">
           <Button 
             variant="outline" 
             className="w-full py-4 border-2 rounded-xl 
               font-medium transition-all duration-300 mb-6"
             style={{ borderColor: '#FFEA00', color: '#FFEA00' }}
-          onClick={() => {
-            // This would open the SMS app in a real mobile implementation
-            // For web, we'll simulate it with a toast and copy to clipboard
-            navigator.clipboard.writeText(inviteUrl);
-            toast({
-              title: "Invite link copied",
-              description: "Now you can paste it in a text message to add members"
-            });
-            // In a real mobile app, we would use something like:
-            // window.open(`sms:?body=${encodeURIComponent('Join my waffle group: ' + inviteUrl)}`, '_system');
-          }}
-        >
-          <Icon icon={UserPlus} size={20} className="mr-2" />
-          Add Members
-        </Button>
+            onClick={() => setIsAddMembersModalOpen(true)}
+          >
+            <Icon icon={UserPlus} size={20} className="mr-2" />
+            Add Members
+          </Button>
         </div>
+        
+        {/* Add Members Modal */}
+        {group && (
+          <AddMembersModal
+            groupId={group.id}
+            isOpen={isAddMembersModalOpen}
+            onClose={() => setIsAddMembersModalOpen(false)}
+          />
+        )}
         
         {/* Group Management Section */}
         <div className="mt-8 mb-4 text-center max-w-md mx-auto">
