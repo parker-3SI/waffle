@@ -107,29 +107,21 @@ export default function HomePage() {
   // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
   
-  // Fetch videos for all groups to check if the user has posted today
-  const groupIds = myGroups.map(group => group.id);
-  
-  // Create query hooks for each group's videos
-  const groupVideosQueries = groupIds.map(groupId => {
-    return useQuery<any[]>({
-      queryKey: [`/api/groups/${groupId}/videos`],
-      enabled: !!user && groupIds.length > 0,
-    });
+  // Fetch all videos for all groups in a single query to avoid dynamic hooks
+  const { data: allVideos } = useQuery<any[]>({
+    queryKey: ['/api/videos'],
+    enabled: !!user && myGroups.length > 0,
   });
   
   // Determine if the user has already recorded a video today for each group
   const getHasPostedForGroup = (groupId: number) => {
-    const queryIndex = groupIds.indexOf(groupId);
-    if (queryIndex === -1) return false;
+    if (!allVideos || !Array.isArray(allVideos)) return false;
     
-    const query = groupVideosQueries[queryIndex];
-    if (!query?.data || !Array.isArray(query.data)) return false;
-    
-    // Check if any video is from today and belongs to the current user
+    // Check if any video is from today, belongs to this group, and belongs to the current user
     const today = new Date().toDateString();
-    return query.data.some((video: any) => 
+    return allVideos.some((video: any) => 
       video.userId === user?.id && 
+      video.groupId === groupId &&
       new Date(video.postedAt).toDateString() === today
     );
   };

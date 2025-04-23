@@ -16,6 +16,33 @@ function debug(...args: any[]) {
 
 const router = Router();
 
+// Get all videos for the current user
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    debug('GET all videos for current user');
+    
+    // For development, allow requests without authentication
+    let userId = 1;  // Default for development
+    if (!req.isAuthenticated()) {
+      debug('User not authenticated, using default user ID for development');
+    } else {
+      userId = req.user.id;
+    }
+    
+    // Fetch videos for this user
+    debug('Fetching videos for user ID:', userId);
+    const videos = await storage.getUserVideos(userId);
+    debug('Found', videos.length, 'videos');
+    
+    // Return the videos we found, even if empty array
+    console.log(`Returning ${videos.length} videos for user ${userId}`);
+    return res.json(videos);
+  } catch (error) {
+    console.error('Error fetching user videos:', error);
+    res.status(500).json({ error: 'Failed to fetch videos' });
+  }
+});
+
 // Configure multer for video storage
 const videoStorage = multer.diskStorage({
   destination: function (req, file, cb) {
