@@ -215,28 +215,7 @@ export default function HomePage() {
                 <Users size={32} className="text-primary" style={{ color: '#FFEA00' }} />
               </div>
               <h3 className="text-xl font-semibold mb-2" style={{ color: '#FFEA00' }}>No groups yet</h3>
-              <p className="text-gray-400 mb-4">Create or join a group to get started!</p>
-              <div className="flex gap-3">
-                <Button 
-                  className="py-2 border-2 bg-primary text-black hover:bg-primary/90
-                    font-semibold text-sm transition-all duration-300"
-                  style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00' }}
-                  onClick={() => setLocation("/create-group")}
-                >
-                  <Plus className="h-4 w-4 mr-2 text-black" />
-                  Create Group
-                </Button>
-                <Button 
-                  variant="outline"
-                  className="py-2 border-2 hover:bg-primary/10
-                    font-semibold text-sm transition-all duration-300"
-                  style={{ borderColor: '#FFEA00', color: '#FFEA00' }}
-                  onClick={() => setLocation("/join-group")}
-                >
-                  <UserCheck className="h-4 w-4 mr-2" style={{ color: '#FFEA00' }} />
-                  Join Group
-                </Button>
-              </div>
+              <p className="text-gray-400">Create or join a group to get started!</p>
             </div>
           ) : (
             sortedGroups.map((group) => {
