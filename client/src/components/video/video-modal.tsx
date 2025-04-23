@@ -54,11 +54,8 @@ export function VideoModal({
   const processedVideos = (videos || []).map(video => {
     if (!video) return null;
     
-    // Convert relative URLs to absolute for playing videos
+    // Don't modify the URLs - use them as-is
     let videoUrl = video.videoUrl;
-    if (videoUrl && videoUrl.startsWith('/')) {
-      videoUrl = `http://localhost:5000${videoUrl}`;
-    }
     
     return {
       ...video,

@@ -301,9 +301,8 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
 // Simple video player for basic use cases
 export function SimpleVideoPlayer({ url }: { url: string }) {
   // Safety check to handle empty or malformed URLs
-  const videoUrl = url && url.startsWith('/') 
-    ? `http://localhost:5000${url}` // For local development
-    : url;
+  // Don't add any prefix - the server handles the path properly
+  const videoUrl = url;
   
   // Track video loading and error states
   const [isLoading, setIsLoading] = useState(true);

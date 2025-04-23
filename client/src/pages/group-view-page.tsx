@@ -407,7 +407,7 @@ export default function GroupViewPage() {
               <span className="font-medium" style={{ color: '#FFEA00' }}>Current Prompt:</span>
               <span className="ml-1 text-muted-foreground">
                 {group?.currentPrompt?.name || "Loading prompt..."}
-                {group?.currentPrompt?.sections?.length > 0 && 
+                {group?.currentPrompt?.sections && group.currentPrompt.sections.length > 0 && 
                   ` - ${group.currentPrompt.sections.join(' and ')}`}
               </span>
             </div>
