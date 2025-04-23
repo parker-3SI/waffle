@@ -454,22 +454,29 @@ router.delete('/:groupId', ensureUser, async (req, res) => {
 router.get('/:groupId/available-users', ensureUser, async (req, res) => {
   try {
     const groupId = parseInt(req.params.groupId);
+    log(`Getting available users for group ${groupId}`);
+    
     if (isNaN(groupId)) {
+      log(`Invalid group ID: ${req.params.groupId}`);
       return res.status(400).json({ error: 'Invalid group ID' });
     }
     
     // Ensure user is a group admin
     const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    log(`User ${req.user!.id} is admin of group ${groupId}: ${isAdmin}`);
+    
     if (!isAdmin) {
       return res.status(403).json({ error: 'Only group admins can add members' });
     }
     
     // Get all users
     const allUsers = await storage.getAllUsers();
+    log(`Total users in system: ${allUsers.length}`);
     
     // Get current group members
     const groupMembers = await storage.getGroupMembers(groupId);
     const memberUserIds = groupMembers.map(member => member.userId);
+    log(`Group ${groupId} has ${groupMembers.length} members with IDs: ${memberUserIds.join(', ')}`);
     
     // Filter out users who are already members and don't include current user
     const availableUsers = allUsers
@@ -483,6 +490,7 @@ router.get('/:groupId/available-users', ensureUser, async (req, res) => {
         // Exclude sensitive data like password
       }));
     
+    log(`Found ${availableUsers.length} available users for group ${groupId}`);
     res.json(availableUsers);
   } catch (error) {
     console.error('Error fetching available users:', error);

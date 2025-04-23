@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,11 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
     queryKey: [`/api/groups/${groupId}/available-users`],
     enabled: isOpen,
   });
+  
+  // Log data for debugging
+  React.useEffect(() => {
+    console.log("Available users in modal:", availableUsers);
+  }, [availableUsers]);
 
   // Add selected users to the group
   const addMembersMutation = useMutation({
