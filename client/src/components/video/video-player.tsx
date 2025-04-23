@@ -24,7 +24,8 @@ interface VideoPlayerProps {
   video: VideoType & { 
     prompt?: Prompt | null;
     commentsBySection?: Record<string, Array<Comment & { likesCount: number; isLiked: boolean }>>;
-    username?: string; 
+    username?: string;
+    processing?: boolean; // Flag to indicate if video is still processing
   };
   showComments?: boolean;
 }
@@ -44,6 +45,11 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
 
   const postedDate = video.postedAt ? new Date(video.postedAt) : new Date();
   const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
+  
+  // Check if video is in processing state
+  // Use type assertion to handle the processing property
+  const isProcessing = !video.videoUrl || video.videoUrl === '' || 
+                      (video as any).processing === true;
   
   // Submit a comment
   const submitComment = async () => {
@@ -141,13 +147,23 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
       </CardHeader>
       
       <CardContent className="p-0">
-        <div className="aspect-video w-full">
-          <video
-            src={video.videoUrl}
-            className="w-full h-full object-cover"
-            controls
-            playsInline
-          />
+        <div className="aspect-video w-full relative">
+          {isProcessing ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-primary">
+              <Loader2 className="h-10 w-10 animate-spin mb-4" style={{ color: '#FFEA00' }} />
+              <p className="text-sm font-medium" style={{ color: '#FFEA00' }}>Processing your waffle...</p>
+              <p className="text-xs text-gray-400 mt-1 max-w-[80%] text-center">
+                Your video was recorded successfully and will be available soon!
+              </p>
+            </div>
+          ) : (
+            <video
+              src={video.videoUrl}
+              className="w-full h-full object-cover"
+              controls
+              playsInline
+            />
+          )}
         </div>
       </CardContent>
       
