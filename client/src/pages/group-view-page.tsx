@@ -405,7 +405,11 @@ export default function GroupViewPage() {
             <Icon icon={MessageSquare} size={16} className="mr-2" />
             <div className="text-sm">
               <span className="font-medium" style={{ color: '#FFEA00' }}>Current Prompt:</span>
-              <span className="ml-1 text-muted-foreground">Rose/Thorn - Share a high and low from your week</span>
+              <span className="ml-1 text-muted-foreground">
+                {group?.currentPrompt?.name || "Loading prompt..."}
+                {group?.currentPrompt?.sections?.length > 0 && 
+                  ` - ${group.currentPrompt.sections.join(' and ')}`}
+              </span>
             </div>
           </div>
           
