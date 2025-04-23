@@ -96,6 +96,7 @@ export default function GroupViewPage() {
                              fetchedVideos.length > 0 && 
                              fetchedVideos.some((video: any) => 
                                video.userId === user?.id && 
+                               video.groupId === parseInt(id as string, 10) && 
                                new Date(video.postedAt).toDateString() === new Date().toDateString()
                              );
   
@@ -192,6 +193,7 @@ export default function GroupViewPage() {
       // Check if user has already submitted a video today from the API data
       const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
         video.userId === user.id && 
+        video.groupId === group.id && 
         new Date(video.postedAt).toDateString() === new Date().toDateString()
       );
       
