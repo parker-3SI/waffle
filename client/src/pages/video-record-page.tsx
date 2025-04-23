@@ -136,7 +136,7 @@ export default function VideoRecordPage() {
           id: Date.now(),
           userId: user?.id || 1, // Use actual user ID if available
           groupId: parsedId,
-          promptId: group?.currentPromptId || 1,
+          promptId: group?.currentPromptId || activePrompt.id,
           videoUrl: `/uploads/videos/user-${user?.id || 1}-group-${parsedId}-${Date.now()}.webm`,
           postedAt: new Date().toISOString(), 
           expiresAt: null
@@ -175,7 +175,7 @@ export default function VideoRecordPage() {
           id: Date.now(),
           userId: user?.id || 1,
           groupId: parsedId,
-          promptId: group?.currentPromptId || 1,
+          promptId: group?.currentPromptId || activePrompt.id,
           videoUrl: `/uploads/videos/emergency-user-${user?.id || 1}-group-${parsedId}-${Date.now()}.webm`, 
           postedAt: new Date().toISOString(),
           expiresAt: null
