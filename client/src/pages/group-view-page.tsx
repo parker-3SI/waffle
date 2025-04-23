@@ -75,24 +75,35 @@ export default function GroupViewPage() {
   
   // No longer using test videos
 
-  // Fetch group videos
+  // Parse all the URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+  const recordedGroupId = urlParams.get('groupId');
+  const isCorrectGroup = recordedGroupId ? parseInt(recordedGroupId) === parseInt(id || '0') : false;
+  const tabParam = urlParams.get('tab');
+  
+  // Fetch group videos with adjusted parameters based on recording status
   const { data: fetchedVideos, error: videoError, refetch: refetchVideos } = useQuery<any[] | null>({
-    queryKey: [`/api/groups/${id}/videos`],
+    queryKey: [`/api/groups/${id}/videos`, hasJustRecorded && isCorrectGroup ? 'recorded' : 'normal'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!id && !!user, // Only run when we have both ID and user
     staleTime: 0, // Always consider data stale, force refetch
     refetchOnWindowFocus: true, // Refetch when window regains focus
   });
   
-  // Check for URL parameters indicating a recent submission
-  const urlParams = new URLSearchParams(window.location.search);
-  const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
-  const recordedGroupId = urlParams.get('groupId');
-  const isCorrectGroup = recordedGroupId ? parseInt(recordedGroupId) === parseInt(id || '0') : false;
+  // Check if user already has a video today from the API data
+  const userHasRealVideoToday = Array.isArray(fetchedVideos) && 
+                             fetchedVideos.length > 0 && 
+                             fetchedVideos.some((video: any) => 
+                               video.userId === user?.id && 
+                               new Date(video.postedAt).toDateString() === new Date().toDateString()
+                             );
   
-  // Create a synthetic video entry if we just recorded but don't have a real entry yet
-  // AND the groupId in the URL matches this group's ID
-  const simulatedVideos = (hasJustRecorded && isCorrectGroup) ? [
+  // Create a synthetic processing video entry if:
+  // 1. URL indicates we just recorded AND it's for this group
+  // 2. AND we don't already have a real video entry for today
+  // This simulates the "processing" state while waiting for backend to catch up
+  const simulatedVideos = (hasJustRecorded && isCorrectGroup && !userHasRealVideoToday) ? [
     {
       id: 0,
       userId: user?.id,
@@ -100,15 +111,23 @@ export default function GroupViewPage() {
       promptId: group?.currentPromptId || 1,
       videoUrl: '',
       thumbnailUrl: '', 
+      processing: true, // Mark as processing to show special state in UI
       postedAt: new Date().toISOString(),
       sections: []
     }
   ] : [];
   
-  // Use videos from the API if available, otherwise use simulated videos when we've just recorded
-  // But ONLY use simulated videos if the groupId in the URL matches this group's ID
+  console.log("Has real video today:", userHasRealVideoToday);
+  console.log("Has just recorded:", hasJustRecorded && isCorrectGroup);
+  console.log("Using simulated video:", !userHasRealVideoToday && hasJustRecorded && isCorrectGroup);
+  
+  // Use both real and simulated videos, but don't duplicate
+  // Priority order: 
+  // 1. Real API videos if they exist
+  // 2. Simulated videos if we just recorded and don't have real ones yet
+  // 3. Empty array if neither applies
   const videos = (fetchedVideos && Array.isArray(fetchedVideos) && fetchedVideos.length > 0) ? fetchedVideos : 
-                 (hasJustRecorded && isCorrectGroup) ? simulatedVideos : [];
+                 (hasJustRecorded && isCorrectGroup && !userHasRealVideoToday) ? simulatedVideos : [];
     
   // Log API errors for videos
   useEffect(() => {
