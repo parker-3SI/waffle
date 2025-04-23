@@ -168,34 +168,7 @@ export function VideoModal({
             </div>
           </div>
           
-          {/* Navigation for multiple videos */}
-          {processedVideos.length > 1 && (
-            <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
-              <div className="flex items-center justify-between">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={goToPrevious}
-                  className="text-xs"
-                >
-                  Previous Video
-                </Button>
-                
-                <div className="text-xs text-muted-foreground">
-                  Video {safeIndex + 1} of {processedVideos.length}
-                </div>
-                
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={goToNext}
-                  className="text-xs"
-                >
-                  Next Video
-                </Button>
-              </div>
-            </div>
-          )}
+          {/* Video navigation removed for cleaner mobile-first design */}
         </div>
       </DialogContent>
     </Dialog>
