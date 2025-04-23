@@ -140,7 +140,8 @@ export default function VideoRecordPage() {
           promptId: group?.currentPromptId || activePrompt.id,
           videoUrl: `/uploads/videos/user-${user?.id || 1}-group-${parsedId}-${Date.now()}.webm`,
           postedAt: new Date().toISOString(), 
-          expiresAt: null
+          expiresAt: null,
+          processing: true // Mark as processing to show proper UI state
         };
         
         try {
@@ -179,7 +180,8 @@ export default function VideoRecordPage() {
           promptId: group?.currentPromptId || activePrompt.id,
           videoUrl: `/uploads/videos/emergency-user-${user?.id || 1}-group-${parsedId}-${Date.now()}.webm`, 
           postedAt: new Date().toISOString(),
-          expiresAt: null
+          expiresAt: null,
+          processing: true // Mark as processing to ensure proper UI state
         };
       }
     },
