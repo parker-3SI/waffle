@@ -27,8 +27,10 @@ export default function CommentItem({
     <div className="py-2 border-b last:border-0">
       <div className="flex-1">
         <div className="flex flex-wrap items-center gap-1">
-          <Avatar className="h-5 w-5 mr-1 bg-primary text-black text-xs font-bold">
-            <AvatarFallback>{getInitials(username)}</AvatarFallback>
+          <Avatar className="h-6 w-6 mr-1 bg-primary text-black text-xs font-bold rounded-full">
+            <AvatarFallback style={{ backgroundColor: '#FFEA00', color: 'black', fontWeight: 'bold' }}>
+              {getInitials(username)}
+            </AvatarFallback>
           </Avatar>
           <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>{username}</span>
           <span className="text-xs text-muted-foreground ml-1">

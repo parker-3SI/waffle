@@ -42,10 +42,12 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
           
           {/* Right: Profile Button */}
           <Link to="/profile">
-            <Avatar className="h-8 w-8 cursor-pointer hover:opacity-90 transition-all border-2 bg-primary text-black text-xs font-bold"
+            <Avatar className="h-8 w-8 cursor-pointer hover:opacity-90 transition-all border-2 rounded-full text-black text-xs font-bold"
               style={{ borderColor: 'rgba(255, 234, 0, 0.5)' }}
             >
-              <AvatarFallback>{user?.username ? getInitials(user.username) : "U"}</AvatarFallback>
+              <AvatarFallback style={{ backgroundColor: '#FFEA00', color: 'black', fontWeight: 'bold' }}>
+                {user?.username ? getInitials(user.username) : "U"}
+              </AvatarFallback>
             </Avatar>
           </Link>
         </div>
