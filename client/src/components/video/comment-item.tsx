@@ -1,8 +1,3 @@
-import { useCallback, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
-import { Heart } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { getInitials } from './utils';
@@ -15,56 +10,15 @@ interface CommentItemProps {
   videoId: number;
   createdAt: string;
   username: string;
-  likesCount: number;
-  isLiked: boolean;
+  likesCount?: number; // Made optional since we're not using it in MVP
+  isLiked?: boolean;   // Made optional since we're not using it in MVP
 }
 
 export default function CommentItem({
-  id,
   text,
-  section,
-  userId,
-  videoId,
   createdAt,
   username,
-  likesCount,
-  isLiked,
 }: CommentItemProps) {
-  const [liked, setLiked] = useState(isLiked);
-  const [count, setCount] = useState(likesCount);
-  const queryClient = useQueryClient();
-  
-  const likeMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest('POST', `/api/videos/comments/${id}/like`);
-      return res.json();
-    },
-    onSuccess: (data) => {
-      setCount(data.likesCount);
-      setLiked(true);
-      queryClient.invalidateQueries({ queryKey: [`/api/videos/${videoId}/comments`] });
-    }
-  });
-  
-  const unlikeMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest('DELETE', `/api/videos/comments/${id}/like`);
-      return res.json();
-    },
-    onSuccess: (data) => {
-      setCount(data.likesCount);
-      setLiked(false);
-      queryClient.invalidateQueries({ queryKey: [`/api/videos/${videoId}/comments`] });
-    }
-  });
-  
-  const handleLikeToggle = useCallback(() => {
-    if (liked) {
-      unlikeMutation.mutate();
-    } else {
-      likeMutation.mutate();
-    }
-  }, [liked, likeMutation, unlikeMutation]);
   
   // Format timestamp for better readability
   const formattedTime = format(new Date(createdAt), 'MMM d, h:mm a');
@@ -84,21 +38,7 @@ export default function CommentItem({
           </span>
         </div>
         <p className="mt-1 text-sm">{text}</p>
-        <div className="flex items-center mt-2">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="flex items-center gap-1 text-xs px-2 h-7" 
-            onClick={handleLikeToggle}
-            disabled={likeMutation.isPending || unlikeMutation.isPending}
-          >
-            <Heart 
-              size={14} 
-              className={liked ? "fill-red-500 text-red-500" : ""} 
-            />
-            <span>{count}</span>
-          </Button>
-        </div>
+        {/* Like button removed for MVP */}
       </div>
     </div>
   );
