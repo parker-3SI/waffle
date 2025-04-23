@@ -79,54 +79,7 @@ const videoUpload = upload.fields([
   { name: 'sections', maxCount: 10 } // Allow up to 10 section videos
 ]);
 
-// Get videos for a specific group
-router.get('/groups/:groupId/videos', async (req: Request, res: Response) => {
-  try {
-    debug('GET videos for group ID:', req.params.groupId);
-    
-    // For development, allow requests without authentication
-    let userId = 1;  // Default for development
-    if (!req.isAuthenticated()) {
-      debug('User not authenticated, using default user ID for development');
-    } else {
-      userId = req.user.id;
-    }
-
-    const groupId = parseInt(req.params.groupId);
-    debug('User ID:', userId, 'Group ID:', groupId);
-    
-    // For development, always proceed as if user is a member
-    let isMember = true;
-    if (req.isAuthenticated()) {
-      // In production, would check membership
-      debug('Checking if user is a member of group');
-      isMember = await storage.isGroupMember(groupId, userId);
-    }
-    
-    if (!isMember) {
-      debug('User is not a member of this group');
-      return res.status(403).json({ error: 'Not a member of this group' });
-    }
-    
-    // Fetch videos for this group
-    debug('Fetching videos for group ID:', groupId);
-    let videos = await storage.getGroupVideos(groupId);
-    debug('Found', videos.length, 'videos');
-    
-    // Add username to each video for display in the UI
-    videos = videos.map(video => ({
-      ...video,
-      username: video.userId === userId ? 'You' : `Member ${video.userId}`
-    }));
-    
-    // Return the videos we found, even if empty array
-    console.log(`Returning ${videos.length} videos for group ${groupId}`);
-    return res.json(videos);
-  } catch (error) {
-    console.error('Error fetching group videos:', error);
-    res.status(500).json({ error: 'Failed to fetch videos' });
-  }
-});
+// FIXED: Route removed due to conflict with group endpoints
 
 // Get a specific video
 router.get('/videos/:videoId', async (req: Request, res: Response) => {
