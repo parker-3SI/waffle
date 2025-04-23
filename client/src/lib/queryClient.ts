@@ -29,16 +29,22 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    console.log("⚡ Making API request for queryKey:", queryKey);
     const res = await fetch(queryKey[0] as string, {
       credentials: "include",
     });
 
+    console.log(`⚡ API Response for ${queryKey[0]}:`, res.status, res.statusText);
+
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+      console.log("⚡ Unauthorized request, returning null");
       return null;
     }
 
     await throwIfResNotOk(res);
-    return await res.json();
+    const data = await res.json();
+    console.log(`⚡ API Data for ${queryKey[0]}:`, data);
+    return data;
   };
 
 export const queryClient = new QueryClient({

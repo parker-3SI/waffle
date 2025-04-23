@@ -312,11 +312,14 @@ router.get('/:groupId/videos', ensureUser, async (req, res) => {
     
     // Add username to each video
     videos = await Promise.all(videos.map(async (video) => {
-      const user = await storage.getUser(video.userId);
-      return {
-        ...video,
-        username: video.userId === req.user!.id ? 'You' : (user?.username || `User ${video.userId}`)
-      };
+      if (video.userId) {
+        const user = await storage.getUser(video.userId);
+        return {
+          ...video,
+          username: video.userId === req.user!.id ? 'You' : (user?.username || `User ${video.userId}`)
+        };
+      }
+      return video;
     }));
     
     // Return all videos without date filtering
