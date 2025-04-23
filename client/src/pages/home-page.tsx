@@ -496,7 +496,7 @@ export default function HomePage() {
                     style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)' }}
                   >
                     <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
-                    <span>{group.totalMembers || (group.members?.length || 1)} members</span>
+                    <span>{group.totalMembers || (group.members?.length || 1)}</span>
                   </Badge>
                   
                   {/* New Videos Indicator */}

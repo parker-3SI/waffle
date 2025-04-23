@@ -372,23 +372,23 @@ export default function GroupViewPage() {
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Icon icon={Calendar} size={12} />
-              <span>Waffle Day: {group?.waffleDay === 0 ? 'Sunday' : 
-                                 group?.waffleDay === 1 ? 'Monday' : 
-                                 group?.waffleDay === 2 ? 'Tuesday' : 
-                                 group?.waffleDay === 3 ? 'Wednesday' : 
-                                 group?.waffleDay === 4 ? 'Thursday' : 
-                                 group?.waffleDay === 5 ? 'Friday' : 
-                                 group?.waffleDay === 6 ? 'Saturday' : 'Wednesday'}</span>
+              <span>{group?.waffleDay === 0 ? 'Sunday' : 
+                     group?.waffleDay === 1 ? 'Monday' : 
+                     group?.waffleDay === 2 ? 'Tuesday' : 
+                     group?.waffleDay === 3 ? 'Wednesday' : 
+                     group?.waffleDay === 4 ? 'Thursday' : 
+                     group?.waffleDay === 5 ? 'Friday' : 
+                     group?.waffleDay === 6 ? 'Saturday' : 'Wednesday'}</span>
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Icon icon={Users} size={12} />
-              <span>{group?.members?.length || 3} members</span>
+              <span>{user ? 1 : 0}</span>
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Icon icon={ArrowClockwise} size={12} />
-              <span>Weekly Rotation</span>
+              <span>Weekly</span>
             </Badge>
           </div>
           
