@@ -490,11 +490,11 @@ export default function GroupViewPage() {
             // Return the JSX elements directly
             return uniqueMembers.map((member: any) => {
               // Check if this member has uploaded any videos for this specific group
+              // Include ALL videos including those that are processing
               const memberVideos = Array.isArray(videos) 
                 ? videos.filter((video: any) => 
                     video.userId === member.userId && 
-                    video.groupId === parseInt(id as string, 10) &&
-                    video.processing !== true) // Only show videos that aren't still processing
+                    video.groupId === parseInt(id as string, 10))
                 : [];
               
               // Debug videos for this member
