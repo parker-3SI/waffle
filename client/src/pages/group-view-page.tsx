@@ -389,7 +389,7 @@ export default function GroupViewPage() {
                       }, 50);
                     }}
                   >
-                    <Icon icon={Video} size={20} className="mr-2" color="#000" />
+                    <Icon icon={VideoIcon} size={20} className="mr-2" color="#000" />
                     Record Your Waffle
                   </Button>
                 );
@@ -546,7 +546,7 @@ export default function GroupViewPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center">
                             <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
-                            <Icon icon={Video} size={16} className="flex-shrink-0 waffle-icon-glow" />
+                            <Icon icon={VideoIcon} size={16} className="flex-shrink-0 waffle-icon-glow" />
                             {member.role === 'admin' && (
                               <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
                             )}
@@ -567,7 +567,7 @@ export default function GroupViewPage() {
                         style={{ backgroundColor: '#FFEA00' }}
                         size="sm"
                       >
-                        <Icon icon={Video} size={16} className="mr-2" color="#000" />
+                        <Icon icon={VideoIcon} size={16} className="mr-2" color="#000" />
                         Watch Waffle
                       </Button>
                     </div>
