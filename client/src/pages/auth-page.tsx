@@ -20,18 +20,16 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero section now only shows on desktop */}
-      <div className="hidden lg:flex-1 lg:flex bg-cover bg-center" 
-        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1484723091739-30a097e8f929")' }}
+      <div className="hidden lg:flex-1 lg:flex bg-black" 
+        style={{ background: 'linear-gradient(45deg, #000000, #111111)' }}
       >
-        <div className="w-full h-full bg-black/50 p-12 flex items-center">
-          <div className="text-white max-w-xl">
-            <div className="flex items-center gap-4 mb-6">
-              <img 
-                src="/images/weekly_waffle_logo.png" 
-                alt="Weekly Waffle Logo" 
-                className="h-16 w-16"
-              />
-              <h1 className="text-4xl font-bold">Weekly Waffle</h1>
+        <div className="w-full h-full p-12 flex items-center justify-center">
+          <div className="text-white max-w-xl text-center">
+            <div className="flex flex-col items-center gap-4 mb-6">
+              <div className="w-24 h-24 rounded-full flex items-center justify-center bg-[#FFEA00] mb-3">
+                <span className="text-black text-3xl font-bold">W</span>
+              </div>
+              <h1 className="text-4xl font-bold" style={{ color: '#FFEA00' }}>Weekly Waffle</h1>
             </div>
             <p className="text-lg opacity-90">
               Share your weekly life updates with friends through short videos. 
@@ -46,13 +44,11 @@ export default function AuthPage() {
         {/* Mobile-only welcome text */}
         <div className="lg:hidden text-center mb-8">
           <div className="flex justify-center mb-3">
-            <img 
-              src="/images/weekly_waffle_logo.png" 
-              alt="Weekly Waffle Logo" 
-              className="h-14 w-14"
-            />
+            <div className="w-16 h-16 rounded-full flex items-center justify-center bg-[#FFEA00] mb-1">
+              <span className="text-black text-xl font-bold">W</span>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold mb-2">Weekly Waffle</h1>
+          <h1 className="text-2xl font-bold mb-2" style={{ color: '#FFEA00' }}>Weekly Waffle</h1>
           <p className="text-sm text-muted-foreground">Share your weekly updates with friends</p>
         </div>
 
@@ -78,7 +74,11 @@ export default function AuthPage() {
             </TabsContent>
 
             <TabsContent value="register" className="mt-4">
-              <RegisterForm onSubmit={(data) => registerMutation.mutate(data)} />
+              <RegisterForm onSubmit={(data) => {
+                // Remove confirmPassword before submitting to API
+                const { confirmPassword, ...registerData } = data;
+                registerMutation.mutate(registerData);
+              }} />
             </TabsContent>
           </Tabs>
         </div>
@@ -138,7 +138,12 @@ function LoginForm({ onSubmit }: { onSubmit: (data: LoginFormData) => void }) {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            <Button 
+              type="submit" 
+              className="w-full" 
+              style={{ backgroundColor: '#FFEA00', color: 'black' }}
+              disabled={form.formState.isSubmitting}
+            >
               Login
             </Button>
           </form>
@@ -204,7 +209,25 @@ function RegisterForm({ onSubmit }: { onSubmit: (data: RegisterFormData) => void
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Confirm Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button 
+              type="submit" 
+              className="w-full" 
+              style={{ backgroundColor: '#FFEA00', color: 'black' }}
+              disabled={form.formState.isSubmitting}
+            >
               Register
             </Button>
           </form>
