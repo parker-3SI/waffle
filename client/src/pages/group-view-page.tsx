@@ -61,18 +61,8 @@ export default function GroupViewPage() {
   // Fetch group details
   const { data: group, isLoading } = useQuery({
     queryKey: ['/api/groups', id],
-    queryFn: async () => {
-      console.log("Fetching group with ID:", id);
-      const res = await fetch(`/api/groups/${id}`);
-      if (!res.ok) {
-        console.error("Failed to fetch group:", await res.text());
-        throw new Error("Failed to fetch group");
-      }
-      const data = await res.json();
-      console.log("Group data:", data);
-      return data;
-    },
-    enabled: !!id // Only run the query if we have an ID
+    queryFn: getQueryFn({ on401: "throw" }),
+    enabled: !!id && !!user // Only run the query if we have an ID and user
   });
   
   // No longer using test videos
