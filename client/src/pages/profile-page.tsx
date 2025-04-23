@@ -74,8 +74,7 @@ export default function ProfilePage() {
       <div className="p-3 space-y-4">
         {/* Profile Header */}
         <div className="flex items-center space-x-3">
-          <Avatar className="h-12 w-12 border-2 border-primary">
-            <AvatarImage src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80" />
+          <Avatar className="h-12 w-12 border-2 border-primary bg-primary text-black font-bold">
             <AvatarFallback>{user?.username?.[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           <div>

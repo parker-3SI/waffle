@@ -15,6 +15,7 @@ import {
   CardTitle 
 } from "@/components/ui/card";
 import { VideoModal } from "@/components/video/video-modal";
+import { getInitials } from "@/components/video/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -519,8 +520,8 @@ export default function GroupViewPage() {
                 return (
                   <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
                     <div className="flex items-start">
-                      <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                        <User className="h-8 w-8" />
+                      <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3 text-xl font-bold">
+                        {getInitials(displayName)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center">
@@ -584,8 +585,8 @@ export default function GroupViewPage() {
                   >
                     <div className="p-4">
                       <div className="flex items-start">
-                        <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3">
-                          <User className="h-8 w-8" />
+                        <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary waffle-glow flex items-center justify-center text-black mr-3 text-xl font-bold">
+                          {getInitials(displayName)}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center">
@@ -623,8 +624,8 @@ export default function GroupViewPage() {
               return (
                 <div key={member.id} className="p-4 rounded-xl border-2 border-primary/30 transition-all duration-300">
                   <div className="flex items-start">
-                    <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3">
-                      <User className="h-8 w-8" />
+                    <div className="h-14 w-14 flex-shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary mr-3 text-xl font-bold">
+                      {getInitials(displayName)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center">
