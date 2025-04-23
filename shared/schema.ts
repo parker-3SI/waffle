@@ -47,6 +47,7 @@ export const videos = pgTable("videos", {
   videoUrl: text("video_url").notNull(),
   expiresAt: timestamp("expires_at"), // Optional, if videos expire
   postedAt: timestamp("posted_at").defaultNow(),
+  processing: boolean("processing").default(false), // To track video processing state
 });
 
 export const comments = pgTable("comments", {
@@ -97,6 +98,7 @@ export const insertVideoSchema = createInsertSchema(videos).pick({
   promptId: true,
   userId: true,
   expiresAt: true,
+  processing: true,
 });
 
 export const insertCommentSchema = createInsertSchema(comments).pick({

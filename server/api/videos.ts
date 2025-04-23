@@ -202,7 +202,8 @@ router.post('/videos/test', videoUpload, async (req: Request, res: Response) => 
         groupId: groupId,
         promptId: promptId,
         videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-${Date.now()}.webm`,
-        expiresAt: null
+        expiresAt: null,
+        processing: false // Mark test videos as ready to play
       });
       
       console.log('Test endpoint created video:', testVideo);
@@ -368,19 +369,23 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       videoData.videoUrl = '/test-video-url.mp4';
     }
     
-    // Create the video record in the database
+    // Create the video record in the database with processing flag
     const video = await storage.createVideo({
       userId: userId,
       groupId: parseInt(videoData.groupId),
       promptId: parseInt(videoData.promptId),
       videoUrl: videoUrl, // Use main video URL or first section's URL
-      expiresAt: null // No expiration for videos in this version
+      expiresAt: null, // No expiration for videos in this version
+      // Use any additional data sent from client
+      processing: files && Object.keys(files).length > 0 ? false : true
     });
     
     // In a real app, we would store the sections information with the video
     console.log('Video created successfully:', JSON.stringify(video));
     console.log('Video sections information:', JSON.stringify(sectionUrls));
+    console.log('Video processing status:', video.processing ? 'Processing' : 'Ready');
     
+    // Make sure to return 201 Created for proper client handling
     res.status(201).json(video);
   } catch (error) {
     console.error('Error uploading video:', error);
