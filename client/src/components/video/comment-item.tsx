@@ -24,21 +24,15 @@ export default function CommentItem({
   const formattedTime = format(new Date(createdAt), 'MMM d, h:mm a');
   
   return (
-    <div className="flex gap-3 py-3 border-b last:border-0">
-      <div>
-        <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
-          <AvatarFallback>{username ? username[0].toUpperCase() : '?'}</AvatarFallback>
-        </Avatar>
-      </div>
+    <div className="py-2 border-b last:border-0">
       <div className="flex-1">
         <div className="flex flex-wrap items-center gap-1">
-          <span className="font-medium text-sm">{username}</span>
+          <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>{username}</span>
           <span className="text-xs text-muted-foreground ml-1">
             {formattedTime}
           </span>
         </div>
         <p className="mt-1 text-sm">{text}</p>
-        {/* Like button removed for MVP */}
       </div>
     </div>
   );

@@ -43,30 +43,22 @@ export default function CommentForm({ videoId, section, username }: CommentFormP
   };
   
   return (
-    <form onSubmit={handleSubmit} className="flex gap-4 p-3 border-b">
-      <div>
-        <Avatar>
-          <AvatarFallback className="bg-primary text-primary-foreground">
-            {username ? username[0].toUpperCase() : '?'}
-          </AvatarFallback>
-        </Avatar>
-      </div>
-      <div className="flex-1">
+    <form onSubmit={handleSubmit} className="p-3 border-b">
+      <div className="flex gap-2 items-center">
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={`Comment on "${section}"...`}
-          className="min-h-[60px] resize-none mb-2"
+          placeholder={`Add a comment...`}
+          className="min-h-[40px] resize-none flex-1"
         />
-        <div className="flex justify-end">
-          <Button 
-            type="submit" 
-            size="sm"
-            disabled={!text.trim() || mutation.isPending}
-          >
-            {mutation.isPending ? 'Posting...' : 'Post Comment'}
-          </Button>
-        </div>
+        <Button 
+          type="submit" 
+          size="sm"
+          disabled={!text.trim() || mutation.isPending}
+          className="whitespace-nowrap"
+        >
+          {mutation.isPending ? 'Posting...' : 'Post'}
+        </Button>
       </div>
     </form>
   );
