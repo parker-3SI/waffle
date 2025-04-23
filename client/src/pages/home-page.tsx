@@ -108,9 +108,17 @@ export default function HomePage() {
   // Filter and sort groups
   const myGroups = allGroups?.filter(group => group.isMember) || [];
   
+  // Check for URL parameters that indicate a recent recording
+  const [location] = useLocation();
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+  const justRecordedGroupId = urlParams.get('groupId');
+
   // Fetch all videos for all groups in a single query to avoid dynamic hooks
   const { data: allVideos } = useQuery<any[]>({
     queryKey: ['/api/videos'],
+    staleTime: 0, // Consider data stale immediately, forcing a refetch
+    refetchOnWindowFocus: true, // Refetch when window regains focus
     enabled: !!user && myGroups.length > 0,
   });
   
