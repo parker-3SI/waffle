@@ -145,27 +145,32 @@ export default function HomePage() {
     }
     
     // Otherwise check for actual videos in the API response
-    // Count both completed videos and videos still processing as "posted"
+    // For app consistency, just check if any video exists for this user/group
+    // instead of enforcing today's date (so we match the cards with available videos)
     const hasRecorded = allVideos.some((video: any) => 
       video.userId === user?.id && 
-      video.groupId === groupId &&
-      new Date(video.postedAt).toDateString() === today
+      video.groupId === groupId
+      // Removed date check to be consistent with group-view-page
     );
     
     console.log(`Has user recorded for group ${groupId}? ${hasRecorded}`);
     if (hasRecorded) {
-      const todayVideo = allVideos.find((video: any) => 
-        video.userId === user?.id && 
-        video.groupId === groupId &&
-        new Date(video.postedAt).toDateString() === today
-      );
+      // Get most recent video for this group
+      const groupVideos = allVideos
+        .filter((v: any) => v.userId === user?.id && v.groupId === groupId)
+        .sort((a: any, b: any) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
       
-      console.log(`Found video for group ${groupId}:`, todayVideo);
+      const latestVideo = groupVideos[0];
+      console.log(`Found video for group ${groupId}:`, latestVideo);
       
       // Log processing status if available
-      if (todayVideo && todayVideo.processing !== undefined) {
-        console.log(`Video processing status: ${todayVideo.processing ? 'Processing' : 'Ready'}`);
+      if (latestVideo && latestVideo.processing !== undefined) {
+        console.log(`Video processing status: ${latestVideo.processing ? 'Processing' : 'Ready'}`);
       }
+      
+      // Check if from today - for debugging
+      const videoDate = new Date(latestVideo.postedAt).toDateString();
+      console.log(`Video date: ${videoDate}, Today: ${today}, Is today's video: ${videoDate === today}`);
     }
     
     return hasRecorded;

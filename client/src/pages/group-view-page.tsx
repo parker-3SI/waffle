@@ -91,13 +91,14 @@ export default function GroupViewPage() {
     refetchOnWindowFocus: true, // Refetch when window regains focus
   });
   
-  // Check if user already has a video today from the API data
+  // Check if user has ANY video for this group in the API data
+  // No longer limiting to today's date - show all videos regardless of date
   const userHasRealVideoToday = Array.isArray(fetchedVideos) && 
                              fetchedVideos.length > 0 && 
                              fetchedVideos.some((video: any) => 
                                video.userId === user?.id && 
-                               video.groupId === parseInt(id as string, 10) && 
-                               new Date(video.postedAt).toDateString() === new Date().toDateString()
+                               video.groupId === parseInt(id as string, 10)
+                               // Removed date check to match home page logic
                              );
   
   // Create a synthetic processing video entry if:
@@ -190,11 +191,12 @@ export default function GroupViewPage() {
         return;
       }
       
-      // Check if user has already submitted a video today from the API data
+      // Check if user has ANY videos for this group (not just from today)
+      // For consistency with home page, we show all videos regardless of date
       const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
         video.userId === user.id && 
-        video.groupId === group.id && 
-        new Date(video.postedAt).toDateString() === new Date().toDateString()
+        video.groupId === group.id
+        // Removed date check to match home page logic
       );
       
       console.log(`Group ${group.id}: User has recorded video today according to API? ${userHasVideoToday}`);
