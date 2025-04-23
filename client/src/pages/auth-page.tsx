@@ -30,13 +30,13 @@ export default function AuthPage() {
                 src="/images/round_waffle_logo.png" 
                 alt="Waffle Logo" 
                 className="w-24 h-24 mb-3 object-contain"
-                style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
+                style={{ filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)" }}
               />
               <img 
                 src="/images/waffle_wordmark.png" 
                 alt="Weekly Waffle" 
                 className="h-12 w-auto"
-                style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
+                style={{ filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)" }}
               />
             </div>
             <p className="text-lg opacity-90">
@@ -56,13 +56,13 @@ export default function AuthPage() {
               src="/images/round_waffle_logo.png" 
               alt="Waffle Logo" 
               className="w-16 h-16 mb-1 object-contain"
-              style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
+              style={{ filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)" }}
             />
             <img 
               src="/images/waffle_wordmark.png" 
               alt="Weekly Waffle" 
               className="h-8 w-auto"
-              style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
+              style={{ filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)" }}
             />
           </div>
           <p className="text-sm text-muted-foreground">Share your weekly updates with friends</p>

@@ -24,7 +24,7 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
               src="/images/round_waffle_logo.png" 
               alt="Waffle Logo" 
               className="h-8 w-8 object-contain"
-              style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
+              style={{ filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)" }}
             />
           </Link>
           
@@ -34,7 +34,7 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             alt="Waffle" 
             className="h-8"
             style={{ 
-              filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)",
+              filter: "brightness(0) invert(95%) sepia(77%) saturate(2984%) hue-rotate(5deg) brightness(110%) contrast(108%)",
               margin: "0 auto",
               display: "block"
             }}
