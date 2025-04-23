@@ -70,16 +70,16 @@ export default function AuthPage() {
 
         <div className="w-full max-w-sm">
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 rounded-full border p-1">
+            <TabsList className="grid w-full grid-cols-2 rounded-full border p-1 h-11 items-center">
               <TabsTrigger
                 value="login"
-                className="rounded-full py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                className="rounded-full py-1.5 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm h-9"
               >
                 Login
               </TabsTrigger>
               <TabsTrigger
                 value="register"
-                className="rounded-full py-2 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                className="rounded-full py-1.5 transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm h-9"
               >
                 Register
               </TabsTrigger>
