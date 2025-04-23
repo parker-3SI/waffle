@@ -68,7 +68,7 @@ export default function GroupViewPage() {
   
   // Fetch group details
   const { data: group, isLoading } = useQuery<GroupResponse>({
-    queryKey: ['/api/groups', id],
+    queryKey: [`/api/groups/${id}`],
     queryFn: getQueryFn({ on401: "throw" }),
     enabled: !!id && !!user // Only run the query if we have an ID and user
   });
@@ -180,7 +180,7 @@ export default function GroupViewPage() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/groups', id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${id}`] });
       toast({
         title: "Privacy settings updated",
         description: group?.isPrivate 
