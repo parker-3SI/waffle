@@ -312,14 +312,19 @@ router.get('/:groupId/videos', ensureUser, async (req, res) => {
     
     // Add username to each video
     videos = await Promise.all(videos.map(async (video) => {
-      if (video.userId) {
-        const user = await storage.getUser(video.userId);
+      // In case userId is null (shouldn't happen but TS is complaining)
+      const userId = video.userId ?? 0;
+      if (userId > 0) {
+        const user = await storage.getUser(userId);
         return {
           ...video,
-          username: video.userId === req.user!.id ? 'You' : (user?.username || `User ${video.userId}`)
+          username: userId === req.user!.id ? 'You' : (user?.username || `User ${userId}`)
         };
       }
-      return video;
+      return {
+        ...video,
+        username: 'Unknown User'
+      };
     }));
     
     // Return all videos without date filtering

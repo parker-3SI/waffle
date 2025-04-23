@@ -31,6 +31,14 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
   const { toast } = useToast();
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
 
+  // Force refetch when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      console.log("Modal opened, forcing refetch for groupId:", groupId);
+      queryClient.invalidateQueries({ queryKey: [`/api/groups/${groupId}/available-users`] });
+    }
+  }, [isOpen, groupId]);
+
   // Fetch available users who aren't already in the group
   const { data: availableUsers = [], isLoading } = useQuery<User[]>({
     queryKey: [`/api/groups/${groupId}/available-users`],
@@ -40,12 +48,7 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
   // Log data for debugging
   useEffect(() => {
     console.log("Available users in modal:", availableUsers);
-    
-    // Force refetch when modal opens
-    if (isOpen) {
-      queryClient.invalidateQueries({ queryKey: [`/api/groups/${groupId}/available-users`] });
-    }
-  }, [availableUsers, isOpen, groupId]);
+  }, [availableUsers]);
 
   // Add selected users to the group
   const addMembersMutation = useMutation({
