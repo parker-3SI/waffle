@@ -19,7 +19,7 @@ const ensureUser = (req: express.Request, res: express.Response, next: express.N
   next();
 };
 
-// Get all groups the user is a member of and public groups
+// Get all groups the user is a member of and public groups (but mark only member groups as isMember)
 router.get('/', ensureUser, async (req, res) => {
   try {
     // Get all groups the user is a member of
@@ -28,7 +28,7 @@ router.get('/', ensureUser, async (req, res) => {
     // Get all public groups
     const publicGroups = await storage.getPublicGroups();
     
-    // Combine and mark which ones the user is a member of
+    // Combine all groups but only mark the user's actual groups as isMember
     const allGroups = [...publicGroups];
     const userGroupIds = new Set(userGroups.map(g => g.id));
     
@@ -40,7 +40,7 @@ router.get('/', ensureUser, async (req, res) => {
       }
     }
     
-    // Mark membership status
+    // Mark membership status - only true if user is actually a member
     const groupsWithMembership = await Promise.all(
       allGroups.map(async (group) => ({
         ...group,
