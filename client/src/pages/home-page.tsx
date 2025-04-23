@@ -122,6 +122,12 @@ export default function HomePage() {
     enabled: !!user && myGroups.length > 0,
   });
   
+  // Fetch all prompts to have prompt names available
+  const { data: allPrompts } = useQuery<any[]>({
+    queryKey: ['/api/prompts'],
+    staleTime: 5 * 60 * 1000, // 5 minutes - prompts don't change often
+  });
+  
   // Determine if the user has already recorded a video today for each group
   const getHasPostedForGroup = (groupId: number) => {
     if (!allVideos || !Array.isArray(allVideos)) {
@@ -289,14 +295,26 @@ export default function HomePage() {
   const getPromptModeIcon = (mode: string) => {
     switch (mode) {
       case "fixed":
+      case "single":
         return <span className="text-primary mr-1"><MessageSquare size={14} className="text-primary fill-primary/10" /></span>;
       case "random":
+      case "rotate":
         return <span className="text-primary mr-1"><RefreshCcw size={14} className="text-primary" /></span>;
       case "firstWaffler":
         return <span className="text-primary mr-1"><Crown size={14} className="text-primary" /></span>;
       default:
         return <span className="text-primary mr-1"><MessageSquare size={14} className="text-primary" /></span>;
     }
+  };
+  
+  // Helper to get prompt name from prompt ID
+  const getPromptName = (promptId: number | null): string => {
+    if (!promptId || !allPrompts || !Array.isArray(allPrompts)) {
+      return "First Waffler Chooses";
+    }
+    
+    const prompt = allPrompts.find(p => p.id === promptId);
+    return prompt ? prompt.name : "First Waffler Chooses";
   };
 
   return (
@@ -369,7 +387,7 @@ export default function HomePage() {
                       
                       if (canPost) {
                         const promptText = group.promptName || 
-                          (group.currentPrompt?.name || "Default prompt");
+                          (group.currentPrompt?.name || getPromptName(group.currentPromptId) || "Default prompt");
                         toast({ 
                           title: `Recording for ${group.name}`,
                           description: `Using prompt: ${promptText}`
@@ -463,9 +481,11 @@ export default function HomePage() {
                   >
                     {getPromptModeIcon(group.promptMode)}
                     <span>
-                      {group.promptMode === "fixed" ? "Fixed Prompt" : 
-                       group.promptMode === "random" ? "Random Prompts" : 
-                       "First Waffler Chooses"}
+                      {group.promptMode === "single" || group.promptMode === "fixed" 
+                       ? getPromptName(group.currentPromptId)
+                       : group.promptMode === "rotate" || group.promptMode === "random" 
+                         ? "Random Prompts"
+                         : "First Waffler Chooses"}
                     </span>
                   </Badge>
                   
