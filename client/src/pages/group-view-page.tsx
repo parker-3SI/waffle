@@ -38,6 +38,7 @@ import {
   Trash2,
   AlertTriangle
 } from "lucide-react";
+import { Icon, iconStyle } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 
 export default function GroupViewPage() {
@@ -332,7 +333,7 @@ export default function GroupViewPage() {
             onClick={() => setLocation("/")}
             className="mr-2"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <Icon icon={ArrowLeft} size={20} />
           </Button>
         </div>
         
@@ -345,18 +346,18 @@ export default function GroupViewPage() {
           <div className="flex flex-wrap gap-2 mb-3">
             {group?.isPrivate ? (
               <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-                <Lock className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                <Icon icon={Lock} size={12} />
                 <span>Private Group</span>
               </Badge>
             ) : (
               <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-                <Globe className="h-3 w-3" style={{ color: '#FFEA00' }} />
+                <Icon icon={Globe} size={12} />
                 <span>Public Group</span>
               </Badge>
             )}
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-              <Calendar className="h-3 w-3" style={{ color: '#FFEA00' }} />
+              <Icon icon={Calendar} size={12} />
               <span>Waffle Day: {group?.waffleDay === 0 ? 'Sunday' : 
                                  group?.waffleDay === 1 ? 'Monday' : 
                                  group?.waffleDay === 2 ? 'Tuesday' : 
@@ -367,12 +368,12 @@ export default function GroupViewPage() {
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-              <Users className="h-3 w-3" style={{ color: '#FFEA00' }} />
+              <Icon icon={Users} size={12} />
               <span>{group?.members?.length || 3} members</span>
             </Badge>
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-              <ArrowClockwise className="h-3 w-3" style={{ color: '#FFEA00' }} />
+              <Icon icon={ArrowClockwise} size={12} />
               <span>Weekly Rotation</span>
             </Badge>
           </div>
@@ -380,7 +381,7 @@ export default function GroupViewPage() {
           {/* Current prompt display - in future versions, first person to record will be able to pick the prompt */}
           {/* FUTURE FEATURE: Allow first recorder to pick prompt */}
           <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
-            <MessageSquare className="h-4 w-4 mr-2" style={{ color: '#FFEA00' }} />
+            <Icon icon={MessageSquare} size={16} className="mr-2" />
             <div className="text-sm">
               <span className="font-medium" style={{ color: '#FFEA00' }}>Current Prompt:</span>
               <span className="ml-1 text-muted-foreground">Rose/Thorn - Share a high and low from your week</span>
@@ -428,7 +429,7 @@ export default function GroupViewPage() {
                       }, 50);
                     }}
                   >
-                    <Video className="h-5 w-5 mr-2 text-black" />
+                    <Icon icon={Video} size={20} className="mr-2" color="#000" />
                     Record Your Waffle
                   </Button>
                 );
@@ -520,7 +521,7 @@ export default function GroupViewPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center">
                           <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
-                          <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                          <Icon icon={CheckCircle} size={16} className="flex-shrink-0 waffle-icon-glow" />
                           {member.role === 'admin' && (
                             <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
                           )}
@@ -585,7 +586,7 @@ export default function GroupViewPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center">
                             <p className="font-medium text-primary text-lg mr-2 truncate">{displayName}</p>
-                            <Video className="h-4 w-4 flex-shrink-0 text-primary waffle-icon-glow" />
+                            <Icon icon={Video} size={16} className="flex-shrink-0 waffle-icon-glow" />
                             {member.role === 'admin' && (
                               <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">Admin</Badge>
                             )}
@@ -606,7 +607,7 @@ export default function GroupViewPage() {
                         style={{ backgroundColor: '#FFEA00' }}
                         size="sm"
                       >
-                        <Video className="h-4 w-4 mr-2 text-black" />
+                        <Icon icon={Video} size={16} className="mr-2" color="#000" />
                         Watch Waffle
                       </Button>
                     </div>
