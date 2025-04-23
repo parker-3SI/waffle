@@ -499,14 +499,13 @@ export default function GroupViewPage() {
               const hasVideo = memberVideos.length > 0;
               const isCurrentUser = user?.id === member.userId;
               
-              // Get the member username from the full member object
-              const username = member.username || 
-                (member.userId === 2 ? 'johndoe' : 
-                 member.userId === 3 ? 'janedoe' : 
-                 member.userId === 4 ? 'sarahsmith' : `User ${member.userId}`);
+              // Get the member username from the enhanced member data
+              const username = member.username || `User ${member.userId}`;
                  
               const displayName = isCurrentUser ? 'You' : username;
-              const initial = username ? username.charAt(0).toUpperCase() : 'U';
+              
+              // Use our getInitials utility function to get proper initials
+              const initials = getInitials(username);
               
               // Check for URL parameters indicating a recent submission
               const urlParams = new URLSearchParams(window.location.search);
