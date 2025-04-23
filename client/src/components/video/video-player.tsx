@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { ThumbsUp, MessageSquare, Share2, Flag, Clock, Loader2, Video as VideoIcon, AlertTriangle } from "lucide-react";
+import { ThumbsUp, MessageSquare, Share2, Flag, Clock, Loader2, Video as VideoIcon, AlertTriangle, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -118,13 +118,10 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden waffle-card shadow-md">
       <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
-        <Avatar className="h-7 w-7 waffle-avatar"
+        <div className="h-7 w-7 rounded-full flex items-center justify-center"
           style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
-          <AvatarImage src={""} alt={video.username || "User"} />
-          <AvatarFallback className="text-xs" style={{ color: '#FFEA00' }}>
-            {video.username?.[0] || "U"}
-          </AvatarFallback>
-        </Avatar>
+          <User className="h-4 w-4" style={{ color: '#FFEA00' }} />
+        </div>
         <div className="flex-1 min-w-0">
           <div className="font-medium text-sm truncate">{video.username || "User"}</div>
           <div className="text-xs text-muted-foreground flex items-center gap-1">
@@ -254,10 +251,10 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                     {video.commentsBySection && video.commentsBySection[section]?.length ? (
                       video.commentsBySection[section].map((comment: Comment & { likesCount: number; isLiked: boolean }) => (
                         <div key={comment.id} className="flex gap-1.5 group">
-                          <Avatar className="h-6 w-6 waffle-avatar"
+                          <div className="h-6 w-6 rounded-full flex items-center justify-center"
                             style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
-                            <AvatarFallback className="text-xs" style={{ color: '#FFEA00' }}>U</AvatarFallback>
-                          </Avatar>
+                            <User className="h-3.5 w-3.5" style={{ color: '#FFEA00' }} />
+                          </div>
                           <div className="flex-1">
                             <div className="bg-muted rounded-lg p-1.5">
                               <div className="font-medium text-xs">User</div>
