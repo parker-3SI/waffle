@@ -389,15 +389,17 @@ export default function VideoRecordPage() {
       // Guarantee successful navigation - no toasts
       setTimeout(() => {
         console.log("Forcing successful navigation without toast...");
-        // Add timestamp to ensure cache is refreshed
-        setLocation(`/group/${parsedId}?tab=videos&ts=${Date.now()}`);
+        // Add timestamp and groupId to ensure cache is refreshed and home screen knows which group had a recording
+        setLocation(`/group/${parsedId}?tab=videos&ts=${Date.now()}&groupId=${parsedId}`);
       }, 1000); // Quick redirect
     } catch (error) {
       console.error("Error in submission:", error);
-      // Force navigation even on error - no toast, but add refresh parameter
+      // Force navigation even on error - no toast, but add refresh parameter and groupId
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${parsedId}/videos`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
-      setLocation(`/group/${parsedId}?tab=videos&refresh=${Date.now()}`);
+      console.log("Force refreshing cache before navigation");
+      setLocation(`/group/${parsedId}?tab=videos&refresh=${Date.now()}&groupId=${parsedId}`);
     }
   };
   
@@ -659,8 +661,8 @@ export default function VideoRecordPage() {
               <Button
                 onClick={() => {
                   console.log("Using emergency skip button without toast");
-                  // No toast notification - silently redirect with refresh parameter
-                  setLocation(`/group/${parsedId}?tab=videos&refresh=${Date.now()}`);
+                  // No toast notification - silently redirect with refresh parameter and groupId
+                  setLocation(`/group/${parsedId}?tab=videos&refresh=${Date.now()}&groupId=${parsedId}`);
                 }}
                 variant="outline"
                 className="w-full py-2 text-xs"

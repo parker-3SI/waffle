@@ -116,15 +116,45 @@ export default function HomePage() {
   
   // Determine if the user has already recorded a video today for each group
   const getHasPostedForGroup = (groupId: number) => {
-    if (!allVideos || !Array.isArray(allVideos)) return false;
+    if (!allVideos || !Array.isArray(allVideos)) {
+      console.log(`No videos available for group ${groupId} check`);
+      return false;
+    }
     
     // Check if any video is from today, belongs to this group, and belongs to the current user
     const today = new Date().toDateString();
-    return allVideos.some((video: any) => 
+    
+    // Check URL parameters to see if there's a timestamp or refresh indicator
+    // This helps track videos that are still processing but have been recorded
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+    const recordedGroupId = urlParams.get('groupId');
+    
+    // If URL indicates we just recorded for this specific group, show it as recorded
+    if (hasJustRecorded && recordedGroupId && parseInt(recordedGroupId) === groupId) {
+      console.log(`Just recorded for group ${groupId} according to URL params`);
+      return true;
+    }
+    
+    // Otherwise check for actual videos in the API response
+    const hasRecorded = allVideos.some((video: any) => 
       video.userId === user?.id && 
       video.groupId === groupId &&
       new Date(video.postedAt).toDateString() === today
     );
+    
+    console.log(`Has user recorded for group ${groupId}? ${hasRecorded}`);
+    if (hasRecorded) {
+      console.log(`Found video for group ${groupId}:`, 
+        allVideos.find((video: any) => 
+          video.userId === user?.id && 
+          video.groupId === groupId &&
+          new Date(video.postedAt).toDateString() === today
+        )
+      );
+    }
+    
+    return hasRecorded;
   };
   
   // Return the specific video object if it exists for today
