@@ -709,9 +709,8 @@ export default function GroupViewPage() {
                 variant="outline"
                 className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10"
                 onClick={() => {
-                  if (confirm("Are you sure you want to permanently delete this group? This action cannot be undone.")) {
-                    deleteGroupMutation.mutate();
-                  }
+                  // No confirmation - execute immediately
+                  deleteGroupMutation.mutate();
                 }}
                 disabled={deleteGroupMutation.isPending}
               >

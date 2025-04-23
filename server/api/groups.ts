@@ -147,13 +147,23 @@ router.get('/:groupId', ensureUser, async (req, res) => {
     const members = await storage.getGroupMembers(groupId);
     console.log(`[Group API] Group members found: ${members.length}`, members.map(m => `userId: ${m.userId}, role: ${m.role}`));
     
+    // Enhance members with username info
+    const enhancedMembers = await Promise.all(members.map(async (member) => {
+      // Get user info for this member
+      const user = await storage.getUser(member.userId);
+      return {
+        ...member,
+        username: user?.username || `User ${member.userId}`
+      };
+    }));
+    
     const isAdmin = await storage.isGroupAdmin(groupId, userId);
     console.log(`[Group API] User ${userId} is admin of group ${groupId}: ${isAdmin}`);
     
     const responseData = {
       ...group,
       currentPrompt,
-      members,
+      members: enhancedMembers, // Use enhanced members with username info
       isAdmin,
     };
     
