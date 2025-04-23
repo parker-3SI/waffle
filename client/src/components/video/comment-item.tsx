@@ -17,8 +17,10 @@ interface CommentItemProps {
 export default function CommentItem({
   text,
   createdAt,
-  username = "User",
+  username,
 }: CommentItemProps) {
+  // If no username is provided, use a fallback
+  const displayName = username || "User";
   
   // Format timestamp for better readability
   const formattedTime = format(new Date(createdAt), 'MMM d, h:mm a');
@@ -29,10 +31,10 @@ export default function CommentItem({
         <div className="flex flex-wrap items-center gap-1">
           <Avatar className="h-6 w-6 mr-1 bg-primary text-black text-xs font-bold rounded-full">
             <AvatarFallback style={{ backgroundColor: '#FFEA00', color: 'black', fontWeight: 'bold' }}>
-              {getInitials(username)}
+              {getInitials(displayName)}
             </AvatarFallback>
           </Avatar>
-          <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>{username}</span>
+          <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>{displayName}</span>
           <span className="text-xs text-muted-foreground ml-1">
             {formattedTime}
           </span>

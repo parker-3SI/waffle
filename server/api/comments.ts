@@ -43,14 +43,19 @@ router.get('/videos/:videoId/comments', async (req: Request, res: Response) => {
       const isLiked = await storage.isCommentLiked(comment.id, req.user.id);
       
       // Get the username of the commenter
-      const commenter = comment.userId ? await storage.getUser(comment.userId) : null;
-      const username = commenter ? commenter.username : "Unknown User";
+      let username = "Unknown User";
+      if (typeof comment.userId === 'number') {
+        const commenter = await storage.getUser(comment.userId);
+        if (commenter) {
+          username = commenter.username;
+        }
+      }
       
       return {
         ...comment,
         likesCount: likes.length,
         isLiked,
-        username: username
+        username
       };
     }));
     
