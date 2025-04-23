@@ -21,19 +21,20 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             title="Go to home page"
           >
             <img 
-              src="/images/waffle-logo-fixed.svg" 
+              src="/images/round_waffle_logo.png" 
               alt="Waffle Logo" 
-              className="h-8 w-8"
+              className="h-8 w-8 object-contain"
+              style={{ filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)" }}
             />
           </Link>
           
           {/* Center: Waffle Wordmark */}
           <img 
-            src="/images/waffle-wordmark-fixed.svg" 
+            src="/images/waffle_wordmark.png" 
             alt="Waffle" 
             className="h-8"
             style={{ 
-              filter: "drop-shadow(0 0 2px rgba(255, 234, 0, 0.3))",
+              filter: "invert(80%) sepia(54%) saturate(591%) hue-rotate(10deg) brightness(104%) contrast(106%)",
               margin: "0 auto",
               display: "block"
             }}
