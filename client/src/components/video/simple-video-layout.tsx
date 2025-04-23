@@ -78,10 +78,9 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
     <div className={`space-y-6 ${isMobile ? 'pb-20' : ''}`}>
       <Card className="overflow-hidden waffle-card shadow-md">
         <CardHeader className="p-2 pt-3 pb-2 space-y-0 flex flex-row items-center gap-2">
-          <Avatar className="h-7 w-7 waffle-avatar"
-            style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
-            <AvatarFallback className="text-xs" style={{ color: '#FFEA00' }}>
-              {video.username?.[0] || "U"}
+          <Avatar className="h-7 w-7">
+            <AvatarFallback className="text-xs bg-primary text-primary-foreground">
+              {video.username ? video.username[0].toUpperCase() : "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">

@@ -17,7 +17,7 @@ interface CommentItemProps {
 export default function CommentItem({
   text,
   createdAt,
-  username,
+  username = "User",
 }: CommentItemProps) {
   
   // Format timestamp for better readability

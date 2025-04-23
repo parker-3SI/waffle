@@ -214,23 +214,16 @@ export default function GroupViewPage() {
     }
   }, [group]);
 
-  // Copy invite link to clipboard
+  // Copy invite link to clipboard - no toast/popup confirmation per user requirement
   const copyInviteLink = () => {
     navigator.clipboard.writeText(inviteUrl)
       .then(() => {
         setCopied(true);
-        toast({
-          title: "Copied to clipboard",
-          description: "Share this link to invite friends"
-        });
+        // Visual feedback with state change only, no popup
         setTimeout(() => setCopied(false), 2000);
       })
       .catch(() => {
-        toast({
-          title: "Failed to copy",
-          description: "Please try again",
-          variant: "destructive"
-        });
+        console.error("Failed to copy link to clipboard");
       });
   };
 

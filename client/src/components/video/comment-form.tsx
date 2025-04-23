@@ -28,17 +28,11 @@ export default function CommentForm({ videoId, section, username }: CommentFormP
     onSuccess: () => {
       setText('');
       queryClient.invalidateQueries({ queryKey: [`/api/videos/${videoId}/comments`] });
-      toast({
-        title: 'Comment added',
-        description: 'Your comment was posted successfully',
-      });
+      // No toast notifications/confirmations per user requirement
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Failed to add comment',
-        description: error.message,
-        variant: 'destructive',
-      });
+      console.error('Error adding comment:', error);
+      // No toast error messages either, just log to console
     }
   });
   
