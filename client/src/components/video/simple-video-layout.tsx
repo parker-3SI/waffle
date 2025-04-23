@@ -90,72 +90,65 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
               {timeAgo}
             </div>
           </div>
-          {video.prompt && (
-            <div className="waffle-badge text-xs py-0.5 px-1.5 rounded-full truncate max-w-[100px]" 
-              style={{ color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.5)', backgroundColor: 'rgba(255, 234, 0, 0.1)' }}>
-              {video.prompt.name}
-            </div>
-          )}
         </CardHeader>
-        
-        <CardContent className="p-0">
-          <div className="aspect-video w-full relative">
-            {isProcessing ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
-                <Loader2 className="h-8 w-8 animate-spin mb-2" style={{ color: '#FFEA00' }} />
-                <p className="text-sm">Processing your video...</p>
-                <p className="text-xs opacity-70 mt-1">This may take a minute</p>
-              </div>
-            ) : !video.videoUrl ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
-                <AlertTriangle className="h-8 w-8 mb-2" style={{ color: '#FFEA00' }} />
-                <p className="text-sm">Video unavailable</p>
-              </div>
-            ) : (
-              <video 
-                ref={videoRef}
-                src={video.videoUrl} 
-                controls 
-                className="w-full h-full object-contain bg-black"
-                poster="/placeholder-video.jpg"
-                playsInline // Better for iOS
-                controlsList="nodownload" // Prevent downloads on supported browsers
-                onError={() => console.error("Video playback error")}
-                // Mobile-friendly attributes
-                webkit-playsinline="true"
-                preload="metadata"
-              />
-            )}
-          </div>
-        </CardContent>
       </Card>
       
-      {/* Section divider header - helps clarify that there are multiple sections */}
+      {/* Prompt Name Header */}
       {video.prompt?.name && (
         <div className="py-2 px-4 bg-primary/10 rounded-lg my-4">
           <h2 className="font-bold text-center" style={{ color: '#FFEA00' }}>
-            {video.prompt.name} Video Sections
+            {video.prompt.name}
           </h2>
-          <p className="text-xs text-center mt-1 text-muted-foreground">
-            Scroll down to view all sections and comments
-          </p>
         </div>
       )}
       
-      {/* Sections with comments */}
+      {/* Video sections displayed top to bottom on one page */}
       {video.prompt?.sections && video.prompt.sections.length > 0 ? (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {video.prompt.sections.map((section: string, index: number) => (
-            <div key={section} 
-              className="bg-card rounded-lg p-4 space-y-4 border-2" 
-              style={{ borderColor: 'rgba(255, 234, 0, 0.3)' }}
-            >
-              <h3 className="text-lg font-semibold py-2 border-b mb-3" style={{ borderColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00' }}>
-                Section {index + 1}: {section}
+            <div key={section} className="space-y-4">
+              {/* Section Title */}
+              <h3 className="text-lg font-semibold py-2 px-4 bg-primary/5 rounded-lg" style={{ color: '#FFEA00' }}>
+                {section}
               </h3>
               
+              {/* Video Element for this section */}
+              <div className="aspect-video w-full relative">
+                {isProcessing ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
+                    <Loader2 className="h-8 w-8 animate-spin mb-2" style={{ color: '#FFEA00' }} />
+                    <p className="text-sm">Processing your video...</p>
+                  </div>
+                ) : !video.videoUrl ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
+                    <AlertTriangle className="h-8 w-8 mb-2" style={{ color: '#FFEA00' }} />
+                    <p className="text-sm">Video unavailable</p>
+                  </div>
+                ) : (
+                  <video 
+                    src={video.videoUrl} 
+                    controls 
+                    className="w-full h-full object-contain bg-black"
+                    poster="/placeholder-video.jpg"
+                    playsInline
+                    controlsList="nodownload"
+                    onError={() => console.error("Video playback error")}
+                    webkit-playsinline="true"
+                    preload="metadata"
+                    // When this video plays, pause all others
+                    onPlay={(e) => {
+                      document.querySelectorAll('video').forEach(vid => {
+                        if (vid !== e.target) {
+                          vid.pause();
+                        }
+                      });
+                    }}
+                  />
+                )}
+              </div>
+              
               {/* Comments for this section */}
-              <div className="space-y-4">
+              <div className="rounded-lg p-4 bg-card">
                 <CommentForm 
                   videoId={video.id} 
                   section={section} 
@@ -163,7 +156,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                 />
                 
                 {commentsBySection[section]?.length > 0 ? (
-                  <div>
+                  <div className="mt-4">
                     {commentsBySection[section].map(comment => (
                       <CommentItem
                         key={comment.id}
@@ -172,7 +165,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center text-sm text-muted-foreground py-3">
+                  <div className="text-center text-sm text-muted-foreground py-3 mt-4">
                     No comments yet for this section
                   </div>
                 )}

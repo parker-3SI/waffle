@@ -135,7 +135,7 @@ export function VideoModal({
             </DialogClose>
             
             {/* Video Content with Sections and Comments All in One View */}
-            <div className="w-full max-h-[80vh] overflow-y-auto p-4">
+            <div className="w-full h-[80vh] overflow-y-auto p-4">
               {hasVideos && currentVideo?.videoUrl ? (
                 <div>
                   {/* Combine prompt data with the video */}
