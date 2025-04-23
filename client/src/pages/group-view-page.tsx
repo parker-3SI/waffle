@@ -201,14 +201,35 @@ export default function GroupViewPage() {
   // Leave group mutation
   const leaveGroupMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("DELETE", `/api/groups/${id}/leave`, {});
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to leave group");
+      try {
+        // Use fetch directly for more control over the response
+        const res = await fetch(`/api/groups/${id}/leave`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!res.ok) {
+          let errorMessage = "Failed to leave group";
+          try {
+            const errorData = await res.json();
+            errorMessage = errorData.error || errorMessage;
+          } catch (e) {
+            // If we can't parse JSON, use the status text
+            errorMessage = res.statusText || errorMessage;
+          }
+          throw new Error(errorMessage);
+        }
+        
+        return await res.json();
+      } catch (error) {
+        console.error("Leave group error:", error);
+        throw error;
       }
-      return true;
     },
     onSuccess: () => {
+      console.log("Successfully left group");
       toast({
         title: "Left group successfully",
         description: "You have been removed from this group"
@@ -217,12 +238,13 @@ export default function GroupViewPage() {
       // Force invalidate groups query to update the UI
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       
-      // Use setTimeout to ensure toast is shown before redirect
+      // Redirect after a short delay to show toast
       setTimeout(() => {
-        window.location.href = '/';
-      }, 500);
+        window.location.replace('/');
+      }, 1000);
     },
     onError: (error: any) => {
+      console.error("Leave group mutation error:", error);
       toast({
         title: "Failed to leave group",
         description: error.message || "Please try again",
@@ -234,14 +256,35 @@ export default function GroupViewPage() {
   // Delete group mutation (admin only)
   const deleteGroupMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("DELETE", `/api/groups/${id}`, {});
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to delete group");
+      try {
+        // Use fetch directly for more control over the response
+        const res = await fetch(`/api/groups/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!res.ok) {
+          let errorMessage = "Failed to delete group";
+          try {
+            const errorData = await res.json();
+            errorMessage = errorData.error || errorMessage;
+          } catch (e) {
+            // If we can't parse JSON, use the status text
+            errorMessage = res.statusText || errorMessage;
+          }
+          throw new Error(errorMessage);
+        }
+        
+        return await res.json();
+      } catch (error) {
+        console.error("Delete group error:", error);
+        throw error;
       }
-      return true;
     },
     onSuccess: () => {
+      console.log("Successfully deleted group");
       toast({
         title: "Group deleted",
         description: "The group has been permanently deleted"
@@ -250,12 +293,13 @@ export default function GroupViewPage() {
       // Force invalidate groups query to update the UI
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       
-      // Use setTimeout to ensure toast is shown before redirect
+      // Redirect after a short delay to show toast
       setTimeout(() => {
-        window.location.href = '/';
-      }, 500);
+        window.location.replace('/');
+      }, 1000);
     },
     onError: (error: any) => {
+      console.error("Delete group mutation error:", error);
       toast({
         title: "Failed to delete group",
         description: error.message || "Please try again",
@@ -643,7 +687,9 @@ export default function GroupViewPage() {
             </Button>
             
             {/* Delete Group Button - Admins only */}
-            {group?.isAdmin && (
+            {Array.isArray(group?.members) && group?.members.some((member: any) => 
+              member.userId === user?.id && member.role === "admin"
+            ) && (
               <Button
                 variant="outline"
                 className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10"
@@ -668,7 +714,9 @@ export default function GroupViewPage() {
           <div className="mt-4 px-3 py-2 bg-orange-500/10 border border-orange-500/20 rounded-md flex">
             <AlertTriangle className="h-4 w-4 text-orange-500 mr-2 flex-shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground">
-              {group?.isAdmin 
+              {Array.isArray(group?.members) && group?.members.some((member: any) => 
+                member.userId === user?.id && member.role === "admin"
+              )
                 ? "Deleting a group will permanently remove all videos and cannot be undone."
                 : "Leaving the group will remove your access to all videos in this group."}
             </p>
