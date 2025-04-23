@@ -19,6 +19,7 @@ import { getInitials } from "@/components/video/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
+import AddMembersModal from "@/components/groups/add-members-modal";
 import type { Group, GroupMember, Prompt, Video as VideoType } from "@shared/schema";
 
 // Type for the group data returned from the API

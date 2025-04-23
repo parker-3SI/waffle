@@ -450,4 +450,88 @@ router.delete('/:groupId', ensureUser, async (req, res) => {
   }
 });
 
+// Get all available users for adding to a group
+router.get('/:groupId/available-users', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is a group admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Only group admins can add members' });
+    }
+    
+    // Get all users
+    const allUsers = await storage.getAllUsers();
+    
+    // Get current group members
+    const groupMembers = await storage.getGroupMembers(groupId);
+    const memberUserIds = groupMembers.map(member => member.userId);
+    
+    // Filter out users who are already members
+    const availableUsers = allUsers
+      .filter(user => !memberUserIds.includes(user.id))
+      .map(user => ({
+        id: user.id,
+        username: user.username,
+        // Exclude sensitive data like password
+      }));
+    
+    res.json(availableUsers);
+  } catch (error) {
+    console.error('Error fetching available users:', error);
+    res.status(500).json({ error: 'Failed to fetch available users' });
+  }
+});
+
+// Add multiple users to a group
+router.post('/:groupId/add-members', ensureUser, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    if (isNaN(groupId)) {
+      return res.status(400).json({ error: 'Invalid group ID' });
+    }
+    
+    // Ensure user is a group admin
+    const isAdmin = await storage.isGroupAdmin(groupId, req.user!.id);
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'Only group admins can add members' });
+    }
+    
+    // Validate request body
+    const schema = z.object({
+      userIds: z.array(z.number().int().positive())
+    });
+    
+    const { userIds } = schema.parse(req.body);
+    
+    // Add each user to the group
+    const newMembers = [];
+    for (const userId of userIds) {
+      // Skip if already a member
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) {
+        const member = await storage.joinGroup(groupId, userId, 'member');
+        newMembers.push(member);
+      }
+    }
+    
+    res.status(200).json({ 
+      success: true,
+      message: `Added ${newMembers.length} members to the group`,
+      newMembers
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Invalid user data', details: error.errors });
+    }
+    
+    console.error('Error adding members to group:', error);
+    res.status(500).json({ error: 'Failed to add members to group' });
+  }
+});
+
 export default router;
