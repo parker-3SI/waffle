@@ -340,25 +340,13 @@ export default function GroupViewPage() {
   return (
     <PageLayout>
       <div className="p-4">
-        {/* Back button */}
-        <div className="flex items-center mb-3">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => setLocation("/")}
-            className="mr-2"
-          >
-            <Icon icon={ArrowLeft} size={20} />
-          </Button>
-        </div>
-        
         {/* Group name and details */}
-        <div className="mb-6">
+        <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-primary mb-3" style={{ color: '#FFEA00' }}>
             {group?.name || "Wednesday Waffle"}
           </h1>
           
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="flex flex-wrap gap-2 mb-3 justify-center">
             {group?.isPrivate ? (
               <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
                 <Icon icon={Lock} size={12} />
@@ -395,11 +383,13 @@ export default function GroupViewPage() {
           
           {/* Current prompt display - in future versions, first person to record will be able to pick the prompt */}
           {/* FUTURE FEATURE: Allow first recorder to pick prompt */}
-          <div className="flex items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
-            <Icon icon={MessageSquare} size={16} className="mr-2" />
-            <div className="text-sm">
-              <span className="font-medium" style={{ color: '#FFEA00' }}>Current Prompt:</span>
-              <span className="ml-1 text-muted-foreground">
+          <div className="flex flex-col items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
+            <div className="flex items-center mb-1">
+              <Icon icon={MessageSquare} size={16} className="mr-2" />
+              <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>Current Prompt:</span>
+            </div>
+            <div className="text-sm text-center">
+              <span className="text-muted-foreground">
                 {group?.currentPrompt?.name || "Loading prompt..."}
                 {group?.currentPrompt?.sections && group.currentPrompt.sections.length > 0 && 
                   ` - ${group.currentPrompt.sections.join(' and ')}`}
@@ -678,7 +668,7 @@ export default function GroupViewPage() {
         </Button>
         
         {/* Group Management Section */}
-        <div className="mt-8 mb-4">
+        <div className="mt-8 mb-4 text-center max-w-md mx-auto">
           <h3 className="text-sm font-semibold mb-4 text-primary" style={{ color: '#FFEA00' }}>Group Management</h3>
           
           <div className="space-y-4">
