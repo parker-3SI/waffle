@@ -239,12 +239,7 @@ export default function GroupViewPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${id}`] });
-      toast({
-        title: "Privacy settings updated",
-        description: group?.isPrivate 
-          ? "Group is now public and discoverable" 
-          : "Group is now private"
-      });
+      // No toast notification per user request
     },
     onError: () => {
       toast({
@@ -268,18 +263,12 @@ export default function GroupViewPage() {
     },
     onSuccess: () => {
       console.log("Successfully left group");
-      toast({
-        title: "Left group successfully",
-        description: "You have been removed from this group"
-      });
       
       // Force invalidate groups query to update the UI
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       
-      // Redirect after a short delay to show toast
-      setTimeout(() => {
-        window.location.replace('/');
-      }, 1000);
+      // Redirect immediately without toast
+      window.location.replace('/');
     },
     onError: (error: any) => {
       console.error("Leave group mutation error:", error);
@@ -304,18 +293,12 @@ export default function GroupViewPage() {
     },
     onSuccess: () => {
       console.log("Successfully deleted group");
-      toast({
-        title: "Group deleted",
-        description: "The group has been permanently deleted"
-      });
       
       // Force invalidate groups query to update the UI
       queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
       
-      // Redirect after a short delay to show toast
-      setTimeout(() => {
-        window.location.replace('/');
-      }, 1000);
+      // Redirect immediately without toast
+      window.location.replace('/');
     },
     onError: (error: any) => {
       console.error("Delete group mutation error:", error);
@@ -687,8 +670,9 @@ export default function GroupViewPage() {
               variant="outline"
               className="w-full border-orange-500/30 text-orange-500 hover:bg-orange-500/10"
               onClick={() => {
-                // No confirmation - execute immediately
-                leaveGroupMutation.mutate();
+                if (confirm("Are you sure you want to leave this group?")) {
+                  leaveGroupMutation.mutate();
+                }
               }}
               disabled={leaveGroupMutation.isPending}
             >
@@ -708,8 +692,9 @@ export default function GroupViewPage() {
                 variant="outline"
                 className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10"
                 onClick={() => {
-                  // No confirmation - execute immediately
-                  deleteGroupMutation.mutate();
+                  if (confirm("Are you sure you want to permanently delete this group? This action cannot be undone.")) {
+                    deleteGroupMutation.mutate();
+                  }
                 }}
                 disabled={deleteGroupMutation.isPending}
               >

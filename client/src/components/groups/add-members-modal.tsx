@@ -63,10 +63,7 @@ export default function AddMembersModal({ groupId, isOpen, onClose }: AddMembers
     onSuccess: () => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${groupId}`] });
-      toast({
-        title: "Members added successfully",
-        description: `${selectedUsers.length} member${selectedUsers.length === 1 ? '' : 's'} added to the group.`,
-      });
+      // No success toast per user's request
       setSelectedUsers([]);
       onClose();
     },
