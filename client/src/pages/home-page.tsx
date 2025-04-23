@@ -49,7 +49,8 @@ import {
   Lock,
   Camera,
   RefreshCcw,
-  Crown
+  Crown,
+  Check
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -124,6 +125,19 @@ export default function HomePage() {
       video.groupId === groupId &&
       new Date(video.postedAt).toDateString() === today
     );
+  };
+  
+  // Return the specific video object if it exists for today
+  const getTodaysVideoForGroup = (groupId: number) => {
+    if (!allVideos || !Array.isArray(allVideos)) return null;
+    
+    // Find video from today for this group by this user
+    const today = new Date().toDateString();
+    return allVideos.find((video: any) => 
+      video.userId === user?.id && 
+      video.groupId === groupId &&
+      new Date(video.postedAt).toDateString() === today
+    ) || null;
   };
   
   // Add hasPosted flag to each group
@@ -282,19 +296,19 @@ export default function HomePage() {
               >
                 {/* First row: Camera, Group Name, Waffle Day - all vertically centered */}
                 <div className="flex items-center mb-2">
-                  {/* Left: Camera Button */}
+                  {/* Left: Camera/Status Button */}
                   <button
                     className={`w-10 h-10 mr-3 relative rounded-lg z-10 border-2 flex-shrink-0
                       ${!canPost ? 'cursor-not-allowed' : 'cursor-pointer waffle-glow'}
                       transition-all duration-300`}
                     style={{ 
-                      borderColor: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)'
+                      borderColor: canPost ? '#FFEA00' : 
+                                  (isToday && group.hasPosted) ? '#FFEA00' : 
+                                  'rgba(255, 234, 0, 0.4)'
                     }}
                     onClick={(e) => {
                       e.stopPropagation(); // Prevent triggering parent div's onClick
                       e.preventDefault(); // Prevent any default behavior
-                      
-                      console.log("Camera button clicked");
                       
                       if (canPost) {
                         const promptText = group.promptName || 
@@ -306,15 +320,20 @@ export default function HomePage() {
                         
                         // Use a timeout to ensure the navigation happens after the event handling
                         setTimeout(() => {
-                          console.log("Navigating to record page:", `/group/${group.id}/record`);
                           setLocation(`/group/${group.id}/record`);
                         }, 50);
-                      } else if (isToday) {
+                      } else if (isToday && group.hasPosted) {
+                        // If already posted and is Waffle Day, show a toast and allow viewing
                         toast({ 
-                          title: "Already posted",
-                          description: "You've already posted your waffle for today!"
+                          title: "Waffle completed!",
+                          description: "You've already posted your waffle for today. Visit the group to view it."
                         });
-                      } else {
+                        
+                        // Navigate to the group's video tab
+                        setTimeout(() => {
+                          setLocation(`/group/${group.id}?tab=videos`);
+                        }, 50);
+                      } else if (!isToday) {
                         toast({ 
                           title: "Not waffle day",
                           description: `Waffle day is on ${getDayName(group.waffleDay)}`
@@ -323,16 +342,27 @@ export default function HomePage() {
                     }}
                   >
                     <div className="flex items-center justify-center w-full h-full bg-black rounded-lg">
-                      <Camera 
-                        size={20} 
-                        style={{ color: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)' }} 
-                      />
+                      {isToday && group.hasPosted ? (
+                        <div className="relative">
+                          {/* Checkmark when waffle is posted */}
+                          <Check 
+                            size={20} 
+                            className="text-primary" 
+                            style={{ color: '#FFEA00' }} 
+                          />
+                        </div>
+                      ) : (
+                        <Camera 
+                          size={20} 
+                          style={{ color: canPost ? '#FFEA00' : 'rgba(255, 234, 0, 0.4)' }} 
+                        />
+                      )}
                     </div>
                     
-                    {/* Recording indicator */}
+                    {/* Recording indicator - only show on actionable days */}
                     {canPost && (
                       <div className="absolute -right-1 -top-1 bg-red-500 w-4 h-4 rounded-full 
-                        flex items-center justify-center">
+                        flex items-center justify-center animate-pulse">
                         <div className="w-2 h-2 bg-white rounded-full"></div>
                       </div>
                     )}
