@@ -286,7 +286,8 @@ router.post('/videos', videoUpload, async (req: Request, res: Response) => {
       groupId: videoData.groupId,
       promptId: videoData.promptId,
       videoUrl: '',  // Will be updated with the actual file path
-      expiresAt: null
+      expiresAt: null,
+      processing: true // Default to processing state
     });
     
     if (!validatedData.success) {

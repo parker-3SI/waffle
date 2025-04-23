@@ -70,8 +70,9 @@ export function VideoModal({
   
   // Consider a video as empty/processing if:
   // 1. There's a video entry but it has no videoUrl OR
-  // 2. We just redirected from recording page with timestamp parameters
-  const isEmptyVideo = (processedVideos.length > 0 && !processedVideos[0].videoUrl) || hasJustRecorded;
+  // 2. Server flagged it as processing OR
+  // 3. We just redirected from recording page with timestamp parameters
+  const isEmptyVideo = (processedVideos.length > 0 && (!processedVideos[0].videoUrl || processedVideos[0].processing)) || hasJustRecorded;
   
   // Get the current video based on the index - ensure we don't go out of bounds
   const safeIndex = Math.min(currentIndex, Math.max(0, processedVideos.length - 1));

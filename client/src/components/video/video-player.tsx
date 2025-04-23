@@ -47,9 +47,8 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
   
   // Check if video is in processing state
-  // Use type assertion to handle the processing property
-  const isProcessing = !video.videoUrl || video.videoUrl === '' || 
-                      (video as any).processing === true;
+  // Check both the property directly and as videoUrl, which is most important
+  const isProcessing = !video.videoUrl || video.videoUrl === '' || video.processing === true;
   
   // Submit a comment
   const submitComment = async () => {

@@ -145,6 +145,7 @@ export default function HomePage() {
     }
     
     // Otherwise check for actual videos in the API response
+    // Count both completed videos and videos still processing as "posted"
     const hasRecorded = allVideos.some((video: any) => 
       video.userId === user?.id && 
       video.groupId === groupId &&
@@ -153,13 +154,18 @@ export default function HomePage() {
     
     console.log(`Has user recorded for group ${groupId}? ${hasRecorded}`);
     if (hasRecorded) {
-      console.log(`Found video for group ${groupId}:`, 
-        allVideos.find((video: any) => 
-          video.userId === user?.id && 
-          video.groupId === groupId &&
-          new Date(video.postedAt).toDateString() === today
-        )
+      const todayVideo = allVideos.find((video: any) => 
+        video.userId === user?.id && 
+        video.groupId === groupId &&
+        new Date(video.postedAt).toDateString() === today
       );
+      
+      console.log(`Found video for group ${groupId}:`, todayVideo);
+      
+      // Log processing status if available
+      if (todayVideo && todayVideo.processing !== undefined) {
+        console.log(`Video processing status: ${todayVideo.processing ? 'Processing' : 'Ready'}`);
+      }
     }
     
     return hasRecorded;
@@ -171,11 +177,19 @@ export default function HomePage() {
     
     // Find video from today for this group by this user
     const today = new Date().toDateString();
-    return allVideos.find((video: any) => 
+    const todayVideo = allVideos.find((video: any) => 
       video.userId === user?.id && 
       video.groupId === groupId &&
       new Date(video.postedAt).toDateString() === today
     ) || null;
+    
+    // Log video processing status if this video exists
+    if (todayVideo) {
+      console.log(`Found today's video for group ${groupId}:`, todayVideo);
+      console.log(`Processing status: ${todayVideo.processing ? 'Processing' : 'Ready to play'}`);
+    }
+    
+    return todayVideo;
   };
   
   // Add hasPosted flag to each group
