@@ -538,7 +538,7 @@ export default function GroupViewPage() {
                     </div>
                     
                     <div className="w-full mt-3 py-2 px-4 bg-primary/10 border border-primary/30 rounded-md flex items-center justify-center">
-                      <Loader2 className="h-4 w-4 animate-spin mr-2 text-primary/70" />
+                      <Icon icon={Loader2} size={16} className="animate-spin mr-2" color="#FFEA00" />
                       <span className="text-sm text-primary/70 font-medium">Processing Waffle</span>
                     </div>
                   </div>
@@ -659,7 +659,7 @@ export default function GroupViewPage() {
             // window.open(`sms:?body=${encodeURIComponent('Join my waffle group: ' + inviteUrl)}`, '_system');
           }}
         >
-          <UserPlus className="h-5 w-5 mr-2" style={{ color: '#FFEA00' }} />
+          <Icon icon={UserPlus} size={20} className="mr-2" />
           Add Members
         </Button>
         
@@ -680,9 +680,9 @@ export default function GroupViewPage() {
               disabled={leaveGroupMutation.isPending}
             >
               {leaveGroupMutation.isPending ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <Icon icon={Loader2} size={16} className="mr-2 animate-spin" color="#f97316" />
               ) : (
-                <LogOut className="h-4 w-4 mr-2" />
+                <Icon icon={LogOut} size={16} className="mr-2" color="#f97316" />
               )}
               Leave Group
             </Button>
@@ -702,9 +702,9 @@ export default function GroupViewPage() {
                 disabled={deleteGroupMutation.isPending}
               >
                 {deleteGroupMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Icon icon={Loader2} size={16} className="mr-2 animate-spin" color="#ef4444" />
                 ) : (
-                  <Trash2 className="h-4 w-4 mr-2" />
+                  <Icon icon={Trash2} size={16} className="mr-2" color="#ef4444" />
                 )}
                 Delete Group
               </Button>
@@ -713,7 +713,7 @@ export default function GroupViewPage() {
           
           {/* Warning Note */}
           <div className="mt-4 px-3 py-2 bg-orange-500/10 border border-orange-500/20 rounded-md flex">
-            <AlertTriangle className="h-4 w-4 text-orange-500 mr-2 flex-shrink-0 mt-0.5" />
+            <Icon icon={AlertTriangle} size={16} className="mr-2 flex-shrink-0 mt-0.5" color="#f97316" />
             <p className="text-xs text-muted-foreground">
               {Array.isArray(group?.members) && group?.members.some((member: any) => 
                 member.userId === user?.id && member.role === "admin"
