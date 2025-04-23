@@ -724,17 +724,7 @@ export default function GroupViewPage() {
             )}
           </div>
           
-          {/* Warning Note */}
-          <div className="mt-4 px-3 py-2 bg-orange-500/10 border border-orange-500/20 rounded-md flex">
-            <Icon icon={AlertTriangle} size={16} className="mr-2 flex-shrink-0 mt-0.5" color="#f97316" />
-            <p className="text-xs text-muted-foreground">
-              {Array.isArray(group?.members) && group?.members.some((member: any) => 
-                member.userId === user?.id && member.role === "admin"
-              )
-                ? "Deleting a group will permanently remove all videos and cannot be undone."
-                : "Leaving the group will remove your access to all videos in this group."}
-            </p>
-          </div>
+          {/* Warning notes removed - will be shown in confirmation popup instead */}
         </div>
       </div>
       
