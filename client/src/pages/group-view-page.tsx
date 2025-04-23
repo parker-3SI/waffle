@@ -87,9 +87,12 @@ export default function GroupViewPage() {
   // Check for URL parameters indicating a recent submission
   const urlParams = new URLSearchParams(window.location.search);
   const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
+  const recordedGroupId = urlParams.get('groupId');
+  const isCorrectGroup = recordedGroupId ? parseInt(recordedGroupId) === parseInt(id || '0') : false;
   
   // Create a synthetic video entry if we just recorded but don't have a real entry yet
-  const simulatedVideos = hasJustRecorded ? [
+  // AND the groupId in the URL matches this group's ID
+  const simulatedVideos = (hasJustRecorded && isCorrectGroup) ? [
     {
       id: 0,
       userId: user?.id,
@@ -103,8 +106,9 @@ export default function GroupViewPage() {
   ] : [];
   
   // Use videos from the API if available, otherwise use simulated videos when we've just recorded
+  // But ONLY use simulated videos if the groupId in the URL matches this group's ID
   const videos = (fetchedVideos && Array.isArray(fetchedVideos) && fetchedVideos.length > 0) ? fetchedVideos : 
-                 hasJustRecorded ? simulatedVideos : [];
+                 (hasJustRecorded && isCorrectGroup) ? simulatedVideos : [];
     
   // Log API errors for videos
   useEffect(() => {
@@ -139,9 +143,9 @@ export default function GroupViewPage() {
   // Track both if today is waffle day and if user has already recorded
   const [hasUserRecordedToday, setHasUserRecordedToday] = useState(false);
   
-  // Determine if today is waffle day for this group
+  // Determine if today is waffle day for this group and if user has recorded
   useEffect(() => {
-    if (group) {
+    if (group && user) {
       // Get the waffleDay property from the group (0-based for proper comparison)
       // 0 = Sunday, 1 = Monday, etc.
       const today = new Date().getDay(); // 0 for Sunday, 1 for Monday, etc.
@@ -154,11 +158,25 @@ export default function GroupViewPage() {
       // According to requirements, this should be independent of whether user has recorded
       setIsWaffleDay(today === groupWaffleDay);
       
-      // Check if user has already submitted a video today
+      // Check URL parameters to see if there's a timestamp or refresh indicator for this specific group
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUrlParamForRecording = urlParams.has('ts') || urlParams.has('refresh');
+      const recordedGroupIdParam = urlParams.get('groupId');
+      
+      // If URL indicates we just recorded for this specific group, mark as recorded
+      if (hasUrlParamForRecording && recordedGroupIdParam && parseInt(recordedGroupIdParam) === group.id) {
+        console.log(`Group ${group.id}: URL params indicate user just recorded a video`);
+        setHasUserRecordedToday(true);
+        return;
+      }
+      
+      // Check if user has already submitted a video today from the API data
       const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
-        video.userId === user?.id && 
+        video.userId === user.id && 
         new Date(video.postedAt).toDateString() === new Date().toDateString()
       );
+      
+      console.log(`Group ${group.id}: User has recorded video today according to API? ${userHasVideoToday}`);
       
       // Update recording status separately from waffle day status
       setHasUserRecordedToday(userHasVideoToday);
