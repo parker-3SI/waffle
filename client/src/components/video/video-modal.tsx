@@ -111,12 +111,42 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
+  // Map videos to sections based on their index
+  // In a real app with multiple recorded sections, videos would have section identifiers
+  const prepareSectionVideos = () => {
+    // If we have exactly the same number of videos as sections, 
+    // we can assume each video corresponds to a section
+    if (processedVideos.length === promptSections.length) {
+      console.log("Video section mapping - Using exact section-to-video mapping");
+      return processedVideos.map(video => video.videoUrl);
+    } 
+    // If we have at least 2 videos and 2 sections (for Rose/Thorn) 
+    else if (processedVideos.length >= 2 && promptSections.length >= 2) {
+      console.log("Video section mapping - Using videos for Rose/Thorn sections");
+      // Use first video for first section, second video for second section
+      return [
+        processedVideos[0].videoUrl,
+        processedVideos[1].videoUrl,
+        ...promptSections.slice(2).map(() => currentVideo?.videoUrl) // Fill any other sections with current video
+      ];
+    }
+    // Fallback: just use the current video for all sections
+    console.log("Video section mapping - Fallback to single video for all sections");
+    return promptSections.map(() => currentVideo?.videoUrl);
+  };
+  
   // Set the first section as active when prompt data loads
   useEffect(() => {
     if (promptData?.sections?.length > 0 && !activeSection) {
       setActiveSection(promptData.sections[0]);
     }
-  }, [promptData, activeSection]);
+    
+    // Debug the video sections
+    if (promptData?.sections && processedVideos.length > 0) {
+      console.log("Available videos for sections:", processedVideos.length);
+      console.log("Number of prompt sections:", promptData.sections.length);
+    }
+  }, [promptData, activeSection, processedVideos]);
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -143,7 +173,7 @@ export function VideoModal({
                     video={{
                       ...currentVideo,
                       prompt: promptData,
-                      sectionVideos: processedVideos.map(video => video.videoUrl)
+                      sectionVideos: prepareSectionVideos()
                     }}
                     username={username}
                   />
