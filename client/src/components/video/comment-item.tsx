@@ -27,7 +27,7 @@ export default function CommentItem({
     <div className="flex gap-3 py-3 border-b last:border-0">
       <div>
         <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
-          <AvatarFallback>{getInitials(username)}</AvatarFallback>
+          <AvatarFallback>{username ? username[0].toUpperCase() : '?'}</AvatarFallback>
         </Avatar>
       </div>
       <div className="flex-1">

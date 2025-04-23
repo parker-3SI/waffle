@@ -8,13 +8,11 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { SimpleVideoPlayer } from "@/components/video/video-player";
-import { X, ChevronLeft, ChevronRight, MessageSquare } from "lucide-react";
+import { X } from "lucide-react";
 import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
-import { formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import CommentForm from "./comment-form";
-import SectionComments from "./section-comments";
+import { formatDistanceToNow } from "date-fns";
+import SimpleVideoLayout from "./simple-video-layout";
 
 interface VideoModalProps {
   open: boolean;
@@ -136,10 +134,19 @@ export function VideoModal({
               <Icon icon={X} size={18} />
             </DialogClose>
             
-            {/* Video Content */}
-            <div className="w-full">
+            {/* Video Content with Sections and Comments All in One View */}
+            <div className="w-full max-h-[80vh] overflow-y-auto p-4">
               {hasVideos && currentVideo?.videoUrl ? (
-                <SimpleVideoPlayer url={currentVideo.videoUrl} />
+                <div>
+                  {/* Combine prompt data with the video */}
+                  <SimpleVideoLayout 
+                    video={{
+                      ...currentVideo,
+                      prompt: promptData
+                    }}
+                    username={username}
+                  />
+                </div>
               ) : (
                 <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
                   <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
@@ -159,114 +166,33 @@ export function VideoModal({
                 </div>
               )}
             </div>
-            
-            {/* Navigation Controls - Only show if there are multiple videos */}
-            {processedVideos.length > 1 && (
-              <>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="absolute left-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
-                  onClick={goToPrevious}
-                >
-                  <Icon icon={ChevronLeft} size={24} />
-                </Button>
-                
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
-                  onClick={goToNext}
-                >
-                  <Icon icon={ChevronRight} size={24} />
-                </Button>
-                
-                <div className="absolute bottom-3 left-0 right-0 flex justify-center">
-                  <div className="bg-black/50 px-3 py-1 rounded-full text-xs flex gap-1.5">
-                    {processedVideos.map((_, idx) => (
-                      <div 
-                        key={idx} 
-                        className={`w-2 h-2 rounded-full ${idx === safeIndex ? 'bg-primary' : 'bg-white/30'}`}
-                        style={{ backgroundColor: idx === safeIndex ? '#FFEA00' : 'rgba(255, 255, 255, 0.3)' }}
-                        onClick={() => setCurrentIndex(idx)}
-                      ></div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
           </div>
           
-          {/* Video Info */}
-          <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-medium" style={{ color: '#FFEA00' }}>
-                  {username}'s Video
-                </h3>
-                <p className="text-xs text-muted-foreground">{timeAgo}</p>
-              </div>
-              
-              {processedVideos.length > 1 && (
+          {/* Navigation for multiple videos */}
+          {processedVideos.length > 1 && (
+            <div className="p-3 bg-background border-t border-primary/20" style={{ borderColor: 'rgba(255, 234, 0, 0.2)' }}>
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToPrevious}
+                  className="text-xs"
+                >
+                  Previous Video
+                </Button>
+                
                 <div className="text-xs text-muted-foreground">
                   Video {safeIndex + 1} of {processedVideos.length}
                 </div>
-              )}
-            </div>
-            
-            {currentVideo?.description && (
-              <p className="mt-2 text-sm">{currentVideo.description}</p>
-            )}
-            
-            {/* Show section tabs if we have prompt sections */}
-            {promptData && promptData.sections.length > 0 && (
-              <div className="mt-3 pt-2 border-t border-border">
-                <div className="flex items-center justify-between mb-1">
-                  <h4 className="text-xs font-medium text-muted-foreground">Prompt: {promptData.name}</h4>
-                  <div className="text-xs text-muted-foreground flex items-center gap-1">
-                    <MessageSquare size={12} />
-                    Comments
-                  </div>
-                </div>
-                <div className="flex overflow-x-auto gap-1 pb-1">
-                  {promptData.sections.map((section: string) => (
-                    <Button
-                      key={section}
-                      variant={activeSection === section ? "default" : "outline"}
-                      size="sm"
-                      className="text-xs rounded-full"
-                      onClick={() => setActiveSection(section)}
-                    >
-                      {section}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-          
-          {/* Comments Section */}
-          {currentVideo?.id && hasVideos && activeSection && (
-            <div className="overflow-y-auto bg-card/50">
-              {/* Only show comments for the active section */}
-              <div className="p-3 max-h-[300px] overflow-y-auto">
-                <div className="space-y-3">
-                  {/* Comment form at the top */}
-                  <CommentForm
-                    videoId={currentVideo.id}
-                    section={activeSection}
-                    username={username}
-                  />
-                  
-                  {/* Only show comments for the current section */}
-                  <div className="mt-4">
-                    {/* Using the useQuery hook directly here to get section-specific comments */}
-                    <SectionComments 
-                      videoId={currentVideo.id} 
-                      section={activeSection}
-                    />
-                  </div>
-                </div>
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToNext}
+                  className="text-xs"
+                >
+                  Next Video
+                </Button>
               </div>
             </div>
           )}
