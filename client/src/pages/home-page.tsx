@@ -55,8 +55,8 @@ export default function HomePage() {
     queryKey: ['/api/groups'],
   });
   
-  // Filter and sort groups
-  const myGroups = allGroups?.filter(group => group.isMember) || [];
+  // Filter and sort groups - ensure only true members are included
+  const myGroups = allGroups?.filter(group => group.isMember === true) || [];
   
   // Check for URL parameters that indicate a recent recording
   const urlParams = new URLSearchParams(window.location.search);

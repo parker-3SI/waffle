@@ -126,8 +126,9 @@ router.get('/:groupId', ensureUser, async (req, res) => {
       return res.status(404).json({ error: 'Group not found' });
     }
     
-    // Check if user is a member
+    // Check if user is a member - require explicit membership
     const userId = req.user!.id;
+    // Verify that there's an actual database record confirming membership
     const isMember = await storage.isGroupMember(groupId, userId);
     console.log(`[Group API] User ${userId} is member of group ${groupId}: ${isMember}`);
     
@@ -150,11 +151,18 @@ router.get('/:groupId', ensureUser, async (req, res) => {
     // Enhance members with username info
     const enhancedMembers = await Promise.all(members.map(async (member) => {
       // Get user info for this member
-      const user = await storage.getUser(member.userId);
-      return {
-        ...member,
-        username: user?.username || `User ${member.userId}`
-      };
+      if (member.userId) {
+        const user = await storage.getUser(member.userId);
+        return {
+          ...member,
+          username: user?.username || `User ${member.userId}`
+        };
+      } else {
+        return {
+          ...member,
+          username: `Unknown User`
+        };
+      }
     }));
     
     const isAdmin = await storage.isGroupAdmin(groupId, userId);

@@ -68,6 +68,8 @@ app.use((req, res, next) => {
     
     // Create test data for development if needed
     // This will be skipped if test data already exists
+    // Commented out to prevent automatic group creation for new users
+    /*
     if (process.env.NODE_ENV !== 'production') {
       try {
         await createTestData();
@@ -75,5 +77,6 @@ app.use((req, res, next) => {
         console.error('Error creating test data:', error);
       }
     }
+    */
   });
 })();
