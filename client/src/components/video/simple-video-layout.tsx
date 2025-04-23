@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
@@ -26,6 +26,8 @@ interface Comment {
 export default function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeVideoSectionIndex, setActiveVideoSectionIndex] = useState<number | null>(null);
+  // Add state to track video section URLs
+  const [sectionVideoUrls, setSectionVideoUrls] = useState<string[]>([]);
   const isMobile = useIsMobile();
   
   const postedDate = video.postedAt ? new Date(video.postedAt) : new Date();
@@ -33,7 +35,32 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   
   const isProcessing = video.processing || !video.videoUrl;
   
+  // Process the videos on component mount
+  useEffect(() => {
+    if (video) {
+      // Hard-code section mapping for Rose/Thorn prompt when ID=1
+      if (video.promptId === 1 && video.sectionVideos && video.sectionVideos.length >= 2) {
+        console.log("Using direct mapping for Rose/Thorn");
+        setSectionVideoUrls([
+          // Rose - use FIRST URL from section videos
+          video.sectionVideos[0],
+          // Thorn - use SECOND URL from section videos
+          video.sectionVideos[1]
+        ]);
+      } else if (video.sectionVideos && video.sectionVideos.length > 0) {
+        // For other prompts, use the provided section videos
+        console.log("Using provided section videos:", video.sectionVideos.length);
+        setSectionVideoUrls(video.sectionVideos);
+      } else {
+        // Fallback to using the main video for all sections
+        console.log("Fallback to main video for all sections");
+        setSectionVideoUrls(video.prompt?.sections?.map(() => video.videoUrl) || [video.videoUrl]);
+      }
+    }
+  }, [video]);
+  
   console.log("Video prompt sections:", video.prompt?.sections);
+  console.log("Section video URLs:", sectionVideoUrls);
   
   // Fetch comments for this video
   const { data: allComments = [] } = useQuery<Comment[]>({
@@ -120,15 +147,11 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                   </div>
                 ) : (
                   <video 
-                    // Use section index to determine which video to show
-                    src={video.sectionVideos && video.sectionVideos[index] 
-                      ? video.sectionVideos[index]
-                      : video.videoUrl}
+                    // Use section video URLs from state
+                    src={sectionVideoUrls[index] || video.videoUrl}
                     onLoadStart={() => {
                       console.log("Loading video for section", section, "index", index, "URL:", 
-                        video.sectionVideos && video.sectionVideos[index] 
-                          ? video.sectionVideos[index]
-                          : video.videoUrl);
+                        sectionVideoUrls[index] || video.videoUrl);
                     }} 
                     controls 
                     className="w-full h-full object-contain bg-black"
@@ -137,16 +160,24 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                     controlsList="nodownload"
                     onError={(e) => {
                       console.error("Video playback error for section", section, "index", index);
-                      // Attempt to reload the video with a different source on error
-                      const videoElement = e.target as HTMLVideoElement;
-                      if (videoElement && video.sectionVideos && video.sectionVideos[0]) {
-                        console.log("Attempting to use fallback video URL");
-                        videoElement.src = video.videoUrl || video.sectionVideos[0];
-                        videoElement.load();
-                      }
+                      // Show a clearer error message
+                      const videoEl = e.target as HTMLVideoElement;
+                      const errorContainer = document.createElement('div');
+                      errorContainer.className = 'absolute inset-0 flex flex-col items-center justify-center bg-black/75 text-center p-4';
+                      errorContainer.innerHTML = `
+                        <div style="color: #FFEA00; margin-bottom: 8px;">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                            <path d="M12 9v4"></path>
+                            <path d="M12 17h.01"></path>
+                          </svg>
+                        </div>
+                        <p style="color: white; font-size: 14px;">Error playing video</p>
+                        <p style="color: #999; font-size: 12px; margin-top: 4px;">Try refreshing the page</p>
+                      `;
+                      videoEl.parentNode?.appendChild(errorContainer);
                     }}
-                    key={`video-section-${index}-${video.sectionVideos && video.sectionVideos[index] 
-                      ? video.sectionVideos[index] : video.videoUrl}`}
+                    key={`video-section-${index}-${sectionVideoUrls[index] || 'default'}`}
                     webkit-playsinline="true"
                     preload="metadata"
                     // When this video plays, pause all others

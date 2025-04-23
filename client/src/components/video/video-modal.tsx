@@ -156,7 +156,7 @@ export function VideoModal({
       });
       
       // Map videos to sections (up to available videos)
-      const mappedUrls = promptSections.map((_, index) => {
+      const mappedUrls = promptSections.map((_: string, index: number) => {
         if (index < sortedVideos.length) {
           return sortedVideos[index].videoUrl;
         }
