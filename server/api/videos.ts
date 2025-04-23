@@ -2,8 +2,13 @@ import { Router, Request, Response } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { storage } from '../storage';
 import { insertVideoSchema } from '@shared/schema';
+
+// Fix for ESM modules instead of using __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Enable more detailed debugging
 const DEBUG = true;
