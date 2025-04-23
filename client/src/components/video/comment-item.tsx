@@ -4,7 +4,6 @@ import { apiRequest } from '@/lib/queryClient';
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 
 interface CommentItemProps {
@@ -18,6 +17,20 @@ interface CommentItemProps {
   likesCount: number;
   isLiked: boolean;
 }
+
+// Function to get initials from a username
+const getInitials = (name: string): string => {
+  if (!name) return '?';
+  
+  // Split by spaces and get first letters of each word
+  const parts = name.split(' ');
+  if (parts.length === 1) {
+    return name.charAt(0).toUpperCase();
+  }
+  
+  // For multi-word names, take first letter of first and last word
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+};
 
 export default function CommentItem({
   id,
@@ -66,27 +79,29 @@ export default function CommentItem({
     }
   }, [liked, likeMutation, unlikeMutation]);
   
+  // Format timestamp for better readability
+  const formattedTime = format(new Date(createdAt), 'MMM d, h:mm a');
+  
   return (
-    <div className="flex gap-4 p-3 border-b">
+    <div className="flex gap-3 py-3 border-b last:border-0">
       <div>
-        <Avatar>
-          <AvatarFallback className="bg-primary text-primary-foreground">{username[0]}</AvatarFallback>
+        <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
+          <AvatarFallback>{getInitials(username)}</AvatarFallback>
         </Avatar>
       </div>
       <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold">{username}</span>
-          <span className="text-xs text-muted-foreground">
-            {format(new Date(createdAt), 'MMM d, h:mm a')}
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="font-medium text-sm">{username}</span>
+          <span className="text-xs text-muted-foreground ml-1">
+            {formattedTime}
           </span>
-          <Badge variant="outline" className="ml-auto">{section}</Badge>
         </div>
         <p className="mt-1 text-sm">{text}</p>
         <div className="flex items-center mt-2">
           <Button 
             variant="ghost" 
             size="sm" 
-            className="flex items-center gap-1 text-xs" 
+            className="flex items-center gap-1 text-xs px-2 h-7" 
             onClick={handleLikeToggle}
             disabled={likeMutation.isPending || unlikeMutation.isPending}
           >
