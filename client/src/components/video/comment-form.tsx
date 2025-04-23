@@ -5,7 +5,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { getInitials } from './utils';
 
 interface CommentFormProps {
   videoId: number;
@@ -54,7 +53,7 @@ export default function CommentForm({ videoId, section, username }: CommentFormP
       <div>
         <Avatar>
           <AvatarFallback className="bg-primary text-primary-foreground">
-            {getInitials(username)}
+            {username ? username[0].toUpperCase() : '?'}
           </AvatarFallback>
         </Avatar>
       </div>
