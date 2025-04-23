@@ -113,6 +113,23 @@ export default function GroupViewPage() {
     }
   }, [videoError]);
   
+  // Debug logging for group data
+  useEffect(() => {
+    if (group) {
+      console.log("Group data loaded:", {
+        id: group.id,
+        name: group.name,
+        members: group.members?.length || 0,
+        isAdmin: group.isAdmin,
+        waffleDay: group.waffleDay
+      });
+      
+      if (group.members) {
+        console.log("Group members:", group.members);
+      }
+    }
+  }, [group]);
+  
   // Update the tab parameter when location changes
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
