@@ -465,6 +465,11 @@ export default function GroupViewPage() {
                 ? videos.filter((video: any) => video.userId === member.userId) 
                 : [];
               
+              // Debug videos for this member
+              console.log(`Member ${member.userId} videos:`, memberVideos.length > 0 ? 
+                memberVideos.map(v => ({ id: v.id, userId: v.userId, hasUrl: !!v.videoUrl })) :
+                'No videos');
+              
               // Member details
               const hasVideo = memberVideos.length > 0;
               const isCurrentUser = user?.id === member.userId;

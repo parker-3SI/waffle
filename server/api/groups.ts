@@ -134,7 +134,7 @@ router.get('/:groupId', ensureUser, async (req, res) => {
     let currentPrompt = null;
     if (group.currentPromptId) {
       currentPrompt = await storage.getPrompt(group.currentPromptId);
-      console.log(`[Group API] Current prompt found: ${!!currentPrompt}`, currentPrompt ? currentPrompt.title : 'null');
+      console.log(`[Group API] Current prompt found: ${!!currentPrompt}`, currentPrompt ? currentPrompt.name : 'null');
     }
     
     // Get group members with user info

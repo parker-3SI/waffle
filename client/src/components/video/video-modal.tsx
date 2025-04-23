@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SimpleVideoPlayer } from "@/components/video/video-player";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { formatDistanceToNow } from "date-fns";
 
 interface VideoModalProps {
@@ -103,7 +104,7 @@ export function VideoModal({
         <div className="relative">
           {/* Close Button */}
           <DialogClose className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70">
-            <X className="h-5 w-5" />
+            <Icon icon={X} size={18} />
           </DialogClose>
           
           {/* Video Content */}
@@ -139,7 +140,7 @@ export function VideoModal({
                 className="absolute left-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
                 onClick={goToPrevious}
               >
-                <ChevronLeft className="h-6 w-6" />
+                <Icon icon={ChevronLeft} size={24} />
               </Button>
               
               <Button 
@@ -148,7 +149,7 @@ export function VideoModal({
                 className="absolute right-2 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 rounded-full bg-black/30"
                 onClick={goToNext}
               >
-                <ChevronRight className="h-6 w-6" />
+                <Icon icon={ChevronRight} size={24} />
               </Button>
               
               <div className="absolute bottom-3 left-0 right-0 flex justify-center">

@@ -9,6 +9,7 @@ import { ArrowLeft, Loader2, Video, Camera, RefreshCw, StopCircle, Play, Check }
 import { PageLayout } from '@/components/layout/page-layout';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
+import { Icon, APP_ICON_COLOR } from '@/components/ui/icon';
 
 // Temporary local type definitions until we resolve the import issue
 type PromptSection = {
@@ -516,7 +517,7 @@ export default function VideoRecordPage() {
               <div className="bg-black/30 border border-white/10 rounded-lg overflow-hidden aspect-[9/16]">
                 {!stream ? (
                   <div className="h-full flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#FFEA00' }} />
+                    <Icon icon={Loader2} className="h-8 w-8 animate-spin" />
                     <p className="text-gray-400 absolute mt-14 text-sm">Accessing camera...</p>
                   </div>
                 ) : (
@@ -580,7 +581,7 @@ export default function VideoRecordPage() {
               className="w-full py-2.5 text-sm font-semibold"
               style={{ backgroundColor: '#FFEA00', color: 'black' }}
             >
-              <Camera className="h-4 w-4 mr-2" />
+              <Icon icon={Camera} size={16} className="mr-2" color="#000000" />
               Start Recording
             </Button>
           )}
@@ -597,7 +598,7 @@ export default function VideoRecordPage() {
                 disabled={currentSectionIndex === 0 || isRecording}
                 className="h-12 w-12 rounded-full"
               >
-                <ArrowLeft className="h-6 w-6" />
+                <Icon icon={ArrowLeft} size={24} />
               </Button>
               
               <Button
