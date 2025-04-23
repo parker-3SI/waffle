@@ -18,16 +18,16 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import type { Video as VideoType, Prompt, Comment } from "@shared/schema";
-import { Icon } from "@/components/ui/icon";
+// import { Icon } from "@/components/ui/icon"; // Not needed after converting to direct icon usage
 
-type VideoPlayerProps = {
+interface VideoPlayerProps {
   video: VideoType & { 
     prompt?: Prompt | null;
     commentsBySection?: Record<string, Array<Comment & { likesCount: number; isLiked: boolean }>>;
     username?: string; 
   };
   showComments?: boolean;
-};
+}
 
 export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   const { toast } = useToast();
@@ -199,7 +199,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
           >
             <div className="px-2">
               <TabsList className="w-full grid grid-cols-3">
-                {video.prompt.sections.map(section => (
+                {video.prompt.sections.map((section: string) => (
                   <TabsTrigger 
                     key={section} 
                     value={section}
@@ -212,7 +212,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
               </TabsList>
             </div>
             
-            {video.prompt.sections.map(section => (
+            {video.prompt.sections.map((section: string) => (
               <TabsContent key={section} value={section} className="px-2 py-2">
                 <div className="space-y-3">
                   {/* Comment input */}
@@ -237,7 +237,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
                   {/* Comments list */}
                   <div className="space-y-2">
                     {video.commentsBySection && video.commentsBySection[section]?.length ? (
-                      video.commentsBySection[section].map(comment => (
+                      video.commentsBySection[section].map((comment: Comment & { likesCount: number; isLiked: boolean }) => (
                         <div key={comment.id} className="flex gap-1.5 group">
                           <Avatar className="h-6 w-6 waffle-avatar"
                             style={{ backgroundColor: 'rgba(255, 234, 0, 0.2)', color: '#FFEA00', borderColor: 'rgba(255, 234, 0, 0.4)' }}>
@@ -319,13 +319,13 @@ export function SimpleVideoPlayer({ url }: { url: string }) {
           
           {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <Icon icon={Loader2} className="h-8 w-8 animate-spin" />
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           )}
         </>
       ) : (
         <div className="flex flex-col items-center justify-center w-full h-full text-primary/70 text-sm p-4">
-          <Icon icon={VideoIcon} size={32} className="mb-2 opacity-50" />
+          <VideoIcon className="h-8 w-8 mb-2 opacity-50 text-primary" />
           <span>Video unavailable</span>
           <span className="text-xs mt-1 text-muted-foreground text-center">
             The video may be processing or was removed
@@ -335,7 +335,7 @@ export function SimpleVideoPlayer({ url }: { url: string }) {
       
       {hasError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary/70">
-          <Icon icon={AlertTriangle} size={24} className="mb-2" />
+          <AlertTriangle className="h-6 w-6 mb-2 text-primary" />
           <span className="text-sm">Playback error</span>
           <span className="text-xs mt-1 text-muted-foreground max-w-[80%] text-center">
             There was a problem playing this video. It may still be processing.
