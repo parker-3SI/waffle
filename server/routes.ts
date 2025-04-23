@@ -1,7 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-// Import setupAuth but don't use it during development
-// import { setupAuth } from "./auth";
+import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import groupsRouter from "./api/groups";
 import videosRouter from "./api/videos";
@@ -20,22 +19,8 @@ const DEV_USER = {
 };
 
 export function registerRoutes(app: Express): Server {
-  // Skip setupAuth during development
-  // setupAuth(app);
-
-  // Development-only middleware to mock authentication
-  app.use((req, res, next) => {
-    // @ts-ignore - Add our mock user to req object for development
-    req.user = DEV_USER;
-    // @ts-ignore - Mock isAuthenticated method
-    req.isAuthenticated = () => true;
-    next();
-  });
-
-  // Set up a simple /api/user endpoint to return the mock user
-  app.get("/api/user", (req, res) => {
-    res.json(DEV_USER);
-  });
+  // Set up real authentication
+  setupAuth(app);
 
   // Register API routers
   app.use("/api/groups", groupsRouter);

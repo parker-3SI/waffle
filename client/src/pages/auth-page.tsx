@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { insertUserSchema } from "@shared/schema";
 import { Redirect } from "wouter";
 
@@ -86,9 +87,17 @@ export default function AuthPage() {
   );
 }
 
-function LoginForm({ onSubmit }: { onSubmit: (data: any) => void }) {
-  const form = useForm({
-    resolver: zodResolver(insertUserSchema),
+// Create login schema with validation
+const loginSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
+function LoginForm({ onSubmit }: { onSubmit: (data: LoginFormData) => void }) {
+  const form = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       username: "",
       password: "",
@@ -139,12 +148,25 @@ function LoginForm({ onSubmit }: { onSubmit: (data: any) => void }) {
   );
 }
 
-function RegisterForm({ onSubmit }: { onSubmit: (data: any) => void }) {
-  const form = useForm({
-    resolver: zodResolver(insertUserSchema),
+// Create registration schema with validation
+const registerSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string().min(6, "Confirm password is required"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+type RegisterFormData = z.infer<typeof registerSchema>;
+
+function RegisterForm({ onSubmit }: { onSubmit: (data: RegisterFormData) => void }) {
+  const form = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
       password: "",
+      confirmPassword: "",
     },
   });
 

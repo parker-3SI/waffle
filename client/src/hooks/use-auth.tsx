@@ -32,16 +32,17 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   
-  // Development mode: Skip authentication and provide a mock user
-  const user = MOCK_USER;
-  const error = null;
-  const isLoading = false;
+  // Real authentication implementation
+  const { data: user, error, isLoading } = useQuery<SelectUser | null, Error>({
+    queryKey: ["/api/user"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
 
-  // These mutations are stubs during development
+  // Real login mutation
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      // Just return the mock user during development
-      return MOCK_USER;
+      const res = await apiRequest("POST", "/api/login", credentials);
+      return await res.json();
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -49,16 +50,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onError: (error: Error) => {
       toast({
         title: "Login failed",
-        description: error.message,
+        description: error.message || "Incorrect username or password",
         variant: "destructive",
       });
     },
   });
 
+  // Real registration mutation
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      // Just return the mock user during development
-      return MOCK_USER;
+      const res = await apiRequest("POST", "/api/register", credentials);
+      return await res.json();
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -66,18 +68,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onError: (error: Error) => {
       toast({
         title: "Registration failed",
-        description: error.message,
+        description: error.message || "Could not create account. Try a different username.",
         variant: "destructive",
       });
     },
   });
 
+  // Real logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      // No-op during development
+      await apiRequest("POST", "/api/logout");
     },
     onSuccess: () => {
-      // No-op during development - keep the mock user
+      queryClient.setQueryData(["/api/user"], null);
     },
     onError: (error: Error) => {
       toast({
