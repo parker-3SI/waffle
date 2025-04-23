@@ -611,9 +611,9 @@ export default function VideoRecordPage() {
                 disabled={!stream}
               >
                 {isRecording ? (
-                  <StopCircle className="h-7 w-7" />
+                  <Icon icon={StopCircle} size={28} color="#FF0000" />
                 ) : (
-                  <Camera className="h-7 w-7" />
+                  <Icon icon={Camera} size={28} color="#000000" />
                 )}
               </Button>
               
@@ -624,9 +624,9 @@ export default function VideoRecordPage() {
                 className="h-12 w-12 rounded-full"
               >
                 {currentSectionIndex < promptSections.length - 1 ? (
-                  <Play className="h-6 w-6 ml-1" />
+                  <Icon icon={Play} size={24} className="ml-1" />
                 ) : (
-                  <Check className="h-6 w-6" />
+                  <Icon icon={Check} size={24} />
                 )}
               </Button>
             </div>
@@ -640,7 +640,7 @@ export default function VideoRecordPage() {
                   onClick={() => setStage('recording')}
                   className="flex-1 py-2"
                 >
-                  <RefreshCw className="h-4 w-4 mr-1" />
+                  <Icon icon={RefreshCw} size={16} className="mr-1" />
                   Retake
                 </Button>
                 
@@ -650,7 +650,7 @@ export default function VideoRecordPage() {
                   style={{ backgroundColor: '#FFEA00', color: 'black' }}
                   disabled={Object.keys(recordedBlobs).length < promptSections.length}
                 >
-                  <Check className="h-4 w-4 mr-1" />
+                  <Icon icon={Check} size={16} className="mr-1" color="#000000" />
                   Post Waffle
                 </Button>
               </div>

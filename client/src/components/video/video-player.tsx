@@ -12,15 +12,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { ThumbsUp, MessageSquare, Share2, Flag, Clock } from "lucide-react";
+import { ThumbsUp, MessageSquare, Share2, Flag, Clock, Loader2, Video as VideoIcon, AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
-import { Video, Prompt, Comment } from "@shared/schema";
+import type { Video as VideoType, Prompt, Comment } from "@shared/schema";
+import { Icon } from "@/components/ui/icon";
 
 type VideoPlayerProps = {
-  video: Video & { 
+  video: VideoType & { 
     prompt?: Prompt | null;
     commentsBySection?: Record<string, Array<Comment & { likesCount: number; isLiked: boolean }>>;
     username?: string; 
@@ -289,22 +290,56 @@ export function SimpleVideoPlayer({ url }: { url: string }) {
     ? `http://localhost:5000${url}` // For local development
     : url;
   
+  // Track video loading and error states
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  const handleVideoLoaded = () => {
+    setIsLoading(false);
+  };
+
+  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
+    console.log("Error loading video:", e);
+    setHasError(true);
+    setIsLoading(false);
+  };
+  
   return (
-    <div className="aspect-video w-full rounded-md overflow-hidden bg-black/40">
+    <div className="aspect-video w-full rounded-md overflow-hidden bg-black/40 relative">
       {videoUrl ? (
-        <video
-          src={videoUrl}
-          controls
-          className="w-full h-full object-cover"
-          playsInline
-          onError={(e) => {
-            console.log("Error loading video:", e);
-            // Don't show error toasts to user, just log for debugging
-          }}
-        />
+        <>
+          <video
+            src={videoUrl}
+            controls
+            className="w-full h-full object-cover"
+            playsInline
+            onLoadedData={handleVideoLoaded}
+            onError={handleVideoError}
+          />
+          
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <Icon icon={Loader2} className="h-8 w-8 animate-spin" />
+            </div>
+          )}
+        </>
       ) : (
-        <div className="flex items-center justify-center w-full h-full text-gray-400 text-sm">
-          Video unavailable
+        <div className="flex flex-col items-center justify-center w-full h-full text-primary/70 text-sm p-4">
+          <Icon icon={VideoIcon} size={32} className="mb-2 opacity-50" />
+          <span>Video unavailable</span>
+          <span className="text-xs mt-1 text-muted-foreground text-center">
+            The video may be processing or was removed
+          </span>
+        </div>
+      )}
+      
+      {hasError && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary/70">
+          <Icon icon={AlertTriangle} size={24} className="mb-2" />
+          <span className="text-sm">Playback error</span>
+          <span className="text-xs mt-1 text-muted-foreground max-w-[80%] text-center">
+            There was a problem playing this video. It may still be processing.
+          </span>
         </div>
       )}
     </div>
