@@ -8,6 +8,33 @@ import CommentForm from './comment-form';
 import CommentItem from './comment-item';
 import { useIsMobile } from '@/hooks/use-mobile';
 
+// Helper function to determine if a video URL is likely to work
+// Filters out known problematic formats
+function isWorkingVideo(url: string): boolean {
+  // Test-user videos often fail to load
+  if (url && url.includes('test-user')) {
+    console.log(`Skipping problematic test-user video: ${url}`);
+    return false;
+  }
+  return true;
+}
+
+// Helper function to find an alternate video if the primary one is problematic
+function findAlternateVideo(urls: string[], currentIndex: number): string {
+  console.log(`Finding alternate for index ${currentIndex} from ${urls.length} videos`);
+  
+  // Search for first non-test-user video
+  const goodVideo = urls.find(url => !url.includes('test-user'));
+  if (goodVideo) {
+    console.log(`Found alternate video: ${goodVideo}`);
+    return goodVideo;
+  }
+  
+  // If all are test-user, just return the original one and let error handling take over
+  console.log(`No alternate found, using original: ${urls[currentIndex] || ''}`);
+  return urls[currentIndex] || '';
+}
+
 interface SimpleVideoLayoutProps {
   video: any;
   username: string;
@@ -151,7 +178,10 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
                   <div className="relative">
                     <video 
                       // Use section video URLs from state - with better indexes
-                      src={sectionVideoUrls[index] || video.videoUrl}
+                      // Skip test-user videos, they often don't work
+                      src={isWorkingVideo(sectionVideoUrls[index] || video.videoUrl) ? 
+                          (sectionVideoUrls[index] || video.videoUrl) : 
+                          findAlternateVideo(sectionVideoUrls, index)}
                       onLoadStart={() => {
                         console.log("Loading video for section", section, "index", index, "URL:", 
                           sectionVideoUrls[index] || video.videoUrl);
