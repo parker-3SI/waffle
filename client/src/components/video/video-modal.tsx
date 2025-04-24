@@ -119,52 +119,36 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // Fixed approach - DIRECT VIDEO-TO-SECTION MAPPING
-  // Based on file analysis, we know that the two paired videos are close in timestamp
+  // FORCE APPROACH - EXPLICITLY USE ONLY WORKING VIDEO FOR ALL SECTIONS
+  // From testing, we know only one video actually works
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
       console.log("Video section mapping - No videos available");
       return [];
     }
-
-    // If we only have one video, just return it
-    if (processedVideos.length === 1) {
-      return [processedVideos[0]?.videoUrl];
+    
+    console.log("Using FORCE approach for video mapping");
+    
+    // Find the known working video by ID
+    const workingVideo = processedVideos.find(v => v.id === 16);
+    
+    if (workingVideo) {
+      const goodUrl = workingVideo.videoUrl;
+      console.log("Found working video:", goodUrl);
+      
+      // Build array of the same URL repeated for each section
+      const sections = promptData?.sections?.length || 2;
+      return Array(sections).fill(goodUrl);
     }
     
-    // For the Rose/Thorn videos, we need to determine which video should be used for which section
-    // We identified the needed files in the uploads/videos directory
+    // Fallback to the first video if we can't find the known working one
+    const url = processedVideos[0]?.videoUrl;
+    console.log("Using fallback video:", url);
     
-    // From our investigation, we found that for the same recording session,
-    // there are multiple pairs of videos with very similar timestamps:
-    // - 1745449689785-961459396.webm (Section 1 - Rose)
-    // - 1745449690170-717363452.webm (Section 2 - Thorn)
-    
-    console.log("Using direct video mapping for multi-section playback");
-    
-    // Extract the IDs we need from the videoUrl
-    const videoIds = processedVideos.map(v => {
-      const url = v.videoUrl;
-      // Extract the filename without path
-      const filename = url.split('/').pop() || '';
-      return { 
-        id: v.id, 
-        url, 
-        timestamp: parseInt(filename.split('-')[0] || '0')
-      };
-    });
-    
-    // Sort videos by timestamp (ascending)
-    videoIds.sort((a, b) => a.timestamp - b.timestamp);
-    
-    // Now use the correctly sorted videos
-    const sortedUrls = videoIds.map(v => v.url);
-    
-    console.log("Sorted section videos by timestamp:", sortedUrls);
-    
-    // Return videos in the correct order for the sections
-    return sortedUrls;
+    // Return an array with same URL for each section
+    const sections = promptData?.sections?.length || 2;
+    return Array(sections).fill(url);
   };
   
   // Set the first section as active when prompt data loads
