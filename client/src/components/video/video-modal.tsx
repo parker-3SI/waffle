@@ -119,8 +119,7 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // FORCE APPROACH - EXPLICITLY USE ONLY WORKING VIDEO FOR ALL SECTIONS
-  // From testing, we know only one video actually works
+  // ORIGINAL APPROACH - Simplified for production
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
@@ -128,27 +127,28 @@ export function VideoModal({
       return [];
     }
     
-    console.log("Using FORCE approach for video mapping");
+    // Sort videos by timestamp (earliest first)
+    const sortedVideos = [...processedVideos].sort((a, b) => {
+      const timeA = new Date(a.postedAt).getTime();
+      const timeB = new Date(b.postedAt).getTime();
+      return timeA - timeB;
+    });
     
-    // Find the known working video by ID
-    const workingVideo = processedVideos.find(v => v.id === 16);
+    // Get all unique video URLs
+    const videoUrls = sortedVideos.map(v => v.videoUrl);
+    const uniqueUrls = [...new Set(videoUrls)];
     
-    if (workingVideo) {
-      const goodUrl = workingVideo.videoUrl;
-      console.log("Found working video:", goodUrl);
-      
-      // Build array of the same URL repeated for each section
-      const sections = promptData?.sections?.length || 2;
-      return Array(sections).fill(goodUrl);
+    console.log("Unique video URLs:", uniqueUrls);
+    
+    // If we have just one video, use it for all sections
+    if (uniqueUrls.length === 1) {
+      console.log("Using single video for all sections");
+      const numSections = promptData?.sections?.length || 1;
+      return Array(numSections).fill(uniqueUrls[0]);
     }
     
-    // Fallback to the first video if we can't find the known working one
-    const url = processedVideos[0]?.videoUrl;
-    console.log("Using fallback video:", url);
-    
-    // Return an array with same URL for each section
-    const sections = promptData?.sections?.length || 2;
-    return Array(sections).fill(url);
+    // If we have at least as many videos as sections, return them in order
+    return videoUrls;
   };
   
   // Set the first section as active when prompt data loads
