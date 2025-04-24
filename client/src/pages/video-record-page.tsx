@@ -64,6 +64,22 @@ export default function VideoRecordPage() {
   console.log("Got prompt data:", prompt, "Loading:", isLoadingPrompt, "Error:", promptError);
   
   // Video upload mutation
+  // Store the recording status in local storage to persist between page navigation
+  const saveRecordingStatus = (groupId: number) => {
+    // Create an object to store all recorded group IDs and timestamps
+    const recordedGroups = JSON.parse(localStorage.getItem('recordedGroups') || '{}');
+    
+    // Update with current group and timestamp
+    recordedGroups[groupId] = {
+      timestamp: Date.now(),
+      date: new Date().toISOString().split('T')[0] // Store date in YYYY-MM-DD format
+    };
+    
+    // Save back to local storage
+    localStorage.setItem('recordedGroups', JSON.stringify(recordedGroups));
+    console.log(`Saved recording status for group ${groupId} to local storage:`, recordedGroups);
+  };
+  
   const { mutate: submitVideo } = useMutation({
     mutationFn: async (sectionData: VideoSectionData[]) => {
       const formData = new FormData();
@@ -102,6 +118,10 @@ export default function VideoRecordPage() {
       // Check if sections were added
       const hasVideoFiles = formData.has('sections');
       console.log(`Contains video files: ${hasVideoFiles}`);
+      
+      // Immediately record this group as having a recording to ensure UI consistency
+      // Do this before API call to ensure the state is saved regardless of API success
+      saveRecordingStatus(parsedId);
       
       // Submit to API
       try {
