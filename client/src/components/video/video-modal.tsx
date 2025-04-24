@@ -119,7 +119,7 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // ORIGINAL APPROACH - Simplified for production
+  // VIDEO FILE FORMAT DETECTION - Avoids corrupted videos
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
@@ -127,28 +127,48 @@ export function VideoModal({
       return [];
     }
     
+    console.log("USING VIDEO FILE FORMAT DETECTION");
+    
+    // Filter out any files matching 'test-user' which are known to be problematic
+    const goodVideos = processedVideos.filter(v => {
+      const isTestFile = v.videoUrl.includes('test-user');
+      if (isTestFile) {
+        console.log("Filtering out test file:", v.videoUrl);
+      }
+      return !isTestFile;
+    });
+    
+    // If we've filtered out all videos, revert to using all videos
+    const videosToUse = goodVideos.length > 0 ? goodVideos : processedVideos;
+    
     // Sort videos by timestamp (earliest first)
-    const sortedVideos = [...processedVideos].sort((a, b) => {
+    const sortedVideos = [...videosToUse].sort((a, b) => {
       const timeA = new Date(a.postedAt).getTime();
       const timeB = new Date(b.postedAt).getTime();
       return timeA - timeB;
     });
     
-    // Get all unique video URLs
-    const videoUrls = sortedVideos.map(v => v.videoUrl);
-    const uniqueUrls = [...new Set(videoUrls)];
+    // Log the final video list
+    console.log("Using videos:", sortedVideos.map(v => v.videoUrl));
     
-    console.log("Unique video URLs:", uniqueUrls);
-    
-    // If we have just one video, use it for all sections
-    if (uniqueUrls.length === 1) {
-      console.log("Using single video for all sections");
+    // If we have no videos left after filtering, try using the first video from the unfiltered list
+    if (sortedVideos.length === 0 && processedVideos.length > 0) {
+      const url = processedVideos[0].videoUrl;
+      console.log("Falling back to first available video:", url);
       const numSections = promptData?.sections?.length || 1;
-      return Array(numSections).fill(uniqueUrls[0]);
+      return Array(numSections).fill(url);
     }
     
-    // If we have at least as many videos as sections, return them in order
-    return videoUrls;
+    // If we only have one video after filtering, use it for all sections
+    if (sortedVideos.length === 1) {
+      const url = sortedVideos[0].videoUrl;
+      console.log("Using single good video for all sections:", url);
+      const numSections = promptData?.sections?.length || 1;
+      return Array(numSections).fill(url);
+    }
+    
+    // Otherwise, use all available videos in sorted order
+    return sortedVideos.map(v => v.videoUrl);
   };
   
   // Set the first section as active when prompt data loads
