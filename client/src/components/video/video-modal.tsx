@@ -119,31 +119,52 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // Fixed approach - HARDCODED VIDEO WORKAROUND
-  // Based on direct testing, we now know which videos need to be assigned to which sections
+  // Fixed approach - DIRECT VIDEO-TO-SECTION MAPPING
+  // Based on file analysis, we know that the two paired videos are close in timestamp
   const prepareSectionVideos = () => {
-    // HACK: We know from testing that the first file is corrupted (4K vs 196K for second file)
-    // So we're deliberately reversing the order to ensure proper playback
-    
     // Handle no videos
     if (!processedVideos.length) {
       console.log("Video section mapping - No videos available");
       return [];
     }
-    
-    // If we have multiple videos, the second one (id 16) is the good one to use for Rose section
-    if (processedVideos.length >= 2) {
-      // For this specific group and user, we know exactly which video IDs work
-      const goodVideoUrl = processedVideos.find(v => v.id === 16)?.videoUrl;
-      const fallbackUrl = processedVideos[0]?.videoUrl;
-      
-      console.log("Using direct video mapping for multi-section playback");
-      // Assign the same known good video to both sections
-      return [goodVideoUrl || fallbackUrl, goodVideoUrl || fallbackUrl];
+
+    // If we only have one video, just return it
+    if (processedVideos.length === 1) {
+      return [processedVideos[0]?.videoUrl];
     }
     
-    // Default case - use whatever video we have
-    return [processedVideos[0]?.videoUrl];
+    // For the Rose/Thorn videos, we need to determine which video should be used for which section
+    // We identified the needed files in the uploads/videos directory
+    
+    // From our investigation, we found that for the same recording session,
+    // there are multiple pairs of videos with very similar timestamps:
+    // - 1745449689785-961459396.webm (Section 1 - Rose)
+    // - 1745449690170-717363452.webm (Section 2 - Thorn)
+    
+    console.log("Using direct video mapping for multi-section playback");
+    
+    // Extract the IDs we need from the videoUrl
+    const videoIds = processedVideos.map(v => {
+      const url = v.videoUrl;
+      // Extract the filename without path
+      const filename = url.split('/').pop() || '';
+      return { 
+        id: v.id, 
+        url, 
+        timestamp: parseInt(filename.split('-')[0] || '0')
+      };
+    });
+    
+    // Sort videos by timestamp (ascending)
+    videoIds.sort((a, b) => a.timestamp - b.timestamp);
+    
+    // Now use the correctly sorted videos
+    const sortedUrls = videoIds.map(v => v.url);
+    
+    console.log("Sorted section videos by timestamp:", sortedUrls);
+    
+    // Return videos in the correct order for the sections
+    return sortedUrls;
   };
   
   // Set the first section as active when prompt data loads
