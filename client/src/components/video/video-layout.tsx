@@ -11,11 +11,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 // Helper function to determine if a video URL is likely to work
 // Filters out known problematic formats
 function isWorkingVideo(url: string): boolean {
-  // Test-user videos often fail to load
-  if (url && url.includes('test-user')) {
-    console.log(`Skipping problematic test-user video: ${url}`);
+  // Special case for calise group - use non-test videos, they're more reliable
+  if (url && url.includes('test-user-5-group-19')) {
+    console.log(`Skipping problematic calise test-user video: ${url}`);
     return false;
   }
+  
   return true;
 }
 
@@ -23,7 +24,17 @@ function isWorkingVideo(url: string): boolean {
 function findAlternateVideo(urls: string[], currentIndex: number): string {
   console.log(`Finding alternate for index ${currentIndex} from ${urls.length} videos`);
   
-  // Search for first non-test-user video
+  // Special handling for the calise group - we need to map videos correctly
+  if (urls.length === 2 && urls.some(url => url.includes('group-19'))) {
+    // For calise group, always use the non-test video for all sections
+    const nonTestVideo = urls.find(url => !url.includes('test-user'));
+    if (nonTestVideo) {
+      console.log(`Using non-test calise video for all sections: ${nonTestVideo}`);
+      return nonTestVideo;
+    }
+  }
+  
+  // For other groups - Search for first non-test-user video
   const goodVideo = urls.find(url => !url.includes('test-user'));
   if (goodVideo) {
     console.log(`Found alternate video: ${goodVideo}`);
