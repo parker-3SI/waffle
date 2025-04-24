@@ -129,9 +129,9 @@ export function VideoModal({
     
     console.log("USING UNIVERSAL SECTION MAPPING");
     
-    // Filter out any videos with 'test-user' prefix (these are known to be problematic)
-    const goodVideos = processedVideos.filter(v => !v.videoUrl.includes('test-user'));
-    const videosToUse = goodVideos.length > 0 ? goodVideos : processedVideos;
+    // CRITICAL: We must use ALL videos, including those with test-user prefix
+    // The second videos we need are sometimes in different formats, need both
+    const videosToUse = processedVideos;
     
     // If we have no prompt sections defined, just return all videos
     if (!promptData?.sections?.length) {
@@ -148,15 +148,32 @@ export function VideoModal({
     
     // Get all videos sorted by timestamp
     const parsedVideos = videosToUse.map(video => {
-      // Extract just the filename from path
+      // Extract just the filename from path 
       const filename = video.videoUrl.split('/').pop() || '';
       
-      // Extract timestamp from filename - works for all our ID formats
       let timestamp = 0;
-      const matches = filename.match(/(\d{10,13})/);
       
-      if (matches && matches[1]) {
-        timestamp = parseInt(matches[1]);
+      // Handle test-user format: test-user-5-group-19-1745519413952.webm
+      if (filename.includes('test-user')) {
+        const testUserMatches = filename.match(/test-user-\d+-group-\d+-(\d+)/);
+        if (testUserMatches && testUserMatches[1]) {
+          timestamp = parseInt(testUserMatches[1]);
+          console.log(`Extracted timestamp from test-user filename: ${timestamp}`);
+        }
+      } 
+      // Handle standard format: 1745519710973-360795303.webm
+      else {
+        const matches = filename.match(/^(\d{10,13})/);
+        if (matches && matches[1]) {
+          timestamp = parseInt(matches[1]);
+          console.log(`Extracted timestamp from standard filename: ${timestamp}`);
+        }
+      }
+      
+      // As a fallback, if we couldn't get a timestamp, use the video ID
+      if (timestamp === 0) {
+        timestamp = video.id;
+        console.log(`Using video ID as timestamp: ${timestamp}`);
       }
       
       return {
