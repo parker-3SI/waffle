@@ -21,6 +21,7 @@ type PromptSection = {
 
 type VideoSectionData = {
   sectionId: string;
+  sectionName?: string;
   blob?: Blob;
   recordingUrl?: string;
   thumbnailUrl?: string;
@@ -382,6 +383,7 @@ export default function VideoRecordPage() {
     console.log("Preparing to submit videos with sections:", promptSections);
     console.log("Recorded blobs available:", Object.keys(recordedBlobs));
     
+    // Enhanced section data with more explicit section information
     const sectionData: VideoSectionData[] = promptSections.map(section => {
       console.log(`Processing section ${section.id}, blob exists: ${!!recordedBlobs[section.id]}`);
       
@@ -391,12 +393,13 @@ export default function VideoRecordPage() {
       
       return {
         sectionId: section.id,
+        sectionName: section.name,
         blob: recordedBlobs[section.id],
         recordingUrl: recordings[section.id]
       };
     });
     
-    console.log("Submitting video with sections:", sectionData.map(s => s.sectionId));
+    console.log("Submitting video with sections:", sectionData.map(s => `${s.sectionId} (${s.sectionName})`));
     
     // Regardless of the outcome, record that the user attempted to upload a video for this group
     // This ensures the UI consistently shows the correct recording status

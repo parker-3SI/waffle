@@ -161,7 +161,9 @@ router.post('/test', videoUpload, async (req: Request, res: Response) => {
         promptId: promptId,
         videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-${Date.now()}.webm`,
         expiresAt: null,
-        processing: false // Mark test videos as ready to play
+        processing: false, // Mark test videos as ready to play
+        sectionId: null,
+        sectionName: null
       });
       
       console.log('Test endpoint created video:', testVideo);
@@ -328,16 +330,46 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
       videoData.videoUrl = '/test-video-url.mp4';
     }
     
-    // Create the video record in the database with processing flag
-    const video = await storage.createVideo({
-      userId: userId,
-      groupId: parseInt(videoData.groupId),
-      promptId: parseInt(videoData.promptId),
-      videoUrl: videoUrl, // Use main video URL or first section's URL
-      expiresAt: null, // No expiration for videos in this version
-      // Use any additional data sent from client
-      processing: files && Object.keys(files).length > 0 ? false : true
-    });
+    // If we have section videos, create a separate record for each section
+    let video;
+    
+    if (sectionUrls.length > 0) {
+      // Create a video record for each section
+      console.log(`Creating ${sectionUrls.length} separate video records for sections`);
+      
+      // Store the first created video to return it as the response
+      for (const sectionInfo of sectionUrls) {
+        const sectionVideo = await storage.createVideo({
+          userId: userId,
+          groupId: parseInt(videoData.groupId),
+          promptId: parseInt(videoData.promptId),
+          videoUrl: sectionInfo.url,
+          expiresAt: null,
+          processing: false,
+          sectionId: sectionInfo.sectionId || 'unknown',
+          sectionName: sectionInfo.sectionId || 'Unknown Section'
+        });
+        
+        console.log(`Created video for section ${sectionInfo.sectionId}: ID ${sectionVideo.id}`);
+        
+        // Set the first one as our response object
+        if (!video) {
+          video = sectionVideo;
+        }
+      }
+    } else {
+      // No sections, just create a single video record
+      video = await storage.createVideo({
+        userId: userId,
+        groupId: parseInt(videoData.groupId),
+        promptId: parseInt(videoData.promptId),
+        videoUrl: videoUrl,
+        expiresAt: null, 
+        processing: files && Object.keys(files).length > 0 ? false : true,
+        sectionId: null,
+        sectionName: null
+      });
+    }
     
     // In a real app, we would store the sections information with the video
     console.log('Video created successfully:', JSON.stringify(video));
