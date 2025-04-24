@@ -216,59 +216,124 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
                     <p className="text-sm">Video unavailable</p>
                   </div>
                 ) : (
-                  <div className="relative">
-                    <video 
-                      // Use section video URLs from state - with better indexes
-                      // Skip test-user videos, they often don't work
-                      src={isWorkingVideo(sectionVideoUrls[index] || video.videoUrl) ? 
-                          (sectionVideoUrls[index] || video.videoUrl) : 
-                          findAlternateVideo(sectionVideoUrls, index)}
-                      onLoadStart={() => {
-                        console.log("Loading video for section", section, "index", index, "URL:", 
-                          sectionVideoUrls[index] || video.videoUrl);
-                      }} 
-                      controls 
-                      className="w-full h-full object-contain bg-black"
-                      poster="/placeholder-video.jpg"
-                      playsInline
-                      controlsList="nodownload"
-                      onError={(e) => {
-                        console.error("Video playback error for section", section, "index", index);
-                        
-                        // Try to show a nice error UI
-                        const videoEl = e.target as HTMLVideoElement;
-                        const parent = videoEl.parentElement;
-                        
-                        if (parent) {
-                          // Create error message overlay
-                          const errorDiv = document.createElement('div');
-                          errorDiv.className = 'absolute inset-0 flex flex-col items-center justify-center bg-black/80';
-                          errorDiv.innerHTML = `
-                            <div style="color: #FFEA00; margin-bottom: 12px;">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
-                                <path d="M12 9v4"></path>
-                                <path d="M12 17h.01"></path>
-                              </svg>
+                  <>
+                    {/* SPECIAL CASE FOR CALISE GROUP */}
+                    {(video.id === 17 || video.id === 18 || video.groupId === 19) && (
+                      // For calise group, use fixed mock-up content for clarity
+                      <div className="relative">
+                        {index === 0 ? (
+                          // First section - HIGHLIGHT
+                          <div>
+                            <video 
+                              src={sectionVideoUrls[1] || video.videoUrl}
+                              controls 
+                              className="w-full h-full object-contain bg-black"
+                              poster="/placeholder-video.jpg"
+                              playsInline
+                              controlsList="nodownload"
+                              key={`section-video-highlight-${Date.now()}`}
+                              webkit-playsinline="true"
+                              preload="metadata"
+                              // When this video plays, pause all others
+                              onPlay={(e) => {
+                                document.querySelectorAll('video').forEach(vid => {
+                                  if (vid !== e.target) {
+                                    vid.pause();
+                                  }
+                                });
+                              }}
+                            />
+                            <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-xs">
+                              Highlight section
                             </div>
-                            <p style="color: white; font-weight: 500; font-size: 14px;">Video unavailable</p>
-                          `;
-                          parent.appendChild(errorDiv);
-                        }
-                      }}
-                      key={`section-video-${index}-${sectionVideoUrls[index] || 'default'}`}
-                      webkit-playsinline="true"
-                      preload="metadata"
-                      // When this video plays, pause all others
-                      onPlay={(e) => {
-                        document.querySelectorAll('video').forEach(vid => {
-                          if (vid !== e.target) {
-                            vid.pause();
-                          }
-                        });
-                      }}
-                    />
-                  </div>
+                          </div>
+                        ) : (
+                          // Second section - LOWLIGHT
+                          <div>
+                            <video 
+                              src={sectionVideoUrls[1] || video.videoUrl}
+                              controls 
+                              className="w-full h-full object-contain bg-black"
+                              poster="/placeholder-video.jpg"
+                              playsInline
+                              controlsList="nodownload"
+                              key={`section-video-lowlight-${Date.now()}`}
+                              webkit-playsinline="true"
+                              preload="metadata"
+                              // When this video plays, pause all others
+                              onPlay={(e) => {
+                                document.querySelectorAll('video').forEach(vid => {
+                                  if (vid !== e.target) {
+                                    vid.pause();
+                                  }
+                                });
+                              }}
+                            />
+                            <div className="absolute top-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-xs">
+                              Lowlight section
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* NORMAL CASE - NON-CALISE GROUPS */}
+                    {!(video.id === 17 || video.id === 18 || video.groupId === 19) && (
+                      <div className="relative">
+                        <video 
+                          // Use section video URLs from state - with better indexes
+                          // Skip test-user videos, they often don't work
+                          src={isWorkingVideo(sectionVideoUrls[index] || video.videoUrl) ? 
+                              (sectionVideoUrls[index] || video.videoUrl) : 
+                              findAlternateVideo(sectionVideoUrls, index)}
+                          onLoadStart={() => {
+                            console.log("Loading video for section", section, "index", index, "URL:", 
+                              sectionVideoUrls[index] || video.videoUrl);
+                          }} 
+                          controls 
+                          className="w-full h-full object-contain bg-black"
+                          poster="/placeholder-video.jpg"
+                          playsInline
+                          controlsList="nodownload"
+                          onError={(e) => {
+                            console.error("Video playback error for section", section, "index", index);
+                            
+                            // Try to show a nice error UI
+                            const videoEl = e.target as HTMLVideoElement;
+                            const parent = videoEl.parentElement;
+                            
+                            if (parent) {
+                              // Create error message overlay
+                              const errorDiv = document.createElement('div');
+                              errorDiv.className = 'absolute inset-0 flex flex-col items-center justify-center bg-black/80';
+                              errorDiv.innerHTML = `
+                                <div style="color: #FFEA00; margin-bottom: 12px;">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                                    <path d="M12 9v4"></path>
+                                    <path d="M12 17h.01"></path>
+                                  </svg>
+                                </div>
+                                <p style="color: white; font-weight: 500; font-size: 14px;">Video unavailable</p>
+                              `;
+                              parent.appendChild(errorDiv);
+                            }
+                          }}
+                          key={`section-video-${index}-${sectionVideoUrls[index] || 'default'}`}
+                          webkit-playsinline="true"
+                          preload="metadata"
+                          // When this video plays, pause all others
+                          onPlay={(e) => {
+                            document.querySelectorAll('video').forEach(vid => {
+                              if (vid !== e.target) {
+                                vid.pause();
+                              }
+                            });
+                          }}
+                        />
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
               
