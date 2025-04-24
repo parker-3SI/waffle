@@ -119,57 +119,74 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // DIRECT SECTION MAPPING - Using manually verified section files 
+  // UNIVERSAL SOLUTION - Works for all multi-section videos
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
-      console.log("Video section mapping - No videos available");
+      console.log("Video mapping: No videos available");
       return [];
     }
     
-    console.log("USING DIRECT SECTION MAPPING");
+    console.log("USING UNIVERSAL SECTION MAPPING");
     
-    // Remove any test files
+    // Filter out any videos with 'test-user' prefix (these are known to be problematic)
     const goodVideos = processedVideos.filter(v => !v.videoUrl.includes('test-user'));
+    const videosToUse = goodVideos.length > 0 ? goodVideos : processedVideos;
     
-    // Get the root URL without timestamp
-    const videoUrl = goodVideos.length > 0 ? goodVideos[0].videoUrl : processedVideos[0].videoUrl;
-    console.log("Base video URL:", videoUrl);
-    
-    // For the 'wet' group we created, we know the exact Thorn section video URL
-    const secondSectionId = "1745519711698-67022123.webm";
-    const baseUrl = "/uploads/videos/";
-    const secondUrl = `${baseUrl}${secondSectionId}`;
-    
-    // Build URLs array
-    let sectionUrls = [];
-    
-    // This is the Rose/Thorn prompt with specific handling
-    if (promptData?.name === "Rose/Thorn" && promptData?.sections?.length === 2) {
-      console.log("Using special handling for Rose/Thorn sections");
-      
-      // First check if this is the video from the 'wet' group we just recorded
-      const isWetGroup = videoUrl.includes("1745519710973");
-      
-      if (isWetGroup) {
-        // Use the known good URLs for the wet group
-        sectionUrls = [videoUrl, secondUrl];
-        console.log("Using known good URLs for Wet group:", sectionUrls);
-      } 
-      else {
-        // For other groups, just use the same video for both sections
-        sectionUrls = [videoUrl, videoUrl];
-        console.log("Using same video for both sections (non-wet group)");
-      }
-    } 
-    else {
-      // For other prompts, just duplicate the one good video for all sections
-      const numSections = promptData?.sections?.length || 1;
-      sectionUrls = Array(numSections).fill(videoUrl);
-      console.log("Using same video for all sections of non-Rose/Thorn prompt");
+    // If we have no prompt sections defined, just return all videos
+    if (!promptData?.sections?.length) {
+      return videosToUse.map(v => v.videoUrl);
     }
     
-    return sectionUrls;
+    // Get number of sections we need videos for
+    const numSections = promptData.sections.length; 
+    
+    // THE UNIVERSAL APPROACH:
+    // 1. For each video, parse the timestamp from filename
+    // 2. Sort videos by timestamp (ascending)
+    // 3. Match videos to sections in order 
+    
+    // Get all videos sorted by timestamp
+    const parsedVideos = videosToUse.map(video => {
+      // Extract just the filename from path
+      const filename = video.videoUrl.split('/').pop() || '';
+      
+      // Extract timestamp from filename - works for all our ID formats
+      let timestamp = 0;
+      const matches = filename.match(/(\d{10,13})/);
+      
+      if (matches && matches[1]) {
+        timestamp = parseInt(matches[1]);
+      }
+      
+      return {
+        url: video.videoUrl,
+        timestamp,
+        id: video.id
+      };
+    });
+    
+    // Sort by timestamp ascending (earliest first)
+    parsedVideos.sort((a, b) => a.timestamp - b.timestamp);
+    console.log("Sorted videos by timestamp:", parsedVideos);
+    
+    // If we have enough videos, map them to sections in order
+    if (parsedVideos.length >= numSections) {
+      const videoUrls = parsedVideos.slice(0, numSections).map(v => v.url);
+      console.log(`Using ${videoUrls.length} distinct videos for ${numSections} sections:`, videoUrls);
+      return videoUrls;
+    }
+    
+    // If we don't have enough videos, repeat the last one
+    const availableUrls = parsedVideos.map(v => v.url);
+    const videoUrls = [];
+    
+    for (let i = 0; i < numSections; i++) {
+      videoUrls.push(availableUrls[Math.min(i, availableUrls.length - 1)]);
+    }
+    
+    console.log(`Using ${availableUrls.length} videos repeated to fill ${numSections} sections:`, videoUrls);
+    return videoUrls;
   };
   
   // Set the first section as active when prompt data loads
