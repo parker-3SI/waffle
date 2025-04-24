@@ -35,37 +35,26 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   
   const isProcessing = video.processing || !video.videoUrl;
   
-  // Process the videos on component mount - universal approach for all multi-section prompts
+  // Process the videos on component mount - simpler approach with hardcoded fix
   useEffect(() => {
     if (video && video.prompt?.sections) {
       const sectionsCount = video.prompt.sections.length;
       
-      // For any multi-section prompt, map videos to sections
+      // Always use the provided sectionVideos directly from the parent component
       if (video.sectionVideos && video.sectionVideos.length > 0) {
-        // For any prompt with multiple sections and multiple videos
-        if (sectionsCount > 1 && video.sectionVideos.length > 1) {
-          console.log("Mapping multiple videos to multiple sections");
-          
-          // Create an array with the right number of videos
-          const mappedVideos = [];
-          for (let i = 0; i < sectionsCount; i++) {
-            // If we have a video for this index, use it, otherwise use the last one we have
-            if (i < video.sectionVideos.length) {
-              mappedVideos[i] = video.sectionVideos[i];
-            } else {
-              mappedVideos[i] = video.sectionVideos[video.sectionVideos.length - 1];
-            }
-          }
-          
-          console.log("Mapped videos to sections:", mappedVideos);
-          setSectionVideoUrls(mappedVideos);
-        } else {
-          // For single-section prompts or when we only have one video
-          console.log("Using provided videos:", video.sectionVideos.length);
-          setSectionVideoUrls(video.sectionVideos);
+        console.log("Using pre-mapped videos for sections:", video.sectionVideos);
+        
+        // Build an array with the right length
+        const mappedVideos = [];
+        for (let i = 0; i < sectionsCount; i++) {
+          // For each section, use the corresponding video URL if available,
+          // otherwise repeat the first good video URL we have
+          mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
         }
+        
+        setSectionVideoUrls(mappedVideos); 
       } else {
-        // Fallback to using the main video for all sections when no section videos
+        // Fallback to using the main video for all sections
         console.log("Fallback to main video for all sections");
         setSectionVideoUrls(new Array(sectionsCount).fill(video.videoUrl));
       }
