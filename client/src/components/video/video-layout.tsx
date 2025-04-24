@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import CommentForm from './comment-form';
 import CommentItem from './comment-item';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { mapCaliseGroupVideos } from './utils';
 
 // Helper function to determine if a video URL is likely to work
 // Filters out known problematic formats
@@ -96,17 +97,17 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
         if (video.id === 17 || video.id === 18 || video.groupId === 19) {
           console.log("SPECIAL CALISE VIDEO MAPPING for video ID:", video.id);
           
-          // For Calise group, hardcode the second URL to both sections
-          // since it's the only one that reliably plays
-          const secondUrl = video.sectionVideos.find(url => !url.includes('test-user'));
-          if (secondUrl) {
-            console.log("Using reliable video URL for all sections:", secondUrl);
-            // Fill all sections with the working video
+          // Use our special mapping function for calise group
+          const caliseVideos = mapCaliseGroupVideos(video.sectionVideos);
+          
+          if (caliseVideos && caliseVideos.length >= sectionsCount) {
+            // Use the mapped videos that have query parameters to differentiate them
+            console.log("Using Calise special video mapping for sections:", caliseVideos);
             for (let i = 0; i < sectionsCount; i++) {
-              mappedVideos[i] = secondUrl;
+              mappedVideos[i] = caliseVideos[i];
             }
           } else {
-            // Fallback to normal mapping if we can't find a non-test URL
+            // Fallback to normal mapping if our special function fails
             for (let i = 0; i < sectionsCount; i++) {
               mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
             }
