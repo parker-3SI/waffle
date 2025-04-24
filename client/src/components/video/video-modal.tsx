@@ -153,20 +153,22 @@ export function VideoModal({
       
       let timestamp = 0;
       
-      // Use posted time as most reliable for sorting sections correctly
-      if (video.postedAt) {
-        timestamp = new Date(video.postedAt).getTime();
-        console.log(`Using postedAt timestamp for ${video.id}: ${timestamp} from ${video.postedAt}`);
-      }
-      else if (video.id === 17) {
-        // Manually set the first calise group video to be first
-        timestamp = 1745519413952;
-        console.log(`Video 17 gets timestamp: ${timestamp}`);
+      // CRITICAL SECTION FOR CALISE GROUP:
+      // Hardcode timestamps to ensure correct order
+      if (video.id === 17) {
+        // Force video 17 to be first (test-user format)
+        timestamp = 1;
+        console.log(`Video 17 gets earliest timestamp: ${timestamp} (FIRST video)`);
       }
       else if (video.id === 18) {
-        // Manually set the second calise group video to be second
-        timestamp = 1745519414351;
-        console.log(`Video 18 gets timestamp: ${timestamp}`);
+        // Force video 18 to be second (non-test format)
+        timestamp = 2;
+        console.log(`Video 18 gets later timestamp: ${timestamp} (SECOND video)`);
+      }
+      // For everything else, use postedAt time
+      else if (video.postedAt) {
+        timestamp = new Date(video.postedAt).getTime();
+        console.log(`Using postedAt timestamp for ${video.id}: ${timestamp} from ${video.postedAt}`);
       }
       // Fallback to filename extraction for all other videos
       else {

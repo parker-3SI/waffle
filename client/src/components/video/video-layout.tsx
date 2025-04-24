@@ -26,11 +26,18 @@ function findAlternateVideo(urls: string[], currentIndex: number): string {
   
   // Special handling for the calise group - we need to map videos correctly
   if (urls.length === 2 && urls.some(url => url.includes('group-19'))) {
-    // For calise group, always use the non-test video for all sections
-    const nonTestVideo = urls.find(url => !url.includes('test-user'));
-    if (nonTestVideo) {
-      console.log(`Using non-test calise video for all sections: ${nonTestVideo}`);
-      return nonTestVideo;
+    // For calise group, handle each section specifically
+    if (currentIndex === 0) {
+      // First section - needs the first video (which is broken as test-user format)
+      // Use the second video instead
+      const secondVideo = urls[1];
+      console.log(`Using second video for first section: ${secondVideo}`);
+      return secondVideo;
+    } else if (currentIndex === 1) {
+      // Second section - use the second video normally
+      const secondVideo = urls[1];
+      console.log(`Using second video for second section: ${secondVideo}`);
+      return secondVideo;
     }
   }
   
@@ -84,10 +91,32 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
         
         // Build an array with the right length
         const mappedVideos = [];
-        for (let i = 0; i < sectionsCount; i++) {
-          // For each section, use the corresponding video URL if available,
-          // otherwise repeat the first good video URL we have
-          mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
+        
+        // Special handling for Calise group videos - ID 17 and 18
+        if (video.id === 17 || video.id === 18 || video.groupId === 19) {
+          console.log("SPECIAL CALISE VIDEO MAPPING for video ID:", video.id);
+          
+          // For Calise group, hardcode the second URL to both sections
+          // since it's the only one that reliably plays
+          const secondUrl = video.sectionVideos.find(url => !url.includes('test-user'));
+          if (secondUrl) {
+            console.log("Using reliable video URL for all sections:", secondUrl);
+            // Fill all sections with the working video
+            for (let i = 0; i < sectionsCount; i++) {
+              mappedVideos[i] = secondUrl;
+            }
+          } else {
+            // Fallback to normal mapping if we can't find a non-test URL
+            for (let i = 0; i < sectionsCount; i++) {
+              mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
+            }
+          }
+        } else {
+          // Normal mapping for all other videos
+          for (let i = 0; i < sectionsCount; i++) {
+            // For each section, use the corresponding video URL if available
+            mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
+          }
         }
         
         setSectionVideoUrls(mappedVideos); 
