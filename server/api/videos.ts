@@ -161,7 +161,9 @@ router.post('/test', videoUpload, async (req: Request, res: Response) => {
         promptId: promptId,
         videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-${Date.now()}.webm`,
         expiresAt: null,
-        processing: false // Mark test videos as ready to play
+        processing: false, // Mark test videos as ready to play
+        sectionId: null,   // Add required fields to satisfy TypeScript
+        sectionName: null
       });
       
       console.log('Test endpoint created video:', testVideo);
@@ -344,7 +346,9 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
           // Add section information to the URL to identify it
           videoUrl: `${sectionInfo.url}?sectionId=${encodeURIComponent(sectionInfo.sectionId || 'unknown')}`,
           expiresAt: null,
-          processing: false
+          processing: false,
+          sectionId: sectionInfo.sectionId || null,
+          sectionName: sectionInfo.sectionId || null
         });
         
         console.log(`Created video for section ${sectionInfo.sectionId}: ID ${sectionVideo.id}`);
@@ -362,7 +366,9 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
         promptId: parseInt(videoData.promptId),
         videoUrl: videoUrl,
         expiresAt: null, 
-        processing: files && Object.keys(files).length > 0 ? false : true
+        processing: files && Object.keys(files).length > 0 ? false : true,
+        sectionId: null,
+        sectionName: null
       });
     }
     

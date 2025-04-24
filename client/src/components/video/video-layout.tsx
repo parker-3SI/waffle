@@ -81,7 +81,7 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
   
   const isProcessing = video.processing || !video.videoUrl;
   
-  // Process the videos on component mount - simpler approach with hardcoded fix
+  // Process the videos on component mount - with improved section detection
   useEffect(() => {
     if (video && video.prompt?.sections) {
       const sectionsCount = video.prompt.sections.length;
@@ -113,10 +113,38 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
             }
           }
         } else {
-          // Normal mapping for all other videos
+          // First attempt to match section IDs from the URL with section names
+          // This handles our new approach where section IDs are encoded in the URL
+          const sectionMapping = new Map();
+          
+          // Try to match each video to a section based on sectionId in URL
+          for (const sectionUrl of video.sectionVideos) {
+            const sectionId = getSectionIdFromUrl(sectionUrl);
+            if (sectionId) {
+              // Find the index of this section in the video.prompt.sections array
+              const sectionIndex = video.prompt.sections.findIndex(
+                (section: string) => section.toLowerCase().includes(sectionId.toLowerCase())
+              );
+              
+              if (sectionIndex !== -1) {
+                console.log(`Matched section URL ${sectionUrl} to section ${video.prompt.sections[sectionIndex]}`);
+                sectionMapping.set(sectionIndex, sectionUrl);
+              }
+            }
+          }
+          
+          // Now build the final array, using fallbacks where needed
           for (let i = 0; i < sectionsCount; i++) {
-            // For each section, use the corresponding video URL if available
-            mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
+            if (sectionMapping.has(i)) {
+              // Use the URL that matches this section
+              mappedVideos[i] = sectionMapping.get(i);
+            } else if (video.sectionVideos[i]) {
+              // Fallback to index-based mapping
+              mappedVideos[i] = video.sectionVideos[i];
+            } else {
+              // Last resort - use first video
+              mappedVideos[i] = video.sectionVideos[0];
+            }
           }
         }
         

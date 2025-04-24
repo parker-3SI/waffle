@@ -383,6 +383,15 @@ export default function VideoRecordPage() {
     console.log("Preparing to submit videos with sections:", promptSections);
     console.log("Recorded blobs available:", Object.keys(recordedBlobs));
     
+    // Make sure each section ID is URL-friendly by sanitizing it
+    // This is important because we're encoding section IDs in the URL
+    const sanitizeForUrl = (text: string): string => {
+      return text.toLowerCase()
+        .replace(/[^a-z0-9]/g, '-') // Replace non-alphanumeric chars with hyphens
+        .replace(/-+/g, '-')        // Replace multiple hyphens with single one
+        .replace(/^-|-$/g, '');     // Remove leading/trailing hyphens
+    };
+    
     // Enhanced section data with more explicit section information
     const sectionData: VideoSectionData[] = promptSections.map(section => {
       console.log(`Processing section ${section.id}, blob exists: ${!!recordedBlobs[section.id]}`);
@@ -391,8 +400,11 @@ export default function VideoRecordPage() {
         console.warn(`Missing blob for section ${section.id}`);
       }
       
+      // Create a URL-friendly section ID
+      const urlSafeId = sanitizeForUrl(section.id);
+      
       return {
-        sectionId: section.id,
+        sectionId: urlSafeId,
         sectionName: section.name,
         blob: recordedBlobs[section.id],
         recordingUrl: recordings[section.id]
