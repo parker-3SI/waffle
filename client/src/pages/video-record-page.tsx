@@ -399,7 +399,9 @@ export default function VideoRecordPage() {
       };
     });
     
-    console.log("Submitting video with sections:", sectionData.map(s => `${s.sectionId} (${s.sectionName})`));
+    console.log("Submitting video with sections:", sectionData.map(s => 
+      `${s.sectionId} ${s.sectionName ? `(${s.sectionName})` : ''}`
+    ));
     
     // Regardless of the outcome, record that the user attempted to upload a video for this group
     // This ensures the UI consistently shows the correct recording status

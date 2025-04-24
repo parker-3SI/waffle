@@ -45,3 +45,28 @@ export function mapCaliseGroupVideos(videos: string[]): string[] {
   console.log("MAPPED CALISE VIDEOS:", result);
   return result;
 }
+
+/**
+ * Extract section ID from video URL if present
+ * This helps identify which section a video belongs to from its URL
+ */
+export function getSectionIdFromUrl(url: string): string | null {
+  if (!url) return null;
+  
+  try {
+    // If the URL is already a complete URL, parse it
+    if (url.startsWith('http')) {
+      const urlObj = new URL(url);
+      return urlObj.searchParams.get('sectionId');
+    } 
+    // For relative URLs, we need to add origin
+    else {
+      const urlObj = new URL(url, window.location.origin);
+      return urlObj.searchParams.get('sectionId');
+    }
+  } catch (e) {
+    // If URL parsing fails, try a simpler approach with regex
+    const match = url.match(/sectionId=([^&]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+}

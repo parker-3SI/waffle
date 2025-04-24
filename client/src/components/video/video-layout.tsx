@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import CommentForm from './comment-form';
 import CommentItem from './comment-item';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { mapCaliseGroupVideos } from './utils';
+import { mapCaliseGroupVideos, getSectionIdFromUrl } from './utils';
 
 // Helper function to determine if a video URL is likely to work
 // Filters out known problematic formats

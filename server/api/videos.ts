@@ -161,9 +161,7 @@ router.post('/test', videoUpload, async (req: Request, res: Response) => {
         promptId: promptId,
         videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-${Date.now()}.webm`,
         expiresAt: null,
-        processing: false, // Mark test videos as ready to play
-        sectionId: null,
-        sectionName: null
+        processing: false // Mark test videos as ready to play
       });
       
       console.log('Test endpoint created video:', testVideo);
@@ -334,7 +332,7 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
     let video;
     
     if (sectionUrls.length > 0) {
-      // Create a video record for each section
+      // Create a video record for each section - but don't use the new schema fields yet
       console.log(`Creating ${sectionUrls.length} separate video records for sections`);
       
       // Store the first created video to return it as the response
@@ -343,11 +341,10 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
           userId: userId,
           groupId: parseInt(videoData.groupId),
           promptId: parseInt(videoData.promptId),
-          videoUrl: sectionInfo.url,
+          // Add section information to the URL to identify it
+          videoUrl: `${sectionInfo.url}?sectionId=${encodeURIComponent(sectionInfo.sectionId || 'unknown')}`,
           expiresAt: null,
-          processing: false,
-          sectionId: sectionInfo.sectionId || 'unknown',
-          sectionName: sectionInfo.sectionId || 'Unknown Section'
+          processing: false
         });
         
         console.log(`Created video for section ${sectionInfo.sectionId}: ID ${sectionVideo.id}`);
@@ -365,13 +362,16 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
         promptId: parseInt(videoData.promptId),
         videoUrl: videoUrl,
         expiresAt: null, 
-        processing: files && Object.keys(files).length > 0 ? false : true,
-        sectionId: null,
-        sectionName: null
+        processing: files && Object.keys(files).length > 0 ? false : true
       });
     }
     
     // In a real app, we would store the sections information with the video
+    if (!video) {
+      console.error('Error: No video object was created');
+      return res.status(500).json({ error: 'Failed to create video record' });
+    }
+    
     console.log('Video created successfully:', JSON.stringify(video));
     console.log('Video sections information:', JSON.stringify(sectionUrls));
     console.log('Video processing status:', video.processing ? 'Processing' : 'Ready');
