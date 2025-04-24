@@ -101,15 +101,36 @@ export default function GroupViewPage() {
     refetchOnMount: true // Always refetch data when component mounts
   });
   
-  // Check if user has ANY video for this group in the API data
+  // Check if user has recorded video today using localStorage first
+  const checkRecordingInLocalStorage = (groupId: number): boolean => {
+    try {
+      const recordedGroups = JSON.parse(localStorage.getItem('recordedGroups') || '{}');
+      const todayDate = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+      
+      // If we have a record for this group and it's from today, user has recorded
+      if (recordedGroups[groupId] && recordedGroups[groupId].date === todayDate) {
+        console.log(`Found local storage record that user recorded for group ${groupId} today`);
+        return true;
+      }
+    } catch (e) {
+      console.error("Error checking localStorage for recording status:", e);
+    }
+    return false;
+  };
+
+  // First check localStorage for recording status
+  const hasVideoInLocalStorage = checkRecordingInLocalStorage(parseInt(id as string, 10));
+  
+  // Then check API data as fallback
   // No longer limiting to today's date - show all videos regardless of date
-  const userHasRealVideoToday = Array.isArray(fetchedVideos) && 
+  const userHasRealVideoToday = hasVideoInLocalStorage || 
+                             (Array.isArray(fetchedVideos) && 
                              fetchedVideos.length > 0 && 
                              fetchedVideos.some((video: any) => 
                                video.userId === user?.id && 
                                video.groupId === parseInt(id as string, 10)
                                // Removed date check to match home page logic
-                             );
+                             ));
   
   // Create a synthetic processing video entry if:
   // 1. URL indicates we just recorded AND it's for this group
@@ -190,7 +211,15 @@ export default function GroupViewPage() {
       // In production this would be: today === groupWaffleDay
       setIsWaffleDay(true);
       
-      // Check URL parameters to see if there's a timestamp or refresh indicator for this specific group
+      // First check localStorage for recording status
+      const hasRecordedInLocalStorage = checkRecordingInLocalStorage(group.id);
+      if (hasRecordedInLocalStorage) {
+        console.log(`Group ${group.id}: localStorage indicates user has recorded today`);
+        setHasUserRecordedToday(true);
+        return;
+      }
+      
+      // Then check URL parameters as fallback
       const urlParams = new URLSearchParams(window.location.search);
       const hasUrlParamForRecording = urlParams.has('ts') || urlParams.has('refresh');
       const recordedGroupIdParam = urlParams.get('groupId');
@@ -198,11 +227,25 @@ export default function GroupViewPage() {
       // If URL indicates we just recorded for this specific group, mark as recorded
       if (hasUrlParamForRecording && recordedGroupIdParam && parseInt(recordedGroupIdParam) === group.id) {
         console.log(`Group ${group.id}: URL params indicate user just recorded a video`);
+        
+        // Save this state to localStorage for persistence
+        try {
+          const recordedGroups = JSON.parse(localStorage.getItem('recordedGroups') || '{}');
+          recordedGroups[group.id] = {
+            timestamp: Date.now(),
+            date: new Date().toISOString().split('T')[0] // YYYY-MM-DD format
+          };
+          localStorage.setItem('recordedGroups', JSON.stringify(recordedGroups));
+          console.log(`Saved recording status for group ${group.id} to localStorage`);
+        } catch (e) {
+          console.error("Error saving recording status to localStorage:", e);
+        }
+        
         setHasUserRecordedToday(true);
         return;
       }
       
-      // Check if user has ANY videos for this group (not just from today)
+      // Lastly, check if user has ANY videos for this group (not just from today)
       // For consistency with home page, we show all videos regardless of date
       const userHasVideoToday = Array.isArray(videos) && videos.length > 0 && videos.some((video: any) => 
         video.userId === user.id && 

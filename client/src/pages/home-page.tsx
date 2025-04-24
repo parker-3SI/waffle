@@ -79,6 +79,21 @@ export default function HomePage() {
   
   // Determine if the user has already recorded a video today for each group
   const getHasPostedForGroup = (groupId: number) => {
+    // First, check local storage for persistent recording status
+    try {
+      const recordedGroups = JSON.parse(localStorage.getItem('recordedGroups') || '{}');
+      const todayDate = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+      
+      // If we have a record for this group and it's from today, user has recorded
+      if (recordedGroups[groupId] && recordedGroups[groupId].date === todayDate) {
+        console.log(`Found local storage record for group ${groupId} from today`);
+        return true;
+      }
+    } catch (e) {
+      console.error("Error checking localStorage for recording status:", e);
+    }
+    
+    // If no localStorage record found, fall back to checking URL parameters and API data
     if (!allVideos || !Array.isArray(allVideos)) {
       console.log(`No videos available for group ${groupId} check`);
       return false;
@@ -93,6 +108,20 @@ export default function HomePage() {
     // If URL indicates we just recorded for this specific group, show it as recorded
     if (hasJustRecorded && recordedGroupId && parseInt(recordedGroupId) === groupId) {
       console.log(`Just recorded for group ${groupId} according to URL params`);
+      
+      // Since we detected a recording via URL params, also save to localStorage
+      // to ensure persistence between page reloads
+      try {
+        const recordedGroups = JSON.parse(localStorage.getItem('recordedGroups') || '{}');
+        recordedGroups[groupId] = {
+          timestamp: Date.now(),
+          date: new Date().toISOString().split('T')[0] // YYYY-MM-DD format
+        };
+        localStorage.setItem('recordedGroups', JSON.stringify(recordedGroups));
+      } catch (e) {
+        console.error("Error saving recording status to localStorage:", e);
+      }
+      
       return true;
     }
     
