@@ -13,6 +13,7 @@ import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import SimpleVideoLayout from "./video-layout";
+import { mapCaliseGroupVideos } from "./utils";
 
 interface VideoModalProps {
   open: boolean;
@@ -209,6 +210,17 @@ export function VideoModal({
     if (parsedVideos.length >= numSections) {
       const videoUrls = parsedVideos.slice(0, numSections).map(v => v.url);
       console.log(`Using ${videoUrls.length} distinct videos for ${numSections} sections:`, videoUrls);
+      
+      // Special handling for calise group - if this is group 19 with issues
+      if (currentVideo?.groupId === 19 || videoUrls.some(url => url.includes('group-19'))) {
+        // Map the videos using our special calise mapper
+        const caliseVideos = mapCaliseGroupVideos(videoUrls);
+        if (caliseVideos && caliseVideos.length >= numSections) {
+          console.log("USING CALISE MAPPER: Different URLs for each section", caliseVideos);
+          return caliseVideos;
+        }
+      }
+      
       return videoUrls;
     }
     
