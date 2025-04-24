@@ -257,36 +257,76 @@ export class DatabaseStorage implements IStorage {
 
   // VIDEO METHODS
   async getGroupVideos(groupId: number): Promise<Video[]> {
-    return await db
+    // For now, use * to select all columns and handle missing columns in the application code
+    // This avoids TypeScript errors with the column selection approach
+    const dbVideos = await db
       .select()
       .from(videos)
       .where(eq(videos.groupId, groupId))
       .orderBy(videos.postedAt);
+    
+    // The actual database doesn't have these fields, but our type expects them
+    return dbVideos.map(video => ({
+      ...video,
+      sectionId: null,
+      sectionName: null
+    })) as Video[];
   }
   
   async getUserVideos(userId: number): Promise<Video[]> {
-    return await db
+    // For now, use * to select all columns and handle missing columns in the application code
+    // This avoids TypeScript errors with the column selection approach
+    const dbVideos = await db
       .select()
       .from(videos)
       .where(eq(videos.userId, userId))
       .orderBy(videos.postedAt);
+    
+    // The actual database doesn't have these fields, but our type expects them
+    return dbVideos.map(video => ({
+      ...video,
+      sectionId: null,
+      sectionName: null
+    })) as Video[];
   }
   
   async getVideo(id: number): Promise<Video | undefined> {
-    const [video] = await db.select().from(videos).where(eq(videos.id, id));
-    return video;
+    // For now, use * to select all columns and handle missing columns in the application code
+    // This avoids TypeScript errors with the column selection approach
+    const [dbVideo] = await db
+      .select()
+      .from(videos)
+      .where(eq(videos.id, id));
+    
+    if (!dbVideo) return undefined;
+    
+    // The actual database doesn't have these fields, but our type expects them
+    return {
+      ...dbVideo,
+      sectionId: null,
+      sectionName: null
+    } as Video;
   }
 
   async createVideo(data: Omit<Video, "id" | "postedAt">): Promise<Video> {
     // If expiresAt is not set, default to 24 hours from now
     const expiresAt = data.expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000);
     
+    // Extract only the fields that exist in the database
+    const { sectionId, sectionName, ...dbFields } = data;
+    
+    // Insert the video without section fields (since they're not in the DB)
     const [video] = await db.insert(videos).values({
-      ...data,
+      ...dbFields,
       expiresAt
     }).returning();
     
-    return video;
+    // Add the section fields back to the returned object
+    return {
+      ...video,
+      sectionId: sectionId || null,
+      sectionName: sectionName || null
+    };
   }
   
   // COMMENT METHODS
