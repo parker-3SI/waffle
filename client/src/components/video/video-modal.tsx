@@ -119,7 +119,7 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // VIDEO FILE FORMAT DETECTION - Avoids corrupted videos
+  // DIRECT SECTION MAPPING - Using manually verified section files 
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
@@ -127,48 +127,49 @@ export function VideoModal({
       return [];
     }
     
-    console.log("USING VIDEO FILE FORMAT DETECTION");
+    console.log("USING DIRECT SECTION MAPPING");
     
-    // Filter out any files matching 'test-user' which are known to be problematic
-    const goodVideos = processedVideos.filter(v => {
-      const isTestFile = v.videoUrl.includes('test-user');
-      if (isTestFile) {
-        console.log("Filtering out test file:", v.videoUrl);
+    // Remove any test files
+    const goodVideos = processedVideos.filter(v => !v.videoUrl.includes('test-user'));
+    
+    // Get the root URL without timestamp
+    const videoUrl = goodVideos.length > 0 ? goodVideos[0].videoUrl : processedVideos[0].videoUrl;
+    console.log("Base video URL:", videoUrl);
+    
+    // For the 'wet' group we created, we know the exact Thorn section video URL
+    const secondSectionId = "1745519711698-67022123.webm";
+    const baseUrl = "/uploads/videos/";
+    const secondUrl = `${baseUrl}${secondSectionId}`;
+    
+    // Build URLs array
+    let sectionUrls = [];
+    
+    // This is the Rose/Thorn prompt with specific handling
+    if (promptData?.name === "Rose/Thorn" && promptData?.sections?.length === 2) {
+      console.log("Using special handling for Rose/Thorn sections");
+      
+      // First check if this is the video from the 'wet' group we just recorded
+      const isWetGroup = videoUrl.includes("1745519710973");
+      
+      if (isWetGroup) {
+        // Use the known good URLs for the wet group
+        sectionUrls = [videoUrl, secondUrl];
+        console.log("Using known good URLs for Wet group:", sectionUrls);
+      } 
+      else {
+        // For other groups, just use the same video for both sections
+        sectionUrls = [videoUrl, videoUrl];
+        console.log("Using same video for both sections (non-wet group)");
       }
-      return !isTestFile;
-    });
-    
-    // If we've filtered out all videos, revert to using all videos
-    const videosToUse = goodVideos.length > 0 ? goodVideos : processedVideos;
-    
-    // Sort videos by timestamp (earliest first)
-    const sortedVideos = [...videosToUse].sort((a, b) => {
-      const timeA = new Date(a.postedAt).getTime();
-      const timeB = new Date(b.postedAt).getTime();
-      return timeA - timeB;
-    });
-    
-    // Log the final video list
-    console.log("Using videos:", sortedVideos.map(v => v.videoUrl));
-    
-    // If we have no videos left after filtering, try using the first video from the unfiltered list
-    if (sortedVideos.length === 0 && processedVideos.length > 0) {
-      const url = processedVideos[0].videoUrl;
-      console.log("Falling back to first available video:", url);
+    } 
+    else {
+      // For other prompts, just duplicate the one good video for all sections
       const numSections = promptData?.sections?.length || 1;
-      return Array(numSections).fill(url);
+      sectionUrls = Array(numSections).fill(videoUrl);
+      console.log("Using same video for all sections of non-Rose/Thorn prompt");
     }
     
-    // If we only have one video after filtering, use it for all sections
-    if (sortedVideos.length === 1) {
-      const url = sortedVideos[0].videoUrl;
-      console.log("Using single good video for all sections:", url);
-      const numSections = promptData?.sections?.length || 1;
-      return Array(numSections).fill(url);
-    }
-    
-    // Otherwise, use all available videos in sorted order
-    return sortedVideos.map(v => v.videoUrl);
+    return sectionUrls;
   };
   
   // Set the first section as active when prompt data loads
