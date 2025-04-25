@@ -6,7 +6,7 @@ import {
   type CommentLike, type InsertCommentLike, type InsertGroupMember
 } from "@shared/schema";
 import { IStorage } from "./storage";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { randomBytes } from 'crypto';
 import connectPg from "connect-pg-simple";
 import session from "express-session";
@@ -257,15 +257,23 @@ export class DatabaseStorage implements IStorage {
 
   // VIDEO METHODS
   async getGroupVideos(groupId: number): Promise<Video[]> {
-    // For now, use * to select all columns and handle missing columns in the application code
-    // This avoids TypeScript errors with the column selection approach
+    // Explicitly name columns we want to select to avoid issues with the section_id column
     const dbVideos = await db
-      .select()
+      .select({
+        id: videos.id,
+        userId: videos.userId,
+        groupId: videos.groupId,
+        promptId: videos.promptId,
+        videoUrl: videos.videoUrl,
+        expiresAt: videos.expiresAt,
+        postedAt: videos.postedAt,
+        processing: videos.processing
+      })
       .from(videos)
       .where(eq(videos.groupId, groupId))
-      .orderBy(videos.postedAt);
+      .orderBy(desc(videos.postedAt)); // Show newest videos first
     
-    // The actual database doesn't have these fields, but our type expects them
+    // The actual database doesn't have the section fields, but our type expects them
     return dbVideos.map(video => ({
       ...video,
       sectionId: null,
@@ -274,15 +282,23 @@ export class DatabaseStorage implements IStorage {
   }
   
   async getUserVideos(userId: number): Promise<Video[]> {
-    // For now, use * to select all columns and handle missing columns in the application code
-    // This avoids TypeScript errors with the column selection approach
+    // Explicitly name columns we want to select to avoid issues with the section_id column
     const dbVideos = await db
-      .select()
+      .select({
+        id: videos.id,
+        userId: videos.userId,
+        groupId: videos.groupId,
+        promptId: videos.promptId,
+        videoUrl: videos.videoUrl,
+        expiresAt: videos.expiresAt,
+        postedAt: videos.postedAt,
+        processing: videos.processing
+      })
       .from(videos)
       .where(eq(videos.userId, userId))
-      .orderBy(videos.postedAt);
+      .orderBy(desc(videos.postedAt)); // Show newest videos first
     
-    // The actual database doesn't have these fields, but our type expects them
+    // The actual database doesn't have the section fields, but our type expects them
     return dbVideos.map(video => ({
       ...video,
       sectionId: null,
@@ -291,16 +307,24 @@ export class DatabaseStorage implements IStorage {
   }
   
   async getVideo(id: number): Promise<Video | undefined> {
-    // For now, use * to select all columns and handle missing columns in the application code
-    // This avoids TypeScript errors with the column selection approach
+    // Explicitly name columns we want to select to avoid issues with the section_id column
     const [dbVideo] = await db
-      .select()
+      .select({
+        id: videos.id,
+        userId: videos.userId,
+        groupId: videos.groupId,
+        promptId: videos.promptId,
+        videoUrl: videos.videoUrl,
+        expiresAt: videos.expiresAt,
+        postedAt: videos.postedAt,
+        processing: videos.processing
+      })
       .from(videos)
       .where(eq(videos.id, id));
     
     if (!dbVideo) return undefined;
     
-    // The actual database doesn't have these fields, but our type expects them
+    // The actual database doesn't have the section fields, but our type expects them
     return {
       ...dbVideo,
       sectionId: null,
