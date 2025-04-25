@@ -387,7 +387,7 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
           videoUrl: newUrl,
           expiresAt: null,
           processing: false,
-          sectionId: String(sectionIdNum), // Convert to string to match schema
+          sectionId: null,
           sectionName: sectionName
         });
         
