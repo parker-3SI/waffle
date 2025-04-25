@@ -86,6 +86,74 @@ const videoUpload = upload.fields([
 
 // Get videos for a specific group (moved to groups.ts)
 
+// Fix for group 23
+router.post('/fix-group-23', async (req: Request, res: Response) => {
+  try {
+    const groupId = 23;
+    const userId = 5; // Hardcoded for your test user
+    const promptId = 1; // Rose/Thorn
+    
+    console.log(`[FIX] Creating test videos for group ${groupId}, user ${userId}, prompt ${promptId}`);
+    
+    // Create two section videos with proper section IDs in the filename
+    
+    // Section 1 - Rose
+    const section1Video = await storage.createVideo({
+      userId,
+      groupId,
+      promptId,
+      videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-section0-${Date.now()}.webm`,
+      expiresAt: null,
+      processing: false,
+      sectionId: "0",
+      sectionName: "Rose (something good)"
+    });
+    
+    // Section 2 - Thorn
+    const section2Video = await storage.createVideo({
+      userId,
+      groupId,
+      promptId,
+      videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-section1-${Date.now() + 1}.webm`,
+      expiresAt: null,
+      processing: false,
+      sectionId: "1",
+      sectionName: "Thorn (something challenging)"
+    });
+    
+    console.log(`[FIX] Created videos: ${section1Video.id} and ${section2Video.id}`);
+    
+    return res.json({
+      message: "Created test videos for group 23",
+      videos: [section1Video, section2Video]
+    });
+  } catch (error) {
+    console.error('Error fixing group 23:', error);
+    return res.status(500).json({ error: 'Fix operation failed' });
+  }
+});
+
+// Debug endpoint to check all videos in specific group
+router.get('/debug/:groupId', async (req: Request, res: Response) => {
+  try {
+    const groupId = parseInt(req.params.groupId);
+    console.log(`[DEBUG] Looking for all videos in group ${groupId} directly from DB`);
+    
+    // Use raw SQL to check for videos
+    const db = await import('../db');
+    const result = await db.pool.query('SELECT * FROM videos WHERE group_id = $1', [groupId]);
+    console.log(`[DEBUG] Found ${result.rows.length} videos in group ${groupId}`);
+    
+    return res.json({
+      message: `Found ${result.rows.length} videos in group ${groupId}`,
+      videos: result.rows
+    });
+  } catch (error) {
+    console.error('Error in debug endpoint:', error);
+    return res.status(500).json({ error: 'Debug query failed' });
+  }
+});
+
 // Get a specific video
 router.get('/:videoId', async (req: Request, res: Response) => {
   try {
@@ -161,7 +229,9 @@ router.post('/test', videoUpload, async (req: Request, res: Response) => {
         promptId: promptId,
         videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-${Date.now()}.webm`,
         expiresAt: null,
-        processing: false // Mark test videos as ready to play
+        processing: false, // Mark test videos as ready to play
+        sectionId: null,
+        sectionName: null
       });
       
       console.log('Test endpoint created video:', testVideo);
@@ -385,7 +455,8 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
           videoUrl: newUrl,
           expiresAt: null,
           processing: false,
-
+          sectionId: sectionIdNum.toString(),
+          sectionName: sectionName
         });
         
         console.log(`Created video for section ${sectionIdNum} (${sectionName}): ID ${sectionVideo.id}`);
