@@ -47,26 +47,95 @@ export function mapCaliseGroupVideos(videos: string[]): string[] {
 }
 
 /**
+ * Maps video URLs to their corresponding sections by examining their embedded section IDs
+ * @param videos The array of video URLs to map
+ * @param sectionNames The array of section names from the prompt
+ * @returns An array of videos mapped to the correct sections
+ */
+export function mapVideosBySection(videos: string[], sectionNames: string[]): string[] {
+  if (!videos || !videos.length || !sectionNames || !sectionNames.length) {
+    return videos || [];
+  }
+  
+  console.log("Mapping videos by section", videos, sectionNames);
+  
+  // Create results array with same length as sections (filled with null)
+  const result = new Array(sectionNames.length).fill(null);
+  
+  // First get videos that have section IDs embedded in filenames
+  const videoSectionMap = new Map<number, string>();
+  
+  // First pass: Try to map each video to a section based on embedded section ID
+  videos.forEach(videoUrl => {
+    const sectionId = getSectionIdFromUrl(videoUrl);
+    if (sectionId !== null) {
+      const sectionIndex = parseInt(sectionId, 10);
+      // Make sure the section index is valid
+      if (!isNaN(sectionIndex) && sectionIndex >= 0 && sectionIndex < sectionNames.length) {
+        console.log(`Video ${videoUrl} maps to section ${sectionIndex}`);
+        videoSectionMap.set(sectionIndex, videoUrl);
+      }
+    }
+  });
+  
+  // Second pass: Fill in the result array
+  for (let i = 0; i < sectionNames.length; i++) {
+    // If we've found a specific mapping for this section, use it
+    if (videoSectionMap.has(i)) {
+      result[i] = videoSectionMap.get(i)!;
+    } 
+    // Otherwise if we have a video for this index, use it
+    else if (i < videos.length) {
+      result[i] = videos[i];
+    }
+    // As last resort, use the first video
+    else if (videos.length > 0) {
+      result[i] = videos[0];
+    }
+  }
+  
+  console.log("Final mapped videos by section:", result);
+  return result;
+}
+
+/**
  * Extract section ID from video URL if present
  * This helps identify which section a video belongs to from its URL
  */
 export function getSectionIdFromUrl(url: string): string | null {
   if (!url) return null;
   
+  // First try to extract from URL parameters
   try {
     // If the URL is already a complete URL, parse it
     if (url.startsWith('http')) {
       const urlObj = new URL(url);
-      return urlObj.searchParams.get('sectionId');
+      const sectionId = urlObj.searchParams.get('sectionId');
+      if (sectionId) return sectionId;
     } 
     // For relative URLs, we need to add origin
     else {
       const urlObj = new URL(url, window.location.origin);
-      return urlObj.searchParams.get('sectionId');
+      const sectionId = urlObj.searchParams.get('sectionId');
+      if (sectionId) return sectionId;
     }
   } catch (e) {
     // If URL parsing fails, try a simpler approach with regex
     const match = url.match(/sectionId=([^&]+)/);
-    return match ? decodeURIComponent(match[1]) : null;
+    if (match) return decodeURIComponent(match[1]);
   }
+  
+  // If no section ID in URL parameters, try to extract from the filename
+  // Extract the filename from the URL path
+  const pathParts = url.split('/');
+  const filename = pathParts[pathParts.length - 1];
+  
+  // Check if filename has a section ID embedded (format: filename-{sectionId}.ext)
+  const filenameMatch = filename.match(/-(\d+)\.(\w+)$/);
+  if (filenameMatch && filenameMatch[1]) {
+    console.log(`Extracted section ID ${filenameMatch[1]} from filename: ${filename}`);
+    return filenameMatch[1];
+  }
+  
+  return null;
 }

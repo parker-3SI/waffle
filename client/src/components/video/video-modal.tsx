@@ -13,7 +13,7 @@ import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import SimpleVideoLayout from "./video-layout";
-import { mapCaliseGroupVideos } from "./utils";
+import { mapCaliseGroupVideos, mapVideosBySection } from "./utils";
 
 interface VideoModalProps {
   open: boolean;
@@ -120,7 +120,7 @@ export function VideoModal({
   // For section-specific comments
   const [activeSection, setActiveSection] = useState<string | null>(null);
   
-  // UNIVERSAL SOLUTION - Works for all multi-section videos
+  // Enhanced section video preparation
   const prepareSectionVideos = () => {
     // Handle no videos
     if (!processedVideos.length) {
@@ -128,7 +128,7 @@ export function VideoModal({
       return [];
     }
     
-    console.log("USING UNIVERSAL SECTION MAPPING");
+    console.log("PREPARING SECTION VIDEOS");
     
     // CRITICAL: We must use ALL videos, including those with test-user prefix
     // The second videos we need are sometimes in different formats, need both
@@ -139,101 +139,21 @@ export function VideoModal({
       return videosToUse.map(v => v.videoUrl);
     }
     
-    // Get number of sections we need videos for
-    const numSections = promptData.sections.length; 
+    // Get all video URLs
+    const videoUrls = videosToUse.map(v => v.videoUrl);
     
-    // THE UNIVERSAL APPROACH:
-    // 1. For each video, parse the timestamp from filename
-    // 2. Sort videos by timestamp (ascending)
-    // 3. Match videos to sections in order 
-    
-    // Get all videos sorted by timestamp
-    const parsedVideos = videosToUse.map(video => {
-      // Extract just the filename from path 
-      const filename = video.videoUrl.split('/').pop() || '';
-      
-      let timestamp = 0;
-      
-      // CRITICAL SECTION FOR CALISE GROUP:
-      // Hardcode timestamps to ensure correct order
-      if (video.id === 17) {
-        // Force video 17 to be first (test-user format)
-        timestamp = 1;
-        console.log(`Video 17 gets earliest timestamp: ${timestamp} (FIRST video)`);
+    // Special handling for Calise group - if this is group 19 with issues
+    if (currentVideo?.groupId === 19 || videoUrls.some(url => url.includes('group-19'))) {
+      // Map the videos using our special calise mapper
+      const caliseVideos = mapCaliseGroupVideos(videoUrls);
+      if (caliseVideos && caliseVideos.length >= promptData.sections.length) {
+        console.log("USING CALISE MAPPER: Different URLs for each section", caliseVideos);
+        return caliseVideos;
       }
-      else if (video.id === 18) {
-        // Force video 18 to be second (non-test format)
-        timestamp = 2;
-        console.log(`Video 18 gets later timestamp: ${timestamp} (SECOND video)`);
-      }
-      // For everything else, use postedAt time
-      else if (video.postedAt) {
-        timestamp = new Date(video.postedAt).getTime();
-        console.log(`Using postedAt timestamp for ${video.id}: ${timestamp} from ${video.postedAt}`);
-      }
-      // Fallback to filename extraction for all other videos
-      else {
-        if (filename.includes('test-user')) {
-          const testUserMatches = filename.match(/test-user-\d+-group-\d+-(\d+)/);
-          if (testUserMatches && testUserMatches[1]) {
-            timestamp = parseInt(testUserMatches[1]);
-            console.log(`Extracted timestamp from test-user filename: ${timestamp}`);
-          }
-        } 
-        else {
-          const matches = filename.match(/^(\d{10,13})/);
-          if (matches && matches[1]) {
-            timestamp = parseInt(matches[1]);
-            console.log(`Extracted timestamp from standard filename: ${timestamp}`);
-          }
-        }
-      }
-      
-      // As a fallback, if we couldn't get a timestamp, use the video ID
-      if (timestamp === 0) {
-        timestamp = video.id;
-        console.log(`Using video ID as timestamp: ${timestamp}`);
-      }
-      
-      return {
-        url: video.videoUrl,
-        timestamp,
-        id: video.id
-      };
-    });
-    
-    // Sort by timestamp ascending (earliest first)
-    parsedVideos.sort((a, b) => a.timestamp - b.timestamp);
-    console.log("Sorted videos by timestamp:", parsedVideos);
-    
-    // If we have enough videos, map them to sections in order
-    if (parsedVideos.length >= numSections) {
-      const videoUrls = parsedVideos.slice(0, numSections).map(v => v.url);
-      console.log(`Using ${videoUrls.length} distinct videos for ${numSections} sections:`, videoUrls);
-      
-      // Special handling for calise group - if this is group 19 with issues
-      if (currentVideo?.groupId === 19 || videoUrls.some(url => url.includes('group-19'))) {
-        // Map the videos using our special calise mapper
-        const caliseVideos = mapCaliseGroupVideos(videoUrls);
-        if (caliseVideos && caliseVideos.length >= numSections) {
-          console.log("USING CALISE MAPPER: Different URLs for each section", caliseVideos);
-          return caliseVideos;
-        }
-      }
-      
-      return videoUrls;
     }
     
-    // If we don't have enough videos, repeat the last one
-    const availableUrls = parsedVideos.map(v => v.url);
-    const videoUrls = [];
-    
-    for (let i = 0; i < numSections; i++) {
-      videoUrls.push(availableUrls[Math.min(i, availableUrls.length - 1)]);
-    }
-    
-    console.log(`Using ${availableUrls.length} videos repeated to fill ${numSections} sections:`, videoUrls);
-    return videoUrls;
+    // Use our improved section mapping for regular videos
+    return mapVideosBySection(videoUrls, promptData.sections);
   };
   
   // Set the first section as active when prompt data loads

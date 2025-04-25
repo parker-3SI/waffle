@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import CommentForm from './comment-form';
 import CommentItem from './comment-item';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { mapCaliseGroupVideos, getSectionIdFromUrl } from './utils';
+import { mapCaliseGroupVideos, getSectionIdFromUrl, mapVideosBySection } from './utils';
 
 // Helper function to determine if a video URL is likely to work
 // Filters out known problematic formats
@@ -90,9 +90,6 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
       if (video.sectionVideos && video.sectionVideos.length > 0) {
         console.log("Using pre-mapped videos for sections:", video.sectionVideos);
         
-        // Build an array with the right length
-        const mappedVideos = [];
-        
         // Special handling for Calise group videos - ID 17 and 18
         if (video.id === 17 || video.id === 18 || video.groupId === 19) {
           console.log("SPECIAL CALISE VIDEO MAPPING for video ID:", video.id);
@@ -103,52 +100,17 @@ export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
           if (caliseVideos && caliseVideos.length >= sectionsCount) {
             // Use the mapped videos that have query parameters to differentiate them
             console.log("Using Calise special video mapping for sections:", caliseVideos);
-            for (let i = 0; i < sectionsCount; i++) {
-              mappedVideos[i] = caliseVideos[i];
-            }
+            setSectionVideoUrls(caliseVideos);
           } else {
-            // Fallback to normal mapping if our special function fails
-            for (let i = 0; i < sectionsCount; i++) {
-              mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
-            }
+            // Fallback to our general mapper
+            const mappedVideos = mapVideosBySection(video.sectionVideos, video.prompt.sections);
+            setSectionVideoUrls(mappedVideos);
           }
         } else {
-          // First attempt to match section IDs from the URL with section names
-          // This handles our new approach where section IDs are encoded in the URL
-          const sectionMapping = new Map();
-          
-          // Try to match each video to a section based on sectionId in URL
-          for (const sectionUrl of video.sectionVideos) {
-            const sectionId = getSectionIdFromUrl(sectionUrl);
-            if (sectionId) {
-              // Find the index of this section in the video.prompt.sections array
-              const sectionIndex = video.prompt.sections.findIndex(
-                (section: string) => section.toLowerCase().includes(sectionId.toLowerCase())
-              );
-              
-              if (sectionIndex !== -1) {
-                console.log(`Matched section URL ${sectionUrl} to section ${video.prompt.sections[sectionIndex]}`);
-                sectionMapping.set(sectionIndex, sectionUrl);
-              }
-            }
-          }
-          
-          // Now build the final array, using fallbacks where needed
-          for (let i = 0; i < sectionsCount; i++) {
-            if (sectionMapping.has(i)) {
-              // Use the URL that matches this section
-              mappedVideos[i] = sectionMapping.get(i);
-            } else if (video.sectionVideos[i]) {
-              // Fallback to index-based mapping
-              mappedVideos[i] = video.sectionVideos[i];
-            } else {
-              // Last resort - use first video
-              mappedVideos[i] = video.sectionVideos[0];
-            }
-          }
+          // Use our new universal section mapper for regular videos
+          const mappedVideos = mapVideosBySection(video.sectionVideos, video.prompt.sections);
+          setSectionVideoUrls(mappedVideos);
         }
-        
-        setSectionVideoUrls(mappedVideos); 
       } else {
         // Fallback to using the main video for all sections
         console.log("Fallback to main video for all sections");
