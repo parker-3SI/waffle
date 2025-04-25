@@ -328,20 +328,45 @@ router.get('/:groupId/videos', ensureUser, async (req, res) => {
     let videos = await storage.getGroupVideos(groupId);
     log('Found', videos.length, 'videos for group', groupId);
     
-    // Add username to each video
+    // Add username to each video and extract section information from video URL
     videos = await Promise.all(videos.map(async (video) => {
       // In case userId is null (shouldn't happen but TS is complaining)
       const userId = video.userId ?? 0;
+      
+      // Extract section info from video URL if available
+      let sectionId: string | null = null;
+      let sectionName: string | null = null;
+      
+      if (video.videoUrl) {
+        // Check if video URL contains section information
+        // Format: /uploads/videos/{timestamp}-{section_id}.webm
+        const sectionMatch = video.videoUrl.match(/-(\d+)\.webm$/);
+        if (sectionMatch && sectionMatch[1]) {
+          const numericSectionId = parseInt(sectionMatch[1]);
+          sectionId = String(numericSectionId); // Convert to string to match schema
+          
+          // Get section name from prompt if available
+          if (video.promptId) {
+            const prompt = await storage.getPrompt(video.promptId);
+            if (prompt && prompt.sections && prompt.sections.length > numericSectionId) {
+              sectionName = prompt.sections[numericSectionId];
+            }
+          }
+        }
+      }
+      
+      // Get username
+      let username = 'Unknown User';
       if (userId > 0) {
         const user = await storage.getUser(userId);
-        return {
-          ...video,
-          username: userId === req.user!.id ? 'You' : (user?.username || `User ${userId}`)
-        };
+        username = userId === req.user!.id ? 'You' : (user?.username || `User ${userId}`);
       }
+      
       return {
         ...video,
-        username: 'Unknown User'
+        username,
+        sectionId,
+        sectionName
       };
     }));
     

@@ -338,20 +338,60 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
       console.log(`Creating ${sectionUrls.length} separate video records for sections`);
       
       // Store the first created video to return it as the response
-      for (const sectionInfo of sectionUrls) {
+      for (let i = 0; i < sectionUrls.length; i++) {
+        const sectionInfo = sectionUrls[i];
+        
+        // Get the original filename without path
+        const originalFileName = sectionInfo.url.split('/').pop() || '';
+        
+        // Parse the file extension
+        const extIndex = originalFileName.lastIndexOf('.');
+        const ext = extIndex > 0 ? originalFileName.substring(extIndex) : '';
+        const baseName = extIndex > 0 ? originalFileName.substring(0, extIndex) : originalFileName;
+        
+        // Create a new filename with the section ID embedded in it
+        const sectionId = typeof sectionInfo.sectionId === 'string' ? parseInt(sectionInfo.sectionId) : i;
+        const newFileName = `${baseName}-${sectionId}${ext}`;
+        
+        // Update the path for the URL
+        const newUrl = sectionInfo.url.replace(originalFileName, newFileName);
+        
+        // Rename the actual file on disk
+        const oldPath = path.join(__dirname, '../../', sectionInfo.url);
+        const newPath = path.join(__dirname, '../../', newUrl);
+        
+        try {
+          if (fs.existsSync(oldPath)) {
+            fs.renameSync(oldPath, newPath);
+            console.log(`Renamed file to include section ID: ${oldPath} -> ${newPath}`);
+          }
+        } catch (err) {
+          console.error(`Error renaming file: ${err}`);
+        }
+        
+        // Get section name from prompt if available
+        let sectionName = null;
+        if (videoData.promptId) {
+          const prompt = await storage.getPrompt(parseInt(videoData.promptId));
+          if (prompt && prompt.sections && prompt.sections.length > i) {
+            sectionName = prompt.sections[i];
+            console.log(`Section ${i} name from prompt: ${sectionName}`);
+          }
+        }
+        
         const sectionVideo = await storage.createVideo({
           userId: userId,
           groupId: parseInt(videoData.groupId),
           promptId: parseInt(videoData.promptId),
-          // Add section information to the URL to identify it
-          videoUrl: `${sectionInfo.url}?sectionId=${encodeURIComponent(sectionInfo.sectionId || 'unknown')}`,
+          // Store the URL with the section ID embedded in the filename
+          videoUrl: newUrl,
           expiresAt: null,
           processing: false,
-          sectionId: sectionInfo.sectionId || null,
-          sectionName: sectionInfo.sectionId || null
+          sectionId: sectionId,
+          sectionName: sectionName
         });
         
-        console.log(`Created video for section ${sectionInfo.sectionId}: ID ${sectionVideo.id}`);
+        console.log(`Created video for section ${sectionId} (${sectionName}): ID ${sectionVideo.id}`);
         
         // Set the first one as our response object
         if (!video) {
