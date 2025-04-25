@@ -350,8 +350,8 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
         const baseName = extIndex > 0 ? originalFileName.substring(0, extIndex) : originalFileName;
         
         // Create a new filename with the section ID embedded in it
-        const sectionId = typeof sectionInfo.sectionId === 'string' ? parseInt(sectionInfo.sectionId) : i;
-        const newFileName = `${baseName}-${sectionId}${ext}`;
+        const sectionIdNum = typeof sectionInfo.sectionId === 'string' ? parseInt(sectionInfo.sectionId) : i;
+        const newFileName = `${baseName}-${sectionIdNum}${ext}`;
         
         // Update the path for the URL
         const newUrl = sectionInfo.url.replace(originalFileName, newFileName);
@@ -387,11 +387,11 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
           videoUrl: newUrl,
           expiresAt: null,
           processing: false,
-          sectionId: sectionId,
+          sectionId: String(sectionIdNum), // Convert to string to match schema
           sectionName: sectionName
         });
         
-        console.log(`Created video for section ${sectionId} (${sectionName}): ID ${sectionVideo.id}`);
+        console.log(`Created video for section ${sectionIdNum} (${sectionName}): ID ${sectionVideo.id}`);
         
         // Set the first one as our response object
         if (!video) {
