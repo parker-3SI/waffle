@@ -338,7 +338,9 @@ export class DatabaseStorage implements IStorage {
     
     try {
       // Use raw SQL query to check if section_id column exists in the videos table
-      const checkColumnResult = await db.pool.query(`
+      // Import the pool from db.ts
+      const { pool } = await import('./db');
+      const checkColumnResult = await pool.query(`
         SELECT column_name 
         FROM information_schema.columns 
         WHERE table_name = 'videos' AND column_name = 'section_id'
@@ -387,7 +389,8 @@ export class DatabaseStorage implements IStorage {
       console.error("Error creating video:", error);
       
       // Fall back to most basic insertion if everything else fails
-      const [video] = await db.pool.query(`
+      const { pool } = await import('./db');
+      const result = await pool.query(`
         INSERT INTO videos (user_id, group_id, prompt_id, video_url, expires_at, processing)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING *
@@ -399,6 +402,8 @@ export class DatabaseStorage implements IStorage {
         expiresAt, 
         data.processing || false
       ]);
+      
+      const video = result.rows[0];
       
       if (!video) {
         throw new Error("Failed to create video record");

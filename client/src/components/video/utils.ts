@@ -130,11 +130,34 @@ export function getSectionIdFromUrl(url: string): string | null {
   const pathParts = url.split('/');
   const filename = pathParts[pathParts.length - 1];
   
-  // Check if filename has a section ID embedded (format: filename-{sectionId}.ext)
-  const filenameMatch = filename.match(/-(\d+)\.(\w+)$/);
-  if (filenameMatch && filenameMatch[1]) {
-    console.log(`Extracted section ID ${filenameMatch[1]} from filename: ${filename}`);
-    return filenameMatch[1];
+  // Several possible formats to check:
+  
+  // 1. Format: filename-section{sectionId}-timestamp.ext (our new format)
+  const newFormatMatch = filename.match(/-section(\d+)-\d+\.\w+$/);
+  if (newFormatMatch && newFormatMatch[1]) {
+    console.log(`Extracted section ID ${newFormatMatch[1]} from new format filename: ${filename}`);
+    return newFormatMatch[1];
+  }
+  
+  // 2. Format: filename-section{sectionId}.ext
+  const simpleFormatMatch = filename.match(/-section(\d+)\.\w+$/);
+  if (simpleFormatMatch && simpleFormatMatch[1]) {
+    console.log(`Extracted section ID ${simpleFormatMatch[1]} from filename: ${filename}`);
+    return simpleFormatMatch[1];
+  }
+  
+  // 3. Legacy format: filename-{sectionId}.ext
+  const legacyMatch = filename.match(/-(\d+)\.(\w+)$/);
+  if (legacyMatch && legacyMatch[1]) {
+    console.log(`Extracted section ID ${legacyMatch[1]} from legacy filename: ${filename}`);
+    return legacyMatch[1];
+  }
+  
+  // When all formats fail, look for section marker anywhere in filename
+  const anywhereMatch = filename.match(/section(\d+)/);
+  if (anywhereMatch && anywhereMatch[1]) {
+    console.log(`Extracted section ID ${anywhereMatch[1]} from anywhere in filename: ${filename}`);
+    return anywhereMatch[1];
   }
   
   return null;
