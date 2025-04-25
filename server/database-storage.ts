@@ -337,35 +337,74 @@ export class DatabaseStorage implements IStorage {
     const expiresAt = data.expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000);
     
     try {
-      // First try removing only sectionId and sectionName
-      const { sectionId, sectionName, ...dbFields } = data;
+      // Use raw SQL query to check if section_id column exists in the videos table
+      const checkColumnResult = await db.pool.query(`
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'videos' AND column_name = 'section_id'
+      `);
       
-      // Try inserting the video
-      const [video] = await db.insert(videos).values({
-        ...dbFields,
-        expiresAt
-      }).returning();
+      const sectionColumnExists = checkColumnResult.rows.length > 0;
+      console.log(`Section columns exist in database: ${sectionColumnExists}`);
       
-      // Add the section fields back to the returned object
+      let insertData: any = {};
+      
+      if (sectionColumnExists) {
+        // If columns exist, use all data including section fields
+        insertData = {
+          userId: data.userId,
+          groupId: data.groupId,
+          promptId: data.promptId,
+          videoUrl: data.videoUrl,
+          expiresAt,
+          processing: data.processing || false,
+          sectionId: data.sectionId,
+          sectionName: data.sectionName
+        };
+      } else {
+        // Otherwise, only use fields that are guaranteed to exist
+        insertData = {
+          userId: data.userId,
+          groupId: data.groupId,
+          promptId: data.promptId,
+          videoUrl: data.videoUrl,
+          expiresAt,
+          processing: data.processing || false
+        };
+      }
+      
+      // Insert data with only the fields that exist in the database
+      console.log("Inserting video with data:", insertData);
+      const [video] = await db.insert(videos).values(insertData).returning();
+      
+      // Return the inserted video with the section fields added back
       return {
         ...video,
-        sectionId: sectionId || null,
-        sectionName: sectionName || null
+        sectionId: data.sectionId || null,
+        sectionName: data.sectionName || null
       };
     } catch (error) {
-      // If that fails, try a more direct approach with specific columns only
-      console.log("First video insertion approach failed, trying alternative method");
+      console.error("Error creating video:", error);
       
-      const [video] = await db.insert(videos).values({
-        userId: data.userId,
-        groupId: data.groupId,
-        promptId: data.promptId,
-        videoUrl: data.videoUrl,
-        expiresAt,
-        processing: data.processing || false
-      }).returning();
+      // Fall back to most basic insertion if everything else fails
+      const [video] = await db.pool.query(`
+        INSERT INTO videos (user_id, group_id, prompt_id, video_url, expires_at, processing)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING *
+      `, [
+        data.userId, 
+        data.groupId, 
+        data.promptId, 
+        data.videoUrl, 
+        expiresAt, 
+        data.processing || false
+      ]);
       
-      // Add the section fields from original data 
+      if (!video) {
+        throw new Error("Failed to create video record");
+      }
+      
+      // Add the section fields from original data
       return {
         ...video,
         sectionId: data.sectionId || null,

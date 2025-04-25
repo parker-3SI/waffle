@@ -95,14 +95,33 @@ router.post('/fix-group-23', async (req: Request, res: Response) => {
     
     console.log(`[FIX] Creating test videos for group ${groupId}, user ${userId}, prompt ${promptId}`);
     
-    // Create two section videos with proper section IDs in the filename
+    // Create mock video files
+    const uploads_dir = path.join(__dirname, '../../uploads/videos');
+    if (!fs.existsSync(uploads_dir)) {
+      fs.mkdirSync(uploads_dir, { recursive: true });
+      console.log("[FIX] Created uploads directory");
+    }
     
-    // Directly create video URLs with embedded section IDs
+    // Create two section videos with proper section IDs in the filename
     const timestamp = Date.now();
     const section0Url = `/uploads/videos/test-user-${userId}-group-${groupId}-section0-${timestamp}.webm`;
     const section1Url = `/uploads/videos/test-user-${userId}-group-${groupId}-section1-${timestamp + 1}.webm`;
     
-    // Create entries in database
+    // Create empty files for our test videos
+    const section0Path = path.join(__dirname, '../../', section0Url);
+    const section1Path = path.join(__dirname, '../../', section1Url);
+    
+    // Create empty files
+    try {
+      fs.writeFileSync(section0Path, '');
+      fs.writeFileSync(section1Path, '');
+      console.log("[FIX] Created empty test video files");
+    } catch (fileError) {
+      console.error("[FIX] Error creating test video files:", fileError);
+    }
+    
+    console.log("[FIX] Creating database entry for video 1");
+    // First section video - Rose
     const section1Video = await storage.createVideo({
       userId,
       groupId,
@@ -110,19 +129,21 @@ router.post('/fix-group-23', async (req: Request, res: Response) => {
       videoUrl: section0Url,
       expiresAt: null,
       processing: false,
-      sectionId: null,
-      sectionName: null
+      sectionId: "0",
+      sectionName: "Rose (something good)"
     });
     
-    // Section 2 - Thorn
+    console.log("[FIX] Creating database entry for video 2");
+    // Second section video - Thorn
     const section2Video = await storage.createVideo({
       userId,
       groupId,
       promptId,
       videoUrl: section1Url,
       expiresAt: null,
-      processing: false
-      // sectionId/sectionName will be managed by database-storage.ts
+      processing: false,
+      sectionId: "1", 
+      sectionName: "Thorn (something challenging)"
     });
     
     console.log(`[FIX] Created videos: ${section1Video.id} and ${section2Video.id}`);
