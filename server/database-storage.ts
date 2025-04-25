@@ -336,21 +336,42 @@ export class DatabaseStorage implements IStorage {
     // If expiresAt is not set, default to 24 hours from now
     const expiresAt = data.expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000);
     
-    // Extract only the fields that exist in the database
-    const { sectionId, sectionName, ...dbFields } = data;
-    
-    // Insert the video without section fields (since they're not in the DB)
-    const [video] = await db.insert(videos).values({
-      ...dbFields,
-      expiresAt
-    }).returning();
-    
-    // Add the section fields back to the returned object
-    return {
-      ...video,
-      sectionId: sectionId || null,
-      sectionName: sectionName || null
-    };
+    try {
+      // First try removing only sectionId and sectionName
+      const { sectionId, sectionName, ...dbFields } = data;
+      
+      // Try inserting the video
+      const [video] = await db.insert(videos).values({
+        ...dbFields,
+        expiresAt
+      }).returning();
+      
+      // Add the section fields back to the returned object
+      return {
+        ...video,
+        sectionId: sectionId || null,
+        sectionName: sectionName || null
+      };
+    } catch (error) {
+      // If that fails, try a more direct approach with specific columns only
+      console.log("First video insertion approach failed, trying alternative method");
+      
+      const [video] = await db.insert(videos).values({
+        userId: data.userId,
+        groupId: data.groupId,
+        promptId: data.promptId,
+        videoUrl: data.videoUrl,
+        expiresAt,
+        processing: data.processing || false
+      }).returning();
+      
+      // Add the section fields from original data 
+      return {
+        ...video,
+        sectionId: data.sectionId || null,
+        sectionName: data.sectionName || null
+      };
+    }
   }
   
   // COMMENT METHODS

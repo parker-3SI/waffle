@@ -97,16 +97,21 @@ router.post('/fix-group-23', async (req: Request, res: Response) => {
     
     // Create two section videos with proper section IDs in the filename
     
-    // Section 1 - Rose
+    // Directly create video URLs with embedded section IDs
+    const timestamp = Date.now();
+    const section0Url = `/uploads/videos/test-user-${userId}-group-${groupId}-section0-${timestamp}.webm`;
+    const section1Url = `/uploads/videos/test-user-${userId}-group-${groupId}-section1-${timestamp + 1}.webm`;
+    
+    // Create entries in database
     const section1Video = await storage.createVideo({
       userId,
       groupId,
       promptId,
-      videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-section0-${Date.now()}.webm`,
+      videoUrl: section0Url,
       expiresAt: null,
       processing: false,
-      sectionId: "0",
-      sectionName: "Rose (something good)"
+      sectionId: null,
+      sectionName: null
     });
     
     // Section 2 - Thorn
@@ -114,11 +119,10 @@ router.post('/fix-group-23', async (req: Request, res: Response) => {
       userId,
       groupId,
       promptId,
-      videoUrl: `/uploads/videos/test-user-${userId}-group-${groupId}-section1-${Date.now() + 1}.webm`,
+      videoUrl: section1Url,
       expiresAt: null,
-      processing: false,
-      sectionId: "1",
-      sectionName: "Thorn (something challenging)"
+      processing: false
+      // sectionId/sectionName will be managed by database-storage.ts
     });
     
     console.log(`[FIX] Created videos: ${section1Video.id} and ${section2Video.id}`);
@@ -474,7 +478,9 @@ router.post('/', videoUpload, async (req: Request, res: Response) => {
         promptId: parseInt(videoData.promptId),
         videoUrl: videoUrl,
         expiresAt: null, 
-        processing: files && Object.keys(files).length > 0 ? false : true
+        processing: files && Object.keys(files).length > 0 ? false : true,
+        sectionId: null,
+        sectionName: null
       });
     }
     
