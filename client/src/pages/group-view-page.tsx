@@ -672,19 +672,122 @@ export default function GroupViewPage() {
                               // Log videos being preloaded
                               console.log("Preloading videos before opening modal:", memberVideos);
                               
-                              // Attempt to fetch each video to get it into browser cache
-                              await Promise.all(memberVideos.map(async (video) => {
+                              // Create hidden video elements to preload videos more effectively
+                              const preloadContainer = document.createElement('div');
+                              preloadContainer.style.position = 'absolute';
+                              preloadContainer.style.width = '1px';
+                              preloadContainer.style.height = '1px';
+                              preloadContainer.style.overflow = 'hidden';
+                              preloadContainer.style.opacity = '0';
+                              preloadContainer.style.pointerEvents = 'none';
+                              preloadContainer.className = 'waffle-video-preloader';
+                              document.body.appendChild(preloadContainer);
+                              
+                              // Show visual indication of preloading
+                              const loadingToast = toast({
+                                title: "Getting videos ready...",
+                                description: "Preparing videos for instant playback",
+                                duration: 3000,
+                              });
+                              
+                              // Create array to track load status
+                              const videoLoadPromises = [];
+                              
+                              // Add a promise for each video
+                              memberVideos.forEach((video, index) => {
                                 if (video.videoUrl && !video.processing) {
-                                  try {
-                                    console.log(`Prefetching video: ${video.videoUrl}`);
-                                    const response = await fetch(video.videoUrl, { method: 'GET' });
-                                    const blob = await response.blob();
-                                    console.log(`Preloaded video ${video.videoUrl}, size: ${blob.size} bytes`);
-                                  } catch (err) {
-                                    console.warn(`Error prefetching video: ${video.videoUrl}`, err);
-                                  }
+                                  console.log(`Prefetching video ${index+1}/${memberVideos.length}: ${video.videoUrl}`);
+                                  
+                                  // Create multiple promises for different load methods
+                                  // Method 1: Fetch API
+                                  const fetchPromise = fetch(video.videoUrl, { method: 'GET' })
+                                    .then(response => response.blob())
+                                    .then(blob => {
+                                      console.log(`Fetch-loaded video ${video.videoUrl}, size: ${blob.size} bytes`);
+                                      return { success: true, method: 'fetch', url: video.videoUrl };
+                                    })
+                                    .catch(err => {
+                                      console.warn(`Error fetch-loading video: ${video.videoUrl}`, err);
+                                      return { success: false, method: 'fetch', url: video.videoUrl };
+                                    });
+                                  
+                                  // Method 2: Hidden video element
+                                  const videoPromise = new Promise((resolve) => {
+                                    const videoEl = document.createElement('video');
+                                    videoEl.muted = true;
+                                    videoEl.preload = 'auto';
+                                    videoEl.playsInline = true;
+                                    videoEl.style.width = '1px';
+                                    videoEl.style.height = '1px';
+                                    videoEl.src = video.videoUrl;
+                                    
+                                    // Listen for when video has loaded enough data
+                                    videoEl.oncanplay = () => {
+                                      console.log(`Video element preloaded: ${video.videoUrl}`);
+                                      setTimeout(() => {
+                                        try {
+                                          videoEl.remove();
+                                        } catch (e) {
+                                          // Ignore errors
+                                        }
+                                        resolve({ success: true, method: 'video', url: video.videoUrl });
+                                      }, 100);
+                                    };
+                                    
+                                    // Handle errors
+                                    videoEl.onerror = () => {
+                                      console.warn(`Error preloading video element: ${video.videoUrl}`);
+                                      try {
+                                        videoEl.remove();
+                                      } catch (e) {
+                                        // Ignore errors
+                                      }
+                                      resolve({ success: false, method: 'video', url: video.videoUrl });
+                                    };
+                                    
+                                    // Add timeout
+                                    setTimeout(() => {
+                                      if (videoEl.parentNode) {
+                                        try {
+                                          videoEl.remove();
+                                        } catch (e) {
+                                          // Ignore errors
+                                        }
+                                        resolve({ success: false, method: 'video-timeout', url: video.videoUrl });
+                                      }
+                                    }, 5000);
+                                    
+                                    // Add to container and attempt to play
+                                    preloadContainer.appendChild(videoEl);
+                                    videoEl.play().catch(() => {}); // Ignore play errors
+                                  });
+                                  
+                                  // Add both load methods to our promise array
+                                  videoLoadPromises.push(fetchPromise);
+                                  videoLoadPromises.push(videoPromise);
                                 }
-                              }));
+                              });
+                              
+                              // Wait for at least some videos to be ready, but don't block too long
+                              const timeoutPromise = new Promise(resolve => {
+                                setTimeout(() => resolve({ timedOut: true }), 1500);
+                              });
+                              
+                              // Race between loading videos and timeout
+                              await Promise.race([
+                                Promise.allSettled(videoLoadPromises),
+                                timeoutPromise
+                              ]);
+                              
+                              // Clean up preloader container
+                              try {
+                                if (preloadContainer && preloadContainer.parentNode) {
+                                  preloadContainer.parentNode.removeChild(preloadContainer);
+                                }
+                              } catch (e) {
+                                console.warn("Error cleaning up preloader:", e);
+                              }
+                              
                             } catch (err) {
                               console.error("Error during video prefetching:", err);
                             }

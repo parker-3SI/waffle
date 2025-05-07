@@ -12,7 +12,7 @@ import { X, Loader2 } from "lucide-react";
 import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import SimpleVideoLayout from "./video-layout";
+import SimpleVideoLayout from "./simple-video-layout";
 import { mapCaliseGroupVideos, mapVideosBySection } from "./utils";
 
 interface VideoModalProps {
