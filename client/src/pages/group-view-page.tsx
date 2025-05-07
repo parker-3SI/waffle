@@ -661,9 +661,52 @@ export default function GroupViewPage() {
                         className="w-full mt-3 bg-primary hover:bg-primary/90 text-black font-semibold flex items-center justify-center"
                         style={{ backgroundColor: '#FFEA00' }}
                         size="sm"
+                        disabled={memberVideos.some(v => v.processing === true)}
+                        onClick={(e) => {
+                          // Stop event propagation to prevent the parent card's onClick from firing
+                          e.stopPropagation();
+                          
+                          // Pre-fetch the videos for this member before opening the modal
+                          const preloadVideos = async () => {
+                            try {
+                              // Log videos being preloaded
+                              console.log("Preloading videos before opening modal:", memberVideos);
+                              
+                              // Attempt to fetch each video to get it into browser cache
+                              await Promise.all(memberVideos.map(async (video) => {
+                                if (video.videoUrl && !video.processing) {
+                                  try {
+                                    console.log(`Prefetching video: ${video.videoUrl}`);
+                                    const response = await fetch(video.videoUrl, { method: 'GET' });
+                                    const blob = await response.blob();
+                                    console.log(`Preloaded video ${video.videoUrl}, size: ${blob.size} bytes`);
+                                  } catch (err) {
+                                    console.warn(`Error prefetching video: ${video.videoUrl}`, err);
+                                  }
+                                }
+                              }));
+                            } catch (err) {
+                              console.error("Error during video prefetching:", err);
+                            }
+                            
+                            // Now open the modal after prefetching
+                            console.log("Selected member videos:", memberVideos);
+                            setSelectedMember({
+                              ...member,
+                              displayName,
+                              videos: memberVideos
+                            });
+                            setVideoModalOpen(true);
+                          };
+                          
+                          // Execute the preloading
+                          preloadVideos();
+                        }}
                       >
                         <Icon icon={VideoIcon} size={16} className="mr-2" color="#000" />
-                        Watch Waffle
+                        {memberVideos.some(v => v.processing === true) 
+                          ? "Processing..." 
+                          : "Watch Waffle"}
                       </Button>
                     </div>
                   </div>

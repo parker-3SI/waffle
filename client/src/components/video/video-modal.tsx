@@ -267,20 +267,23 @@ export function VideoModal({
   // Force render after videos are loaded using a delay
   const [videosReady, setVideosReady] = useState(false);
   
-  // Force videos to load when modal opens
+  // Force videos to load when modal opens - WITH MULTIPLE FALLBACK METHODS
   useEffect(() => {
     if (open && hasVideos && promptData?.sections && sectionVideos.length > 0) {
-      // First force videos to load via fetch API
+      // First force videos to load via multiple methods
       const preloadAllVideos = async () => {
         try {
-          // Load videos using fetch to ensure they're in browser cache
+          console.log("STARTING AGGRESSIVE VIDEO PRELOADING with multiple methods");
+          setVideosReady(false);  // Reset the ready state
+          
+          // METHOD 1: Use fetch API to load videos into browser cache
           const fetchPromises = sectionVideos.map(async (url) => {
             if (url && !url.includes('test-user')) {
               try {
                 // Fetch the video to force browser to cache it
                 const response = await fetch(url, { method: 'GET' });
                 const blob = await response.blob();
-                console.log(`Preloaded video ${url} with fetch, size: ${blob.size} bytes`);
+                console.log(`METHOD 1: Preloaded video ${url} with fetch, size: ${blob.size} bytes`);
                 return true;
               } catch (e) {
                 console.warn(`Error preloading video with fetch: ${url}`, e);
@@ -290,16 +293,90 @@ export function VideoModal({
             return false;
           });
           
-          // Wait for all preloads to complete
-          await Promise.all(fetchPromises);
+          // METHOD 2: Use XMLHttpRequest to load videos
+          const xhrPromises = sectionVideos.map(async (url) => {
+            if (url && !url.includes('test-user')) {
+              return new Promise((resolve) => {
+                try {
+                  const xhr = new XMLHttpRequest();
+                  xhr.open('GET', url, true);
+                  xhr.responseType = 'blob';
+                  
+                  xhr.onload = () => {
+                    if (xhr.status === 200) {
+                      console.log(`METHOD 2: Preloaded video ${url} with XHR, size: ${xhr.response.size} bytes`);
+                      resolve(true);
+                    } else {
+                      console.warn(`XHR failed for ${url} with status: ${xhr.status}`);
+                      resolve(false);
+                    }
+                  };
+                  
+                  xhr.onerror = () => {
+                    console.warn(`XHR error for ${url}`);
+                    resolve(false);
+                  };
+                  
+                  xhr.send();
+                } catch (e) {
+                  console.warn(`Error setting up XHR for ${url}:`, e);
+                  resolve(false);
+                }
+              });
+            }
+            return Promise.resolve(false);
+          });
           
-          // Mark videos as ready with a slight delay
+          // METHOD 3: Use hidden video elements to prebuffer
+          sectionVideos.forEach((url, i) => {
+            if (url && !url.includes('test-user')) {
+              try {
+                // Create hidden video element
+                const videoEl = document.createElement('video');
+                videoEl.style.cssText = 'position: absolute; visibility: hidden; width: 1px; height: 1px;';
+                videoEl.setAttribute('preload', 'auto');
+                videoEl.className = `waffle-preload-video-${i}`;
+                videoEl.src = url;
+                videoEl.muted = true;
+                
+                // Load some data and immediately pause
+                videoEl.load();
+                videoEl.play().then(() => {
+                  console.log(`METHOD 3: Started prebuffering video ${url}`);
+                  setTimeout(() => videoEl.pause(), 200);
+                }).catch(err => {
+                  console.warn(`METHOD 3: Error playing preload video ${url}:`, err);
+                });
+                
+                // Add to DOM to start loading
+                document.body.appendChild(videoEl);
+              } catch (err) {
+                console.error(`METHOD 3: Error with preload video element ${url}:`, err);
+              }
+            }
+          });
+          
+          // Wait for fetch and XHR preloads to complete in parallel
+          await Promise.all([
+            Promise.all(fetchPromises),
+            Promise.all(xhrPromises)
+          ]);
+          
+          // Mark videos as ready immediately
+          setVideosReady(true);
+          console.log("VIDEOS ARE READY FOR IMMEDIATE DISPLAY!");
+          
+          // Clean up hidden video elements after a delay
           setTimeout(() => {
-            setVideosReady(true);
-            console.log("Videos are ready to display!");
-          }, 300);
+            sectionVideos.forEach((_, i) => {
+              const el = document.querySelector(`.waffle-preload-video-${i}`);
+              if (el) {
+                el.remove();
+              }
+            });
+          }, 5000);  // Keep preloading for 5 seconds
         } catch (error) {
-          console.error("Error during video preloading:", error);
+          console.error("Error during aggressive video preloading:", error);
           // Still mark as ready to avoid blocking the UI
           setVideosReady(true);
         }
@@ -309,6 +386,11 @@ export function VideoModal({
     } else if (!open) {
       // Reset state when modal closes
       setVideosReady(false);
+      
+      // Clean up any leftover preload elements
+      document.querySelectorAll('.waffle-preload-video').forEach(el => el.remove());
+      document.querySelectorAll('[class^="waffle-preload-video-"]').forEach(el => el.remove());
+      document.querySelectorAll('link[rel="preload"][as="video"].waffle-preload').forEach(el => el.remove());
     }
   }, [open, promptData, hasVideos, sectionVideos]);
   

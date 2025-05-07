@@ -8,6 +8,10 @@ interface PreloadedVideoProps {
   onError?: (e: React.SyntheticEvent<HTMLVideoElement, Event>) => void;
   onPlay?: (e: React.SyntheticEvent<HTMLVideoElement, Event>) => void;
   key?: string;
+  autoPlay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  priorityLoad?: boolean;  // Set to true for videos that need immediate loading
 }
 
 /**
@@ -21,6 +25,10 @@ export default function PreloadedVideo({
   onError,
   onPlay,
   key,
+  autoPlay = false,
+  muted = false,
+  loop = false,
+  priorityLoad = false,
   ...props
 }: PreloadedVideoProps) {
   // State for managing component lifecycle
@@ -44,11 +52,142 @@ export default function PreloadedVideo({
     setIsLoading(true);
     setHasError(false);
     
-    // Multiple loading techniques used sequentially for robustness
+    // Multiple loading techniques used for robustness
     const loadVideo = async () => {
       // Don't continue if component unmounted
       if (!componentMounted.current) return;
       
+      // Priority loading uses parallel methods for faster loading
+      if (priorityLoad) {
+        console.log(`🚀 PRIORITY LOADING for ${src} - Running all methods in parallel`);
+        
+        try {
+          // Create promises for all three methods
+          const fetchPromise = (async () => {
+            try {
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 5000);
+              
+              const response = await fetch(src, { signal: controller.signal });
+              clearTimeout(timeoutId);
+              
+              if (!response.ok) throw new Error(`Failed HTTP status: ${response.status}`);
+              
+              const blob = await response.blob();
+              console.log(`✓ Priority-Fetch: Loaded ${blob.size} bytes for ${src}`);
+              
+              if (!componentMounted.current) return null;
+              return URL.createObjectURL(blob);
+            } catch (err) {
+              console.warn(`Priority-Fetch failed for ${src}:`, err);
+              return null;
+            }
+          })();
+          
+          const xhrPromise = (async () => {
+            try {
+              const result = await new Promise<string | null>((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', src, true);
+                xhr.responseType = 'blob';
+                
+                xhr.onload = function() {
+                  if (this.status >= 200 && this.status < 300) {
+                    if (!componentMounted.current) {
+                      resolve(null);
+                      return;
+                    }
+                    
+                    const blob = this.response;
+                    console.log(`✓ Priority-XHR: Loaded ${blob.size} bytes for ${src}`);
+                    resolve(URL.createObjectURL(blob));
+                  } else {
+                    reject(new Error(`HTTP Status: ${this.status}`));
+                  }
+                };
+                
+                xhr.onerror = () => reject(new Error('Network error'));
+                xhr.ontimeout = () => reject(new Error('Timeout'));
+                xhr.timeout = 7000;
+                xhr.send();
+              });
+              
+              return result;
+            } catch (err) {
+              console.warn(`Priority-XHR failed for ${src}:`, err);
+              return null;
+            }
+          })();
+          
+          const videoElementPromise = (async () => {
+            try {
+              await new Promise<void>((resolve, reject) => {
+                const hiddenVideo = document.createElement('video');
+                hiddenVideo.style.display = 'none';
+                hiddenVideo.className = 'priority-hidden-video';
+                hiddenVideo.muted = true;
+                hiddenVideo.preload = 'auto';
+                hiddenVideo.src = src;
+                
+                const timeoutId = setTimeout(() => {
+                  if (document.body.contains(hiddenVideo)) {
+                    document.body.removeChild(hiddenVideo);
+                  }
+                  reject(new Error('Timeout'));
+                }, 7000);
+                
+                hiddenVideo.oncanplay = () => {
+                  console.log(`✓ Priority-Video: Can play now ${src}`);
+                  clearTimeout(timeoutId);
+                  if (document.body.contains(hiddenVideo)) {
+                    document.body.removeChild(hiddenVideo);
+                  }
+                  resolve();
+                };
+                
+                hiddenVideo.onerror = () => {
+                  clearTimeout(timeoutId);
+                  if (document.body.contains(hiddenVideo)) {
+                    document.body.removeChild(hiddenVideo);
+                  }
+                  reject(new Error('Video error'));
+                };
+                
+                document.body.appendChild(hiddenVideo);
+                hiddenVideo.play().catch(() => {});
+              });
+              
+              console.log(`✓ Priority-Video: Prebuffered ${src}`);
+              return src; // Use direct source URL since we've buffered it
+            } catch (err) {
+              console.warn(`Priority-Video failed for ${src}:`, err);
+              return null;
+            }
+          })();
+          
+          // Race all three methods to get fastest result
+          const results = await Promise.allSettled([fetchPromise, xhrPromise, videoElementPromise]);
+          console.log("Priority load results:", results);
+          
+          // Find the first successful result
+          for (const result of results) {
+            if (result.status === 'fulfilled' && result.value) {
+              console.log(`✅ PRIORITY LOAD SUCCESS: Using fastest successful method for ${src}`);
+              setVideoBlob(result.value);
+              setIsLoading(false);
+              return;
+            }
+          }
+          
+          // If we get here, all parallel methods failed, continue with sequential attempts
+          console.warn(`All parallel methods failed for ${src}, falling back to sequential`);
+        } catch (err) {
+          console.error(`Error in priority loading for ${src}:`, err);
+          // Fall back to sequential loading
+        }
+      }
+      
+      // Sequential loading methods (used as fallback or for non-priority videos)
       try {
         console.log(`[${new Date().toISOString()}] PreloadedVideo: Loading ${src}`);
         
@@ -220,6 +359,17 @@ export default function PreloadedVideo({
     // Cleanup function
     return () => {
       componentMounted.current = false;
+      
+      // Clean up all hidden video elements
+      document.querySelectorAll('.priority-hidden-video').forEach(el => {
+        try {
+          el.remove();
+        } catch (e) {
+          // Ignore errors
+        }
+      });
+      
+      // Revoke any blob URLs
       if (videoBlob && videoBlob !== src) {
         try {
           URL.revokeObjectURL(videoBlob);
@@ -228,7 +378,7 @@ export default function PreloadedVideo({
         }
       }
     };
-  }, [src, loadRetries]);
+  }, [src, loadRetries, priorityLoad]);
   
   // Custom error handler
   const handleError = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
@@ -280,6 +430,9 @@ export default function PreloadedVideo({
       className={`w-full h-full object-contain bg-black ${className}`}
       controls={controls}
       playsInline
+      autoPlay={autoPlay}
+      muted={muted}
+      loop={loop}
       onError={handleError}
       onPlay={onPlay}
       key={key || videoBlob}
