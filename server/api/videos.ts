@@ -21,10 +21,91 @@ function debug(...args: any[]) {
 
 const router = Router();
 
+/**
+ * Checks if today is the waffle day for a group and resets videos if it's a new week
+ * Videos should only be accessible for one week after being recorded
+ * On waffle day at midnight CT, previous week's videos should be deleted
+ */
+async function checkAndResetExpiredVideos() {
+  try {
+    // Get all groups
+    const groups = await storage.getGroups();
+    
+    // Get current date and convert to Central Time (CT)
+    const now = new Date();
+    const options = { timeZone: 'America/Chicago' };
+    const ctDateStr = now.toLocaleString('en-US', options);
+    const ctDate = new Date(ctDateStr);
+    
+    // Get day of week (0 = Sunday, 6 = Saturday)
+    const dayOfWeek = ctDate.getDay();
+    debug(`Current day of week (in CT): ${dayOfWeek}`);
+    
+    // For each group, check if today is waffle day
+    for (const group of groups) {
+      // Waffle day matches current day
+      if (group.waffleDay === dayOfWeek) {
+        debug(`Today is waffle day for group ${group.id}: "${group.name}"`);
+        
+        // Get existing videos for this group
+        const groupVideos = await storage.getGroupVideos(group.id);
+        
+        // If there are videos and they're from a previous week, delete them
+        if (groupVideos.length > 0) {
+          for (const video of groupVideos) {
+            const videoPostedDate = new Date(video.postedAt || new Date());
+            
+            // Calculate days difference between video posted date and now
+            const dayDiff = Math.floor((ctDate.getTime() - videoPostedDate.getTime()) / (1000 * 60 * 60 * 24));
+            
+            // If video is more than 6 days old (from previous weeks), delete it
+            if (dayDiff > 6) {
+              debug(`Deleting expired video ${video.id} from group ${group.id} (posted ${dayDiff} days ago)`);
+              
+              // Delete video file if it exists
+              if (video.videoUrl) {
+                const videoPath = path.join(__dirname, '../../', video.videoUrl);
+                if (fs.existsSync(videoPath)) {
+                  fs.unlinkSync(videoPath);
+                  debug(`Deleted video file: ${videoPath}`);
+                }
+              }
+              
+              // Delete database record
+              await storage.deleteVideo(video.id);
+              debug(`Deleted video record ${video.id} from database`);
+            }
+          }
+        }
+      }
+    }
+    
+    debug('Finished checking for expired videos');
+  } catch (error) {
+    console.error('Error checking for expired videos:', error);
+  }
+}
+
+// Test endpoint to manually check and reset expired videos
+router.post('/check-expired', async (req: Request, res: Response) => {
+  try {
+    debug('Manually checking for expired videos');
+    await checkAndResetExpiredVideos();
+    return res.json({ message: 'Checked and reset expired videos' });
+  } catch (error) {
+    console.error('Error checking expired videos:', error);
+    return res.status(500).json({ error: 'Failed to check expired videos' });
+  }
+});
+
 // Get all videos for the current user
 router.get('/', async (req: Request, res: Response) => {
   try {
     debug('GET all videos for current user');
+    
+    // Check and reset expired videos on each request
+    // In production, this would be better as a scheduled job
+    await checkAndResetExpiredVideos();
     
     // For development, allow requests without authentication
     let userId = 1;  // Default for development

@@ -46,6 +46,7 @@ export interface IStorage {
   getUserVideos(userId: number): Promise<Video[]>;
   getVideo(id: number): Promise<Video | undefined>;
   createVideo(video: Omit<Video, "id" | "postedAt">): Promise<Video>;
+  deleteVideo(id: number): Promise<void>;
 
   // Comment methods
   getVideoComments(videoId: number): Promise<Comment[]>;
@@ -354,6 +355,33 @@ export class MemStorage implements IStorage {
     };
     this.videos.set(id, video);
     return video;
+  }
+  
+  async deleteVideo(id: number): Promise<void> {
+    if (!this.videos.has(id)) {
+      throw new Error(`Video with ID ${id} not found`);
+    }
+    
+    // Delete the video
+    this.videos.delete(id);
+    
+    // Delete all comments for this video
+    const commentIds = Array.from(this.comments.values())
+      .filter(comment => comment.videoId === id)
+      .map(comment => comment.id);
+      
+    for (const commentId of commentIds) {
+      this.comments.delete(commentId);
+      
+      // Delete all likes for these comments
+      const likeIds = Array.from(this.commentLikes.values())
+        .filter(like => like.commentId === commentId)
+        .map(like => like.id);
+        
+      for (const likeId of likeIds) {
+        this.commentLikes.delete(likeId);
+      }
+    }
   }
   
   // COMMENT METHODS

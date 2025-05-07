@@ -418,6 +418,44 @@ export class DatabaseStorage implements IStorage {
     }
   }
   
+  async deleteVideo(id: number): Promise<void> {
+    try {
+      // First delete related comments
+      await db.delete(comments).where(eq(comments.videoId, id));
+      
+      // Then delete the video
+      await db.delete(videos).where(eq(videos.id, id));
+    } catch (error) {
+      console.error("Error deleting video:", error);
+      
+      // Fall back to raw SQL if ORM approach fails
+      try {
+        const { pool } = await import('./db');
+        
+        // Delete related comment likes first
+        await pool.query(`
+          DELETE FROM comment_likes
+          WHERE comment_id IN (SELECT id FROM comments WHERE video_id = $1)
+        `, [id]);
+        
+        // Delete related comments
+        await pool.query(`
+          DELETE FROM comments
+          WHERE video_id = $1
+        `, [id]);
+        
+        // Delete the video
+        await pool.query(`
+          DELETE FROM videos
+          WHERE id = $1
+        `, [id]);
+      } catch (fallbackError) {
+        console.error("Fallback deletion failed:", fallbackError);
+        throw new Error(`Failed to delete video with ID ${id}`);
+      }
+    }
+  }
+  
   // COMMENT METHODS
   async getVideoComments(videoId: number): Promise<Comment[]> {
     return await db
