@@ -261,6 +261,57 @@ export function VideoModal({
     };
   }, [promptData, activeSection, processedVideos]);
   
+  // Store the prepared section videos for stable reference
+  const sectionVideos = promptData?.sections ? prepareSectionVideos() : [];
+  
+  // Force render after videos are loaded using a delay
+  const [videosReady, setVideosReady] = useState(false);
+  
+  // Force videos to load when modal opens
+  useEffect(() => {
+    if (open && hasVideos && promptData?.sections && sectionVideos.length > 0) {
+      // First force videos to load via fetch API
+      const preloadAllVideos = async () => {
+        try {
+          // Load videos using fetch to ensure they're in browser cache
+          const fetchPromises = sectionVideos.map(async (url) => {
+            if (url && !url.includes('test-user')) {
+              try {
+                // Fetch the video to force browser to cache it
+                const response = await fetch(url, { method: 'GET' });
+                const blob = await response.blob();
+                console.log(`Preloaded video ${url} with fetch, size: ${blob.size} bytes`);
+                return true;
+              } catch (e) {
+                console.warn(`Error preloading video with fetch: ${url}`, e);
+                return false;
+              }
+            }
+            return false;
+          });
+          
+          // Wait for all preloads to complete
+          await Promise.all(fetchPromises);
+          
+          // Mark videos as ready with a slight delay
+          setTimeout(() => {
+            setVideosReady(true);
+            console.log("Videos are ready to display!");
+          }, 300);
+        } catch (error) {
+          console.error("Error during video preloading:", error);
+          // Still mark as ready to avoid blocking the UI
+          setVideosReady(true);
+        }
+      };
+      
+      preloadAllVideos();
+    } else if (!open) {
+      // Reset state when modal closes
+      setVideosReady(false);
+    }
+  }, [open, promptData, hasVideos, sectionVideos]);
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl w-[95vw] p-0 overflow-hidden rounded-lg bg-black border-primary/20 max-h-[90vh]" style={{ border: '1px solid rgba(255, 234, 0, 0.2)' }}>
@@ -279,17 +330,29 @@ export function VideoModal({
             
             {/* Video Content with Sections and Comments All in One View */}
             <div className="w-full h-[80vh] overflow-y-auto p-4">
-              {hasVideos && currentVideo?.videoUrl ? (
+              {hasVideos && currentVideo?.videoUrl && videosReady ? (
                 <div>
                   {/* Combine prompt data with the video */}
                   <SimpleVideoLayout 
                     video={{
                       ...currentVideo,
                       prompt: promptData,
-                      sectionVideos: prepareSectionVideos()
+                      sectionVideos: sectionVideos
                     }}
                     username={username}
                   />
+                </div>
+              ) : hasVideos && currentVideo?.videoUrl ? (
+                <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
+                  <img 
+                    src="/waffle-logo.png" 
+                    alt="Waffle Logo" 
+                    className="h-12 w-12 mb-4 animate-[spin_5s_linear_infinite]" 
+                    style={{ filter: "invert(1) brightness(1.7)" }}
+                  />
+                  <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
+                    Loading videos...
+                  </p>
                 </div>
               ) : (
                 <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
