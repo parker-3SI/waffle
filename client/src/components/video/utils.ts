@@ -113,6 +113,15 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
  * Extract section ID from video URL if present
  * This helps identify which section a video belongs to from its URL
  */
+/**
+ * Detects if the current device is running iOS
+ * This is used for special handling of video playback on iOS devices
+ */
+export function isIOSDevice(): boolean {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export function getSectionIdFromUrl(url: string): string | null {
   if (!url) return null;
   
