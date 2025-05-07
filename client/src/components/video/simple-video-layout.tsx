@@ -62,7 +62,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   
   const isProcessing = video.processing || !video.videoUrl;
   
-  // Process the videos on component mount - improved implementation with eager loading
+  // Process the videos on component mount - improved implementation with eager loading and caching
   useEffect(() => {
     if (video && video.prompt?.sections) {
       const sectionsCount = video.prompt.sections.length;
@@ -79,36 +79,52 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
           mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
         }
         
+        // Set the section video URLs state
         setSectionVideoUrls(mappedVideos);
         
-        // Preload videos by creating dummy media elements
-        mappedVideos.forEach(url => {
+        // Create placeholder video elements to force immediate loading
+        const videoElementsContainer = document.createElement('div');
+        videoElementsContainer.style.cssText = 'position: absolute; width: 1px; height: 1px; overflow: hidden;';
+        videoElementsContainer.className = 'simple-video-preloaders';
+        document.body.appendChild(videoElementsContainer);
+        
+        // Create and load videos for each section
+        mappedVideos.forEach((url, index) => {
           if (url && !url.includes('test-user')) {
-            const preloadLink = document.createElement('link');
-            preloadLink.rel = 'preload';
-            preloadLink.href = url;
-            preloadLink.as = 'video';
-            document.head.appendChild(preloadLink);
-            
-            // Also create a video element to start fetching the video data
-            const videoEl = document.createElement('video');
-            videoEl.style.display = 'none';
-            videoEl.setAttribute('preload', 'metadata');
-            videoEl.src = url;
-            
-            // Cleanup after metadata loads
-            videoEl.onloadedmetadata = () => {
-              document.body.removeChild(videoEl);
-            };
-            
-            // Cleanup on error
-            videoEl.onerror = () => {
-              if (document.body.contains(videoEl)) {
-                document.body.removeChild(videoEl);
+            try {
+              // Create a real video element to actually start loading the video data
+              const videoEl = document.createElement('video');
+              videoEl.style.cssText = 'width: 1px; height: 1px;';
+              videoEl.id = `preload-video-${index}`;
+              videoEl.muted = true; // Must be muted to autoplay
+              videoEl.playsInline = true;
+              videoEl.preload = 'auto'; // Load as much as possible
+              videoEl.src = url;
+              videoEl.dataset.section = index.toString();
+              
+              // Force the browser to actually load the video
+              const playPromise = videoEl.play();
+              if (playPromise !== undefined) {
+                playPromise
+                  .then(() => {
+                    // Video started playing - pause it but keep it loaded
+                    setTimeout(() => {
+                      videoEl.pause();
+                      console.log(`Preloaded video for section ${index}`);
+                    }, 300);
+                  })
+                  .catch(err => {
+                    console.warn(`Couldn't autoplay preload video (this is normal):`, err);
+                  });
               }
-            };
-            
-            document.body.appendChild(videoEl);
+              
+              // Add to container
+              videoElementsContainer.appendChild(videoEl);
+              
+              console.log(`Preloading video ${index} with URL: ${url}`);
+            } catch (e) {
+              console.warn(`Error preloading video ${index}:`, e);
+            }
           }
         });
       } else {
@@ -121,8 +137,10 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
     // Cleanup function
     return () => {
       // Remove any preload links we created
-      document.querySelectorAll('link[rel="preload"][as="video"]').forEach(link => {
-        document.head.removeChild(link);
+      document.querySelectorAll('.simple-video-preloaders').forEach(el => {
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
       });
     };
   }, [video]);

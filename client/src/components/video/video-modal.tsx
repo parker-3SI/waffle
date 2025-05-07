@@ -196,6 +196,7 @@ export function VideoModal({
   };
   
   // Set the first section as active when prompt data loads
+  // Also preload all videos so they're immediately available when clicking through sections
   useEffect(() => {
     if (promptData?.sections?.length > 0 && !activeSection) {
       setActiveSection(promptData.sections[0]);
@@ -205,7 +206,59 @@ export function VideoModal({
     if (promptData?.sections && processedVideos.length > 0) {
       console.log("Available videos for sections:", processedVideos.length);
       console.log("Number of prompt sections:", promptData.sections.length);
+      
+      // Immediately prepare and preload all section videos when prompt data is available
+      const preloadVideos = async () => {
+        // Get the section videos
+        const sectionVideos = prepareSectionVideos();
+        console.log("Section video URLs to preload:", sectionVideos);
+        
+        // Clear any existing preload elements
+        document.querySelectorAll('.waffle-preload-video').forEach(el => el.remove());
+        document.querySelectorAll('link[rel="preload"][as="video"].waffle-preload').forEach(el => el.remove());
+        
+        // Preload all videos immediately
+        sectionVideos.forEach((url, index) => {
+          if (url && typeof url === 'string' && !url.includes('test-user')) {
+            try {
+              // 1. Add preload link to head
+              const preloadLink = document.createElement('link');
+              preloadLink.rel = 'preload';
+              preloadLink.href = url;
+              preloadLink.as = 'video';
+              preloadLink.className = 'waffle-preload';
+              document.head.appendChild(preloadLink);
+              
+              // 2. Create hidden video element to start loading the content
+              const preloadVideo = document.createElement('video');
+              preloadVideo.style.cssText = 'position: absolute; visibility: hidden; width: 1px; height: 1px;';
+              preloadVideo.setAttribute('preload', 'auto');
+              preloadVideo.className = 'waffle-preload-video';
+              preloadVideo.src = url;
+              
+              // Optional: load some of the video data
+              preloadVideo.load();
+              
+              // Add to DOM to start loading
+              document.body.appendChild(preloadVideo);
+              
+              console.log(`Preloading section ${index} video: ${url}`);
+            } catch (err) {
+              console.error("Error preloading video:", err);
+            }
+          }
+        });
+      };
+      
+      // Execute preloading immediately
+      preloadVideos();
     }
+    
+    // Cleanup function to remove preload elements when component unmounts
+    return () => {
+      document.querySelectorAll('.waffle-preload-video').forEach(el => el.remove());
+      document.querySelectorAll('link[rel="preload"][as="video"].waffle-preload').forEach(el => el.remove());
+    };
   }, [promptData, activeSection, processedVideos]);
   
   return (
