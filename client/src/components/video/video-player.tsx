@@ -146,8 +146,13 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
         <div className="aspect-video w-full relative">
           {isProcessing ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-primary">
-              <Loader2 className="h-10 w-10 animate-spin mb-4" style={{ color: '#FFEA00' }} />
-              <p className="text-sm font-medium" style={{ color: '#FFEA00' }}>Processing your waffle...</p>
+              <img 
+                src="/waffle-logo.png" 
+                alt="Waffle Logo" 
+                className="h-12 w-12 mb-4 animate-[spin_5s_linear_infinite]" 
+                style={{ filter: "invert(1) brightness(1.7)" }}
+              />
+              <p className="text-sm font-medium" style={{ color: '#FFEA00' }}>Making Waffle</p>
               <p className="text-xs text-gray-400 mt-1 max-w-[80%] text-center">
                 Your video was recorded successfully and will be available soon!
               </p>
@@ -330,7 +335,12 @@ export function SimpleVideoPlayer({ url }: { url: string }) {
           
           {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <img 
+                src="/waffle-logo.png" 
+                alt="Waffle Logo" 
+                className="h-8 w-8 animate-[spin_5s_linear_infinite]" 
+                style={{ filter: "invert(1) brightness(1.7)" }}
+              />
             </div>
           )}
         </>
