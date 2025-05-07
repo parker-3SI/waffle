@@ -66,7 +66,7 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
   const videoSectionMap = new Map<number, string>();
   
   // First pass: Try to map each video to a section based on embedded section ID
-  videos.forEach(videoUrl => {
+  videos.forEach((videoUrl, index) => {
     const sectionId = getSectionIdFromUrl(videoUrl);
     if (sectionId !== null) {
       const sectionIndex = parseInt(sectionId, 10);
@@ -74,6 +74,17 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
       if (!isNaN(sectionIndex) && sectionIndex >= 0 && sectionIndex < sectionNames.length) {
         console.log(`Video ${videoUrl} maps to section ${sectionIndex}`);
         videoSectionMap.set(sectionIndex, videoUrl);
+      }
+    } else if (videos.length === sectionNames.length) {
+      // If we have the exact number of videos as sections, map them in reverse order
+      // This is to fix the issue with Rose/Thorn where they get swapped
+      // Rose should be index 0, Thorn should be index 1
+      const sectionIndex = videos.length - 1 - index;
+      if (sectionIndex >= 0 && sectionIndex < sectionNames.length) {
+        console.log(`No section ID found, mapping video ${videoUrl} to section ${sectionIndex} based on reverse index order`);
+        if (!videoSectionMap.has(sectionIndex)) {
+          videoSectionMap.set(sectionIndex, videoUrl);
+        }
       }
     }
   });
