@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ThumbsUp, MessageSquare, Share2, Flag, Clock, Loader2, Video as VideoIcon, AlertTriangle, User } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import type { Video as VideoType, Prompt, Comment } from "@shared/schema";
+import { useIsMobile } from "@/hooks/use-mobile";
 // import { Icon } from "@/components/ui/icon"; // Not needed after converting to direct icon usage
 
 interface VideoPlayerProps {
@@ -35,6 +36,51 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Get iOS detection
+  const { isIOS } = useIsMobile();
+  
+  // Reference to the video element
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // iOS-specific optimizations
+  useEffect(() => {
+    if (!video.videoUrl || !isIOS || !videoRef.current) return;
+    
+    // Apply iOS-specific attributes directly
+    const videoElement = videoRef.current;
+    
+    // These attributes help with iOS compatibility
+    videoElement.setAttribute('playsinline', 'true');
+    videoElement.setAttribute('webkit-playsinline', 'true');
+    videoElement.setAttribute('x-webkit-airplay', 'allow');
+    
+    // Try to preload the video
+    videoElement.load();
+    
+    // For iOS, use a special technique to "warm up" the video decoder
+    try {
+      // First mute the video to allow autoplay
+      videoElement.muted = true;
+      
+      // Try to play and immediately pause to get the decoder started
+      videoElement.play()
+        .then(() => {
+          // Successfully started playing, now pause it
+          setTimeout(() => {
+            if (videoElement) {
+              videoElement.pause();
+              console.log('iOS warm-up complete: played and paused');
+            }
+          }, 50);
+        })
+        .catch(err => {
+          console.log('iOS warm-up play failed, this is normal:', err);
+        });
+    } catch (err) {
+      console.log('Error during iOS video warm-up:', err);
+    }
+  }, [video.videoUrl, isIOS]);
 
   // Initialize the active section based on the available sections
   useEffect(() => {
@@ -159,10 +205,19 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
             </div>
           ) : (
             <video
+              ref={videoRef}
               src={video.videoUrl}
               className="w-full h-full object-cover"
               controls
               playsInline
+              // iOS-specific optimizations
+              muted={isIOS} // Initially muted on iOS for better loading
+              preload="auto"
+              controlsList="nodownload"
+              // iOS-specific attributes via JSX
+              //@ts-ignore - These properties help iOS but aren't in the TS definitions
+              webkit-playsinline="true"
+              x-webkit-airplay="allow"
             />
           )}
         </div>
@@ -300,7 +355,7 @@ export function VideoPlayer({ video, showComments = true }: VideoPlayerProps) {
   );
 }
 
-// Simple video player for basic use cases
+// Simple video player for basic use cases with iOS optimizations
 export function SimpleVideoPlayer({ url }: { url: string }) {
   // Safety check to handle empty or malformed URLs
   // Don't add any prefix - the server handles the path properly
@@ -309,26 +364,87 @@ export function SimpleVideoPlayer({ url }: { url: string }) {
   // Track video loading and error states
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  
+  // Use our new mobile detection hook with iOS detection
+  const { isIOS } = useIsMobile();
+
+  // Reference to the video element for control
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleVideoLoaded = () => {
     setIsLoading(false);
   };
 
-  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
+  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     console.log("Error loading video:", e);
     setHasError(true);
     setIsLoading(false);
   };
+  
+  // iOS-specific optimizations
+  useEffect(() => {
+    if (!videoUrl || !isIOS || !videoRef.current) return;
+    
+    // Apply iOS-specific attributes directly
+    const videoElement = videoRef.current;
+    
+    // These attributes help with iOS compatibility
+    videoElement.setAttribute('playsinline', 'true');
+    videoElement.setAttribute('webkit-playsinline', 'true');
+    videoElement.setAttribute('x-webkit-airplay', 'allow');
+    
+    // Try to preload the video
+    videoElement.load();
+    
+    // For iOS, use a special technique to "warm up" the video decoder
+    try {
+      // First mute the video to allow autoplay
+      videoElement.muted = true;
+      
+      // Try to play and immediately pause to get the decoder started
+      videoElement.play()
+        .then(() => {
+          // Successfully started playing, now pause it
+          setTimeout(() => {
+            if (videoElement) {
+              videoElement.pause();
+              console.log('iOS warm-up complete: played and paused');
+            }
+          }, 50);
+        })
+        .catch(err => {
+          console.log('iOS warm-up play failed, this is normal:', err);
+        });
+    } catch (err) {
+      console.log('Error during iOS video warm-up:', err);
+    }
+    
+    // Cleanup on unmounting
+    return () => {
+      if (videoElement) {
+        videoElement.pause();
+      }
+    };
+  }, [videoUrl, isIOS]);
   
   return (
     <div className="aspect-video w-full rounded-md overflow-hidden bg-black/40 relative">
       {videoUrl ? (
         <>
           <video
+            ref={videoRef}
             src={videoUrl}
             controls
             className="w-full h-full object-cover"
-            playsInline
+            // Use iOS-optimized attributes directly on the element
+            playsInline={true}
+            muted={isIOS} // Muted for iOS for better initial loading
+            preload="auto"
+            controlsList="nodownload"
+            // iOS-specific attributes via JSX
+            //@ts-ignore - These properties help iOS but aren't in the TS definitions
+            webkit-playsinline="true"
+            x-webkit-airplay="allow"
             onLoadedData={handleVideoLoaded}
             onError={handleVideoError}
           />
