@@ -422,6 +422,7 @@ export function VideoModal({
                       sectionVideos: sectionVideos
                     }}
                     username={username}
+                    priorityLoad={true} // Always prioritize loading in the modal
                   />
                 </div>
               ) : hasVideos && currentVideo?.videoUrl ? (
