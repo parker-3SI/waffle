@@ -105,6 +105,19 @@ export function PreloadedVideo({
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     
+    // iOS-specific optimizations for video playback
+    if (isIOS && videoRef.current) {
+      // On iOS, videos with 'muted' attribute can autoplay more reliably
+      videoRef.current.muted = true;
+      
+      // Set playsinline explicitly on the element for better iOS compatibility
+      videoRef.current.setAttribute('playsinline', 'true');
+      videoRef.current.setAttribute('webkit-playsinline', 'true');
+      
+      // Force HLS video delivery when available (often better on iOS)
+      videoRef.current.setAttribute('x-webkit-airplay', 'allow');
+    }
+    
     if (priorityLoad || isIOS) {
       console.log(`Using enhanced loading for ${isIOS ? 'iOS' : 'priority'} video:`, src);
       
@@ -150,6 +163,32 @@ export function PreloadedVideo({
           // If we have a video ref, explicitly trigger loading
           if (videoRef.current) {
             videoRef.current.load();
+            
+            // For iOS, try to trigger playback then immediately pause
+            // This helps "warm up" the video decoder
+            if (isIOS) {
+              try {
+                // First mute the video to allow autoplay
+                videoRef.current.muted = true;
+                
+                // Try to play and immediately pause to get the decoder started
+                videoRef.current.play()
+                  .then(() => {
+                    // Successfully started playing, now pause it
+                    setTimeout(() => {
+                      if (videoRef.current) {
+                        videoRef.current.pause();
+                        console.log('iOS warm-up technique: successfully played and paused');
+                      }
+                    }, 50);
+                  })
+                  .catch(err => {
+                    console.log('iOS warm-up play failed, this is normal:', err);
+                  });
+              } catch (err) {
+                console.log('Error during iOS video warm-up:', err);
+              }
+            }
           }
         } catch (err) {
           console.error('Enhanced video loading error:', err);

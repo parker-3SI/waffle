@@ -21,7 +21,7 @@ export function SimpleVideoLayout({
   username, 
   priorityLoad = false 
 }: SimpleVideoLayoutProps) {
-  const isMobile = useIsMobile();
+  const { isMobile, isIOS } = useIsMobile();
   
   const postedDate = video?.postedAt ? new Date(video.postedAt) : new Date();
   const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
@@ -73,8 +73,12 @@ export function SimpleVideoLayout({
             controls={true}
             playsInline={true}
             onPlay={handleVideoPlay}
-            priorityLoad={priorityLoad}
+            // Use priorityLoad based on provided prop or iOS detection
+            priorityLoad={priorityLoad || isIOS}
             controlsList="nodownload"
+            // iOS specific attributes
+            muted={isIOS} // Muted videos load faster on iOS
+            autoPlay={isIOS} // Auto-play (when muted) works better on iOS
           />
         )}
       </div>

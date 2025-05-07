@@ -75,7 +75,9 @@ export function SimpleVideoLayout({ video, username, priorityLoad = false }: Sim
   const [activeVideoSectionIndex, setActiveVideoSectionIndex] = useState<number | null>(null);
   // Add state to track video section URLs
   const [sectionVideoUrls, setSectionVideoUrls] = useState<string[]>([]);
-  const isMobile = useIsMobile();
+  
+  // Use the new enhanced mobile detection with iOS support
+  const { isMobile, isIOS } = useIsMobile();
   
   const postedDate = video.postedAt ? new Date(video.postedAt) : new Date();
   const timeAgo = formatDistanceToNow(postedDate, { addSuffix: true });
