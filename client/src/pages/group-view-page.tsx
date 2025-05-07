@@ -588,8 +588,13 @@ export default function GroupViewPage() {
                     </div>
                     
                     <div className="w-full mt-3 py-2 px-4 bg-primary/10 border border-primary/30 rounded-md flex items-center justify-center">
-                      <Icon icon={Loader2} size={16} className="animate-spin mr-2" color="#FFEA00" />
-                      <span className="text-sm text-primary/70 font-medium">Processing Waffle</span>
+                      <img 
+                        src="/waffle-logo.png" 
+                        alt="Waffle Logo" 
+                        className="h-6 w-6 mr-2 animate-[spin_5s_linear_infinite]" 
+                        style={{ filter: "invert(1) brightness(1.7)" }}
+                      />
+                      <span className="text-sm text-primary/70 font-medium">Making Waffle</span>
                     </div>
                   </div>
                 );

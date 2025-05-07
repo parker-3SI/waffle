@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
   Dialog,
   DialogContent,
@@ -8,9 +8,9 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import SimpleVideoLayout from "./video-layout";
 import { mapCaliseGroupVideos, mapVideosBySection } from "./utils";
@@ -30,7 +30,10 @@ export function VideoModal({
   initialVideoIndex = 0,
   username = "User"
 }: VideoModalProps) {
+  const queryClient = useQueryClient();
   const [currentIndex, setCurrentIndex] = useState(initialVideoIndex);
+  const [isPolling, setIsPolling] = useState(false);
+  const pollingTimerRef = useRef<number | null>(null);
   
   // Reset to initial index whenever the modal opens or videos change
   useEffect(() => {
@@ -38,6 +41,42 @@ export function VideoModal({
       setCurrentIndex(initialVideoIndex);
     }
   }, [open, initialVideoIndex, videos]);
+  
+  // Setup polling for video processing status when modal opens
+  useEffect(() => {
+    // Clear any existing timers when component unmounts or modal closes
+    const clearPolling = () => {
+      if (pollingTimerRef.current) {
+        window.clearInterval(pollingTimerRef.current);
+        pollingTimerRef.current = null;
+        setIsPolling(false);
+      }
+    };
+    
+    // Start polling if the modal is open and we have processing videos
+    if (open && videos && videos.some(v => v.processing === true)) {
+      console.log("Starting polling for video processing status...");
+      setIsPolling(true);
+      
+      // Poll every 5 seconds
+      pollingTimerRef.current = window.setInterval(() => {
+        console.log("Polling for video updates...");
+        // Invalidate all video-related queries to get fresh data
+        queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/groups'] });
+        
+        // Check if we should stop polling (no more processing videos)
+        const hasProcessingVideos = videos.some(v => v.processing === true);
+        if (!hasProcessingVideos) {
+          console.log("All videos processed, stopping polling");
+          clearPolling();
+        }
+      }, 5000); // Poll every 5 seconds
+    }
+    
+    // Cleanup when component unmounts or modal closes
+    return clearPolling;
+  }, [open, videos, queryClient]);
 
   // Handle empty videos array or processing videos
   // We'll still show the modal but with appropriate messages
