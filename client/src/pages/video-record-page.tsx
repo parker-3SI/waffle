@@ -102,8 +102,13 @@ export default function VideoRecordPage() {
       // Add section videos
       sectionData.forEach((section, index) => {
         if (section.blob) {
-          // Use the correct 'sections' field name that matches the server configuration
-          const filename = `section-${section.sectionId}.webm`;
+          // Create a more reliable filename that clearly indicates section index and ID
+          // Format: section-{index}-{id}-{name}.webm
+          const safeSectionName = section.sectionName 
+            ? section.sectionName.toLowerCase().replace(/[^a-z0-9]/g, '')
+            : '';
+            
+          const filename = `section-${index}-${section.sectionId}-${safeSectionName}.webm`;
           console.log(`Adding section file: ${filename}, blob size:`, section.blob.size);
           formData.append('sections', section.blob, filename);
         } else {
