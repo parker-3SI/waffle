@@ -379,7 +379,7 @@ export default function GroupViewPage() {
         {/* Group name and details */}
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-primary mb-3" style={{ color: '#FFEA00' }}>
-            {group?.name || "Wednesday Waffle"}
+            {group?.name || "Wednesday Waffle"} <span className="text-sm opacity-70">(ID: {group?.id})</span>
           </h1>
           
           <div className="flex flex-wrap gap-2 mb-3 justify-center">

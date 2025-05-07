@@ -346,7 +346,7 @@ export default function HomePage() {
                     {/* Middle: Group Name (flex-1 to take available space but not force truncation) */}
                     <div className="flex-1">
                       <h3 className="text-xl font-bold" style={{ color: '#FFEA00' }}>
-                        {group.name}
+                        {group.name} <span className="text-sm opacity-70">(ID: {group.id})</span>
                       </h3>
                     </div>
                     
