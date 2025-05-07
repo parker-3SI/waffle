@@ -62,7 +62,7 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
   
   const isProcessing = video.processing || !video.videoUrl;
   
-  // Process the videos on component mount - simpler approach with hardcoded fix
+  // Process the videos on component mount - improved implementation with eager loading
   useEffect(() => {
     if (video && video.prompt?.sections) {
       const sectionsCount = video.prompt.sections.length;
@@ -79,13 +79,52 @@ export default function SimpleVideoLayout({ video, username }: SimpleVideoLayout
           mappedVideos[i] = video.sectionVideos[i] || video.sectionVideos[0];
         }
         
-        setSectionVideoUrls(mappedVideos); 
+        setSectionVideoUrls(mappedVideos);
+        
+        // Preload videos by creating dummy media elements
+        mappedVideos.forEach(url => {
+          if (url && !url.includes('test-user')) {
+            const preloadLink = document.createElement('link');
+            preloadLink.rel = 'preload';
+            preloadLink.href = url;
+            preloadLink.as = 'video';
+            document.head.appendChild(preloadLink);
+            
+            // Also create a video element to start fetching the video data
+            const videoEl = document.createElement('video');
+            videoEl.style.display = 'none';
+            videoEl.setAttribute('preload', 'metadata');
+            videoEl.src = url;
+            
+            // Cleanup after metadata loads
+            videoEl.onloadedmetadata = () => {
+              document.body.removeChild(videoEl);
+            };
+            
+            // Cleanup on error
+            videoEl.onerror = () => {
+              if (document.body.contains(videoEl)) {
+                document.body.removeChild(videoEl);
+              }
+            };
+            
+            document.body.appendChild(videoEl);
+          }
+        });
       } else {
         // Fallback to using the main video for all sections
         console.log("Fallback to main video for all sections");
         setSectionVideoUrls(new Array(sectionsCount).fill(video.videoUrl));
       }
     }
+    
+    // Cleanup function
+    return () => {
+      // Remove any preload links we created
+      document.querySelectorAll('link[rel="preload"][as="video"]').forEach(link => {
+        document.head.removeChild(link);
+      });
+    };
   }, [video]);
   
   console.log("Video prompt sections:", video.prompt?.sections);
