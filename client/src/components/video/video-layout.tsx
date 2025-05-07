@@ -57,6 +57,7 @@ function findAlternateVideo(urls: string[], currentIndex: number): string {
 interface SimpleVideoLayoutProps {
   video: any;
   username: string;
+  priorityLoad?: boolean; // Flag to prioritize loading speed over graceful fallbacks
 }
 
 interface Comment {
@@ -69,7 +70,7 @@ interface Comment {
   username: string;
 }
 
-export function SimpleVideoLayout({ video, username }: SimpleVideoLayoutProps) {
+export function SimpleVideoLayout({ video, username, priorityLoad = false }: SimpleVideoLayoutProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeVideoSectionIndex, setActiveVideoSectionIndex] = useState<number | null>(null);
   // Add state to track video section URLs

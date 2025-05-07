@@ -691,7 +691,7 @@ export default function GroupViewPage() {
                               });
                               
                               // Create array to track load status
-                              const videoLoadPromises = [];
+                              const videoLoadPromises: Promise<any>[] = [];
                               
                               // Add a promise for each video
                               memberVideos.forEach((video, index) => {
