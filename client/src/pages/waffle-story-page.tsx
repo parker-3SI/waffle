@@ -258,8 +258,8 @@ export default function WaffleStoryPage() {
     if (!currentMember?.videos?.length) return '';
     
     // Is this Rose/Thorn prompt?
-    const isRoseThorn = sectionNames.some(name => name.toLowerCase().includes('rose')) && 
-                         sectionNames.some(name => name.toLowerCase().includes('thorn'));
+    const isRoseThorn = sectionNames.some((name: string) => name.toLowerCase().includes('rose')) && 
+                         sectionNames.some((name: string) => name.toLowerCase().includes('thorn'));
                          
     // For Rose/Thorn, we need to reverse the videos
     if (isRoseThorn && sectionNames.length === 2) {
@@ -282,7 +282,7 @@ export default function WaffleStoryPage() {
     >
       {/* Story progress bars */}
       <div className="absolute top-0 left-0 right-0 z-20 p-2 flex">
-        {sectionNames.map((_, i) => (
+        {sectionNames.map((_: string, i: number) => (
           <ProgressBar 
             key={i} 
             index={i} 

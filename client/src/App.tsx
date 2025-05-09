@@ -13,6 +13,7 @@ import CreateGroupPage from "@/pages/create-group-page";
 import GroupViewPage from "@/pages/group-view-page";
 import JoinGroupPage from "@/pages/join-group-page";
 import VideoRecordPage from "@/pages/video-record-page";
+import WaffleStoryPage from "@/pages/waffle-story-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/group/:id/record">
         <VideoRecordPage />
       </Route>
+      <ProtectedRoute path="/groups/:groupId/waffles/:memberIndex?" component={WaffleStoryPage} />
       <ProtectedRoute path="/join/:code" component={JoinGroupPage} />
       <Route component={NotFound} />
     </Switch>
