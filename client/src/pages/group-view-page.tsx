@@ -80,8 +80,6 @@ export default function GroupViewPage() {
     refetchOnMount: true   // Always refetch when component mounts
   });
   
-  // No longer using test videos
-
   // Parse all the URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const hasJustRecorded = urlParams.has('ts') || urlParams.has('refresh');
@@ -408,38 +406,47 @@ export default function GroupViewPage() {
             
             <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
               <Icon icon={Users} size={12} />
-              <span>{group?.members?.length || 1} members</span>
+              <span>{group?.members?.length || 0} {group?.members?.length === 1 ? 'Member' : 'Members'}</span>
             </Badge>
+          </div>
+          
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            {group?.description || "Share and view weekly Waffles with your group members every Wednesday."}
+          </p>
+        </div>
+
+        {/* Invitation Link - always show regardless of whether it's waffle day */}
+        <Card className="mb-6 border-primary/20 bg-primary/5 waffle-card">
+          <CardContent className="p-4">
+            <div className="mb-3">
+              <h3 className="text-lg font-medium mb-1" style={{ color: '#FFEA00' }}>Invite Friends</h3>
+              <p className="text-xs text-muted-foreground">
+                Share this link to invite others to join your Waffle group
+              </p>
+            </div>
             
-            <Badge variant="outline" className="flex gap-1 items-center border-primary/70 bg-primary/10" style={{ color: '#FFEA00', borderColor: '#FFEA00' }}>
-              <Icon icon={ArrowClockwise} size={12} />
-              <span>Weekly</span>
-            </Badge>
-          </div>
-          
-          {/* Current prompt display - in future versions, first person to record will be able to pick the prompt */}
-          {/* FUTURE FEATURE: Allow first recorder to pick prompt */}
-          <div className="flex flex-col items-center mb-4 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
-            <div className="flex items-center mb-1">
-              <Icon icon={MessageSquare} size={16} className="mr-2" />
-              <span className="font-medium text-sm" style={{ color: '#FFEA00' }}>Current Prompt:</span>
+            <div className="flex gap-2">
+              <Input 
+                value={inviteUrl}
+                readOnly
+                className="bg-primary/10 border-primary/30 text-primary flex-1 text-sm"
+              />
+              <Button 
+                variant="ghost" 
+                className={`px-3 ${copied ? 'bg-primary/10 text-primary' : 'bg-transparent'}`}
+                style={{ color: copied ? '#FFEA00' : undefined }}
+                onClick={copyInviteLink}
+              >
+                {copied ? <Check size={18} /> : <Copy size={18} />}
+              </Button>
             </div>
-            <div className="text-sm text-center">
-              {!group?.currentPrompt ? (
-                <span className="text-primary text-sm font-medium">Loading prompt details...</span>
-              ) : (
-                <span className="text-muted-foreground">
-                  {group.currentPrompt.name}
-                  {group.currentPrompt.sections && group.currentPrompt.sections.length > 0 && 
-                    ` - ${group.currentPrompt.sections.join(' and ')}`}
-                </span>
-              )}
-            </div>
-          </div>
-          
-          {/* Record Video Button or Already Recorded Message */}
+          </CardContent>
+        </Card>
+        
+        {/* Different UI states based on waffle day and recording status */}
+        <div className="mb-6">
           {(() => {
-            // Check if today is the waffle day for this group
+            // Determine if today is actually waffle day (in demo, it always is)
             const isRealWaffleDay = isWaffleDay;
             
             // Show different UI based on whether user has recorded today and if it's waffle day
@@ -715,145 +722,146 @@ export default function GroupViewPage() {
                             e.stopPropagation();
                             
                             // Pre-fetch the videos for this member before opening the modal
-                          const preloadVideos = async () => {
-                            try {
-                              // Log videos being preloaded
-                              console.log("Preloading videos before opening modal:", memberVideos);
-                              
-                              // Create hidden video elements to preload videos more effectively
-                              const preloadContainer = document.createElement('div');
-                              preloadContainer.style.position = 'absolute';
-                              preloadContainer.style.width = '1px';
-                              preloadContainer.style.height = '1px';
-                              preloadContainer.style.overflow = 'hidden';
-                              preloadContainer.style.opacity = '0';
-                              preloadContainer.style.pointerEvents = 'none';
-                              preloadContainer.className = 'waffle-video-preloader';
-                              document.body.appendChild(preloadContainer);
-                              
-                              // No visual indication of preloading, will show in modal instead
-                              
-                              // Create array to track load status
-                              const videoLoadPromises: Promise<any>[] = [];
-                              
-                              // Add a promise for each video
-                              memberVideos.forEach((video, index) => {
-                                if (video.videoUrl && !video.processing) {
-                                  console.log(`Prefetching video ${index+1}/${memberVideos.length}: ${video.videoUrl}`);
-                                  
-                                  // Create multiple promises for different load methods
-                                  // Method 1: Fetch API
-                                  const fetchPromise = fetch(video.videoUrl, { method: 'GET' })
-                                    .then(response => response.blob())
-                                    .then(blob => {
-                                      console.log(`Fetch-loaded video ${video.videoUrl}, size: ${blob.size} bytes`);
-                                      return { success: true, method: 'fetch', url: video.videoUrl };
-                                    })
-                                    .catch(err => {
-                                      console.warn(`Error fetch-loading video: ${video.videoUrl}`, err);
-                                      return { success: false, method: 'fetch', url: video.videoUrl };
-                                    });
-                                  
-                                  // Method 2: Hidden video element
-                                  const videoPromise = new Promise((resolve) => {
-                                    const videoEl = document.createElement('video');
-                                    videoEl.muted = true;
-                                    videoEl.preload = 'auto';
-                                    videoEl.playsInline = true;
-                                    videoEl.style.width = '1px';
-                                    videoEl.style.height = '1px';
-                                    videoEl.src = video.videoUrl;
-                                    
-                                    // Listen for when video has loaded enough data
-                                    videoEl.oncanplay = () => {
-                                      console.log(`Video element preloaded: ${video.videoUrl}`);
-                                      setTimeout(() => {
-                                        try {
-                                          videoEl.remove();
-                                        } catch (e) {
-                                          // Ignore errors
-                                        }
-                                        resolve({ success: true, method: 'video', url: video.videoUrl });
-                                      }, 100);
-                                    };
-                                    
-                                    // Handle errors
-                                    videoEl.onerror = () => {
-                                      console.warn(`Error preloading video element: ${video.videoUrl}`);
-                                      try {
-                                        videoEl.remove();
-                                      } catch (e) {
-                                        // Ignore errors
-                                      }
-                                      resolve({ success: false, method: 'video', url: video.videoUrl });
-                                    };
-                                    
-                                    // Add timeout
-                                    setTimeout(() => {
-                                      if (videoEl.parentNode) {
-                                        try {
-                                          videoEl.remove();
-                                        } catch (e) {
-                                          // Ignore errors
-                                        }
-                                        resolve({ success: false, method: 'video-timeout', url: video.videoUrl });
-                                      }
-                                    }, 5000);
-                                    
-                                    // Add to container and attempt to play
-                                    preloadContainer.appendChild(videoEl);
-                                    videoEl.play().catch(() => {}); // Ignore play errors
-                                  });
-                                  
-                                  // Add both load methods to our promise array
-                                  videoLoadPromises.push(fetchPromise);
-                                  videoLoadPromises.push(videoPromise);
-                                }
-                              });
-                              
-                              // Wait for at least some videos to be ready, but don't block too long
-                              const timeoutPromise = new Promise(resolve => {
-                                setTimeout(() => resolve({ timedOut: true }), 1500);
-                              });
-                              
-                              // Race between loading videos and timeout
-                              await Promise.race([
-                                Promise.allSettled(videoLoadPromises),
-                                timeoutPromise
-                              ]);
-                              
-                              // Clean up preloader container
+                            const preloadVideos = async () => {
                               try {
-                                if (preloadContainer && preloadContainer.parentNode) {
-                                  preloadContainer.parentNode.removeChild(preloadContainer);
+                                // Log videos being preloaded
+                                console.log("Preloading videos before opening modal:", memberVideos);
+                                
+                                // Create hidden video elements to preload videos more effectively
+                                const preloadContainer = document.createElement('div');
+                                preloadContainer.style.position = 'absolute';
+                                preloadContainer.style.width = '1px';
+                                preloadContainer.style.height = '1px';
+                                preloadContainer.style.overflow = 'hidden';
+                                preloadContainer.style.opacity = '0';
+                                preloadContainer.style.pointerEvents = 'none';
+                                preloadContainer.className = 'waffle-video-preloader';
+                                document.body.appendChild(preloadContainer);
+                                
+                                // No visual indication of preloading, will show in modal instead
+                                
+                                // Create array to track load status
+                                const videoLoadPromises: Promise<any>[] = [];
+                                
+                                // Add a promise for each video
+                                memberVideos.forEach((video, index) => {
+                                  if (video.videoUrl && !video.processing) {
+                                    console.log(`Prefetching video ${index+1}/${memberVideos.length}: ${video.videoUrl}`);
+                                    
+                                    // Create multiple promises for different load methods
+                                    // Method 1: Fetch API
+                                    const fetchPromise = fetch(video.videoUrl, { method: 'GET' })
+                                      .then(response => response.blob())
+                                      .then(blob => {
+                                        console.log(`Fetch-loaded video ${video.videoUrl}, size: ${blob.size} bytes`);
+                                        return { success: true, method: 'fetch', url: video.videoUrl };
+                                      })
+                                      .catch(err => {
+                                        console.warn(`Error fetch-loading video: ${video.videoUrl}`, err);
+                                        return { success: false, method: 'fetch', url: video.videoUrl };
+                                      });
+                                    
+                                    // Method 2: Hidden video element
+                                    const videoPromise = new Promise((resolve) => {
+                                      const videoEl = document.createElement('video');
+                                      videoEl.muted = true;
+                                      videoEl.preload = 'auto';
+                                      videoEl.playsInline = true;
+                                      videoEl.style.width = '1px';
+                                      videoEl.style.height = '1px';
+                                      videoEl.src = video.videoUrl;
+                                      
+                                      // Listen for when video has loaded enough data
+                                      videoEl.oncanplay = () => {
+                                        console.log(`Video element preloaded: ${video.videoUrl}`);
+                                        setTimeout(() => {
+                                          try {
+                                            videoEl.remove();
+                                          } catch (e) {
+                                            // Ignore errors
+                                          }
+                                          resolve({ success: true, method: 'video', url: video.videoUrl });
+                                        }, 100);
+                                      };
+                                      
+                                      // Handle errors
+                                      videoEl.onerror = () => {
+                                        console.warn(`Error preloading video element: ${video.videoUrl}`);
+                                        try {
+                                          videoEl.remove();
+                                        } catch (e) {
+                                          // Ignore errors
+                                        }
+                                        resolve({ success: false, method: 'video', url: video.videoUrl });
+                                      };
+                                      
+                                      // Add timeout
+                                      setTimeout(() => {
+                                        if (videoEl.parentNode) {
+                                          try {
+                                            videoEl.remove();
+                                          } catch (e) {
+                                            // Ignore errors
+                                          }
+                                          resolve({ success: false, method: 'video-timeout', url: video.videoUrl });
+                                        }
+                                      }, 5000);
+                                      
+                                      // Add to container and attempt to play
+                                      preloadContainer.appendChild(videoEl);
+                                      videoEl.play().catch(() => {}); // Ignore play errors
+                                    });
+                                    
+                                    // Add both load methods to our promise array
+                                    videoLoadPromises.push(fetchPromise);
+                                    videoLoadPromises.push(videoPromise);
+                                  }
+                                });
+                                
+                                // Wait for at least some videos to be ready, but don't block too long
+                                const timeoutPromise = new Promise(resolve => {
+                                  setTimeout(() => resolve({ timedOut: true }), 1500);
+                                });
+                                
+                                // Race between loading videos and timeout
+                                await Promise.race([
+                                  Promise.allSettled(videoLoadPromises),
+                                  timeoutPromise
+                                ]);
+                                
+                                // Clean up preloader container
+                                try {
+                                  if (preloadContainer && preloadContainer.parentNode) {
+                                    preloadContainer.parentNode.removeChild(preloadContainer);
+                                  }
+                                } catch (e) {
+                                  console.warn("Error cleaning up preloader:", e);
                                 }
-                              } catch (e) {
-                                console.warn("Error cleaning up preloader:", e);
+                                
+                              } catch (err) {
+                                console.error("Error during video prefetching:", err);
                               }
                               
-                            } catch (err) {
-                              console.error("Error during video prefetching:", err);
-                            }
+                              // Now open the modal after prefetching
+                              console.log("Selected member videos:", memberVideos);
+                              setSelectedMember({
+                                ...member,
+                                displayName,
+                                videos: memberVideos
+                              });
+                              setVideoModalOpen(true);
+                            };
                             
-                            // Now open the modal after prefetching
-                            console.log("Selected member videos:", memberVideos);
-                            setSelectedMember({
-                              ...member,
-                              displayName,
-                              videos: memberVideos
-                            });
-                            setVideoModalOpen(true);
-                          };
-                          
-                          // Execute the preloading
-                          preloadVideos();
-                        }}
-                      >
-                        <Icon icon={VideoIcon} size={16} className="mr-2" color="#000" />
-                        {memberVideos.some(v => v.processing === true) 
-                          ? "Processing..." 
-                          : "Watch Waffle"}
-                      </Button>
+                            // Execute the preloading
+                            preloadVideos();
+                          }}
+                        >
+                          <Icon icon={VideoIcon} size={16} className="mr-2" color="#000" />
+                          {memberVideos.some(v => v.processing === true) 
+                            ? "Processing..." 
+                            : "Watch Waffle"}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -904,71 +912,107 @@ export default function GroupViewPage() {
           <AddMembersModal
             groupId={group.id}
             isOpen={isAddMembersModalOpen}
-            onClose={() => setIsAddMembersModalOpen(false)}
+            onOpenChange={setIsAddMembersModalOpen}
           />
         )}
         
-        {/* Group Management Section */}
-        <div className="mt-8 mb-4 text-center max-w-md mx-auto">
-          <h3 className="text-sm font-semibold mb-4 text-primary" style={{ color: '#FFEA00' }}>Group Management</h3>
-          
-          <div className="space-y-4">
-            {/* Leave Group Button - For all members */}
-            <Button
-              variant="outline"
-              className="w-full border-orange-500/30 text-orange-500 hover:bg-orange-500/10"
-              onClick={() => {
-                if (confirm("Are you sure you want to leave this group?")) {
-                  leaveGroupMutation.mutate();
-                }
-              }}
-              disabled={leaveGroupMutation.isPending}
-            >
-              {leaveGroupMutation.isPending ? (
-                <Icon icon={Loader2} size={16} className="mr-2 animate-spin" color="#f97316" />
-              ) : (
-                <Icon icon={LogOut} size={16} className="mr-2" color="#f97316" />
-              )}
-              Leave Group
-            </Button>
-            
-            {/* Delete Group Button - Admins only */}
-            {Array.isArray(group?.members) && group?.members.some((member: any) => 
-              member.userId === user?.id && member.role === "admin"
-            ) && (
-              <Button
-                variant="outline"
-                className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10"
-                onClick={() => {
-                  if (confirm("Are you sure you want to permanently delete this group? This action cannot be undone.")) {
-                    deleteGroupMutation.mutate();
-                  }
-                }}
-                disabled={deleteGroupMutation.isPending}
-              >
-                {deleteGroupMutation.isPending ? (
-                  <Icon icon={Loader2} size={16} className="mr-2 animate-spin" color="#ef4444" />
-                ) : (
-                  <Icon icon={Trash2} size={16} className="mr-2" color="#ef4444" />
-                )}
-                Delete Group
-              </Button>
+        {/* Settings section */}
+        <Card className="border-primary/20 bg-primary/5 mb-6 waffle-card">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle className="text-lg" style={{ color: '#FFEA00' }}>Group Settings</CardTitle>
+            <CardDescription>Manage privacy, members, and more</CardDescription>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 space-y-4">
+            {/* Privacy setting - Only for admins */}
+            {group?.isAdmin && (
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label 
+                    htmlFor="privacy-toggle" 
+                    className="font-medium text-primary"
+                    style={{ color: '#FFEA00' }}
+                  >
+                    Private Group
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {group?.isPrivate 
+                      ? "Only people with the invite link can join" 
+                      : "Anyone with the invite link can join"}
+                  </p>
+                </div>
+                <Switch 
+                  id="privacy-toggle" 
+                  checked={group?.isPrivate}
+                  onCheckedChange={(checked) => {
+                    togglePrivacyMutation.mutate(checked);
+                  }}
+                  className="data-[state=checked]:bg-primary"
+                  style={{ '--switch-checked-bg': '#FFEA00' } as any}
+                />
+              </div>
             )}
-          </div>
-          
-          {/* Warning notes removed - will be shown in confirmation popup instead */}
-        </div>
-      </div>
-      
-      {/* Video Modal */}
-      {selectedMember && (
+            
+            {/* Prompt settings - Only for admins */}
+            {group?.isAdmin && (
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label 
+                    className="font-medium text-primary" 
+                    style={{ color: '#FFEA00' }}
+                  >
+                    Weekly Prompt
+                  </Label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {group?.currentPrompt?.name || "Default (Rose & Thorn)"}
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" className="border-primary/30 text-primary" disabled>
+                  Change
+                </Button>
+              </div>
+            )}
+            
+            {/* Leave/Delete Group */}
+            <div className="pt-2">
+              {group?.isAdmin ? (
+                <Button 
+                  variant="outline" 
+                  className="w-full text-destructive border-destructive/20 hover:bg-destructive/10 transition-all"
+                  onClick={() => {
+                    if (window.confirm("Are you sure you want to delete this group? This cannot be undone.")) {
+                      deleteGroupMutation.mutate();
+                    }
+                  }}
+                >
+                  <Icon icon={Trash2} size={16} className="mr-2" />
+                  Delete Group
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  className="w-full text-destructive border-destructive/20 hover:bg-destructive/10 transition-all"
+                  onClick={() => {
+                    if (window.confirm("Are you sure you want to leave this group?")) {
+                      leaveGroupMutation.mutate();
+                    }
+                  }}
+                >
+                  <Icon icon={LogOut} size={16} className="mr-2" />
+                  Leave Group
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Video Modal for watching videos */}
         <VideoModal
-          open={videoModalOpen}
+          isOpen={videoModalOpen}
           onOpenChange={setVideoModalOpen}
-          videos={selectedMember.videos}
-          username={selectedMember.displayName}
+          selectedMember={selectedMember}
+          currentPrompt={group?.currentPrompt}
         />
-      )}
+      </div>
     </PageLayout>
   );
 }
