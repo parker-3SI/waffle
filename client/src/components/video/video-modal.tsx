@@ -12,6 +12,7 @@ import { X, Loader2 } from "lucide-react";
 import { Icon, APP_ICON_COLOR } from "@/components/ui/icon";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
+import VideoLayout from "./video-layout"; // Use the full VideoLayout component
 import SimpleVideoLayout from "./simple-video-layout";
 import { mapCaliseGroupVideos, mapVideosBySection } from "./utils";
 
@@ -415,7 +416,7 @@ export function VideoModal({
               {hasVideos && currentVideo?.videoUrl && videosReady ? (
                 <div>
                   {/* Combine prompt data with the video */}
-                  <SimpleVideoLayout 
+                  <VideoLayout 
                     video={{
                       ...currentVideo,
                       prompt: promptData,
