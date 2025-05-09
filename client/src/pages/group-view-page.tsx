@@ -683,12 +683,7 @@ export default function GroupViewPage() {
                               preloadContainer.className = 'waffle-video-preloader';
                               document.body.appendChild(preloadContainer);
                               
-                              // Show visual indication of preloading
-                              const loadingToast = toast({
-                                title: "Getting videos ready...",
-                                description: "Preparing videos for instant playback",
-                                duration: 3000,
-                              });
+                              // No visual indication of preloading, will show in modal instead
                               
                               // Create array to track load status
                               const videoLoadPromises: Promise<any>[] = [];

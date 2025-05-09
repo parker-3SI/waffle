@@ -200,13 +200,23 @@ export function VideoLayout({ video, username, priorityLoad = false }: VideoLayo
               <div className="aspect-video w-full relative">
                 {isProcessing ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
-                    <Loader2 className="h-8 w-8 animate-spin mb-2" style={{ color: '#FFEA00' }} />
-                    <p className="text-sm">Processing your video...</p>
+                    <img 
+                      src="/waffle-logo.png" 
+                      alt="Waffle Logo" 
+                      className="h-12 w-12 mb-3 animate-[spin_5s_linear_infinite]" 
+                      style={{ filter: "invert(1) brightness(1.7)" }}
+                    />
+                    <p className="text-sm" style={{ color: '#FFEA00' }}>Making Waffle</p>
                   </div>
                 ) : !video.videoUrl ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-center p-4">
-                    <AlertTriangle className="h-8 w-8 mb-2" style={{ color: '#FFEA00' }} />
-                    <p className="text-sm">Video unavailable</p>
+                    <img 
+                      src="/waffle-logo.png" 
+                      alt="Waffle Logo" 
+                      className="h-12 w-12 mb-3" 
+                      style={{ filter: "invert(1) brightness(1.7)" }}
+                    />
+                    <p className="text-sm" style={{ color: '#FFEA00' }}>Video unavailable</p>
                   </div>
                 ) : (
                   <>

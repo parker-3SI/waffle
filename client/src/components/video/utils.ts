@@ -70,9 +70,23 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
   
   // For the latest problem with videos not showing in sections,
   // Let's use a simple positional mapping if we have exactly the right number of videos
+  // BUT we need to reverse the order for Rose/Thorn because they're recorded in reverse order
   if (videos.length === sectionNames.length) {
-    console.log("Exact match of videos to sections - using direct mapping");
-    return [...videos]; // Return a copy of the videos array
+    console.log("Exact match of videos to sections - using special Rose/Thorn mapping");
+    
+    // Check if this is Rose/Thorn prompt (most common case)
+    const isRoseThorn = sectionNames.some(name => name.toLowerCase().includes('rose')) && 
+                       sectionNames.some(name => name.toLowerCase().includes('thorn'));
+    
+    if (isRoseThorn && videos.length === 2) {
+      // Rose/Thorn case - always reverse the video order
+      // Rose (good) section should be first in UI but is recorded second
+      // Thorn (challenging) section should be second in UI but is recorded first
+      console.log("Rose/Thorn prompt detected - reversing video order");
+      return [videos[1], videos[0]];
+    }
+    
+    return [...videos]; // For other prompts, use direct mapping
   }
   
   // For videos with section identifiers in URL (legacy approach)

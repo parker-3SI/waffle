@@ -431,44 +431,43 @@ export function VideoModal({
                   <img 
                     src="/waffle-logo.png" 
                     alt="Waffle Logo" 
-                    className="h-12 w-12 mb-4 animate-[spin_5s_linear_infinite]" 
+                    className="h-12 w-12 mb-3 animate-[spin_5s_linear_infinite]" 
                     style={{ filter: "invert(1) brightness(1.7)" }}
                   />
-                  <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
-                    Loading videos...
+                  <p className="text-center mb-2" style={{ color: '#FFEA00' }}>
+                    Making Waffle
                   </p>
                 </div>
               ) : (
                 <div className="aspect-video w-full flex flex-col items-center justify-center bg-black">
                   {isEmptyVideo ? (
                     <>
-                      <div className="mb-3">
-                        <img 
-                          src="/waffle-logo.png" 
-                          alt="Waffle Logo" 
-                          className="h-12 w-12 animate-[spin_5s_linear_infinite]" 
-                          style={{ filter: "invert(1) brightness(1.7)" }}
-                        />
-                      </div>
-                      <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
+                      <img 
+                        src="/waffle-logo.png" 
+                        alt="Waffle Logo" 
+                        className="h-12 w-12 mb-3 animate-[spin_5s_linear_infinite]" 
+                        style={{ filter: "invert(1) brightness(1.7)" }}
+                      />
+                      <p className="text-center mb-2" style={{ color: '#FFEA00' }}>
                         Making Waffle
                       </p>
-                      <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                      <p className="text-xs text-center max-w-md px-4" style={{ color: '#CCCCCC' }}>
                         Your video was uploaded but is still processing. 
                         We'll automatically show it here when it's ready.
                       </p>
-                      {isPolling && (
-                        <p className="text-[10px] text-muted-foreground/50 mt-2">
-                          Automatically checking for updates...
-                        </p>
-                      )}
                     </>
                   ) : (
                     <>
-                      <p className="text-muted-foreground text-center mb-2" style={{ color: '#FFEA00' }}>
+                      <img 
+                        src="/waffle-logo.png" 
+                        alt="Waffle Logo" 
+                        className="h-12 w-12 mb-3" 
+                        style={{ filter: "invert(1) brightness(1.7)" }}
+                      />
+                      <p className="text-center mb-2" style={{ color: '#FFEA00' }}>
                         No videos available yet
                       </p>
-                      <p className="text-xs text-muted-foreground text-center max-w-md px-4">
+                      <p className="text-xs text-center max-w-md px-4" style={{ color: '#CCCCCC' }}>
                         This member hasn't uploaded any videos yet or there was an issue loading them.
                         Check back later or ask them to record a video on Waffle Day.
                       </p>
