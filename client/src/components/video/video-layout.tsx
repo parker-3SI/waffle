@@ -54,7 +54,7 @@ function findAlternateVideo(urls: string[], currentIndex: number): string {
   return urls[currentIndex] || '';
 }
 
-interface SimpleVideoLayoutProps {
+interface VideoLayoutProps {
   video: any;
   username: string;
   priorityLoad?: boolean; // Flag to prioritize loading speed over graceful fallbacks
@@ -70,7 +70,7 @@ interface Comment {
   username: string;
 }
 
-export function SimpleVideoLayout({ video, username, priorityLoad = false }: SimpleVideoLayoutProps) {
+export function VideoLayout({ video, username, priorityLoad = false }: VideoLayoutProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeVideoSectionIndex, setActiveVideoSectionIndex] = useState<number | null>(null);
   // Add state to track video section URLs
@@ -365,4 +365,4 @@ export function SimpleVideoLayout({ video, username, priorityLoad = false }: Sim
   );
 }
 
-export default SimpleVideoLayout;
+export default VideoLayout;

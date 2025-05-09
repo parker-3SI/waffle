@@ -62,7 +62,20 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
   // Create results array with same length as sections (filled with null)
   const result = new Array(sectionNames.length).fill(null);
   
-  // First get videos that have section IDs embedded in filenames
+  // If we have only one video but multiple sections, make all sections use that video
+  if (videos.length === 1 && sectionNames.length > 1) {
+    console.log("Only one video but multiple sections - using same video for all sections");
+    return Array(sectionNames.length).fill(videos[0]);
+  }
+  
+  // For the latest problem with videos not showing in sections,
+  // Let's use a simple positional mapping if we have exactly the right number of videos
+  if (videos.length === sectionNames.length) {
+    console.log("Exact match of videos to sections - using direct mapping");
+    return [...videos]; // Return a copy of the videos array
+  }
+  
+  // For videos with section identifiers in URL (legacy approach)
   const videoSectionMap = new Map<number, string>();
   
   // First pass: Try to map each video to a section based on embedded section ID
@@ -75,13 +88,12 @@ export function mapVideosBySection(videos: string[], sectionNames: string[]): st
         console.log(`Video ${videoUrl} maps to section ${sectionIndex}`);
         videoSectionMap.set(sectionIndex, videoUrl);
       }
-    } else if (videos.length === sectionNames.length) {
-      // If we have the exact number of videos as sections, map them in reverse order
-      // This is to fix the issue with Rose/Thorn where they get swapped
-      // Rose should be index 0, Thorn should be index 1
-      const sectionIndex = videos.length - 1 - index;
-      if (sectionIndex >= 0 && sectionIndex < sectionNames.length) {
-        console.log(`No section ID found, mapping video ${videoUrl} to section ${sectionIndex} based on reverse index order`);
+    } else {
+      // If section ID isn't found, use position for Rose/Thorn
+      // First video is Rose, Second video is Thorn
+      const sectionIndex = index;
+      if (sectionIndex < sectionNames.length) {
+        console.log(`No section ID found in ${videoUrl}, using position-based mapping to section ${sectionIndex}`);
         if (!videoSectionMap.has(sectionIndex)) {
           videoSectionMap.set(sectionIndex, videoUrl);
         }
@@ -150,26 +162,41 @@ export function getSectionIdFromUrl(url: string): string | null {
   const pathParts = url.split('/');
   const filename = pathParts[pathParts.length - 1];
   
-  // Several possible formats to check:
+  // 1. Check for new format with NaN section marker
+  if (filename.includes('sectionNaN')) {
+    // This is a special case for the latest videos
+    const timestamp = filename.match(/(\d+)-\d+-sectionNaN/);
+    if (timestamp && timestamp[1]) {
+      console.log(`Found sectionNaN format with timestamp ${timestamp[1]}`);
+      return timestamp[1];
+    }
+  }
   
-  // 1. Format: filename-section{sectionId}-timestamp.ext (our new format)
+  // 2. Format: filename-section{sectionId}-timestamp.ext (our new format)
   const newFormatMatch = filename.match(/-section(\d+)-\d+\.\w+$/);
   if (newFormatMatch && newFormatMatch[1]) {
     console.log(`Extracted section ID ${newFormatMatch[1]} from new format filename: ${filename}`);
     return newFormatMatch[1];
   }
   
-  // 2. Format: filename-section{sectionId}.ext
+  // 3. Format: filename-section{sectionId}.ext
   const simpleFormatMatch = filename.match(/-section(\d+)\.\w+$/);
   if (simpleFormatMatch && simpleFormatMatch[1]) {
     console.log(`Extracted section ID ${simpleFormatMatch[1]} from filename: ${filename}`);
     return simpleFormatMatch[1];
   }
   
-  // 3. Legacy format: filename-{sectionId}.ext
+  // 4. Check test-user format: test-user-X-group-Y-timestamp
+  const testUserMatch = filename.match(/test-user-\d+-group-\d+-(\d+)/);
+  if (testUserMatch && testUserMatch[1]) {
+    console.log(`Extracted section ID ${testUserMatch[1]} from legacy filename: ${filename}`);
+    return testUserMatch[1];
+  }
+  
+  // 5. Legacy format: filename-{timestamp}.ext
   const legacyMatch = filename.match(/-(\d+)\.(\w+)$/);
   if (legacyMatch && legacyMatch[1]) {
-    console.log(`Extracted section ID ${legacyMatch[1]} from legacy filename: ${filename}`);
+    console.log(`Extracted timestamp ${legacyMatch[1]} from legacy filename: ${filename}`);
     return legacyMatch[1];
   }
   
@@ -180,5 +207,6 @@ export function getSectionIdFromUrl(url: string): string | null {
     return anywhereMatch[1];
   }
   
+  console.log(`No section ID found in URL: ${url}`);
   return null;
 }
