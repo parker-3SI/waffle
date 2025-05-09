@@ -14,7 +14,7 @@ interface CommentItemProps {
   isLiked?: boolean;   // Made optional since we're not using it in MVP
 }
 
-export default function CommentItem({
+export function CommentItem({
   text,
   createdAt,
   username,

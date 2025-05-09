@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, useRoute, useRouter } from 'wouter';
+import { useLocation, useRoute } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { CommentForm } from '@/components/video/comment-form';
 import { CommentItem } from '@/components/video/comment-item';
@@ -8,17 +8,28 @@ import { getInitials } from '@/components/video/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 
+// Add progress animation to tailwind.config.js
+import '@/styles/progress-animation.css';
+
 // Progress bar component for story-like experience
 const ProgressBar = ({ index, total, active }: { index: number; total: number; active: boolean }) => (
-  <div 
-    className="h-1 bg-white/20 rounded-full overflow-hidden flex-1 mx-0.5"
-  >
+  <div className="h-1 bg-white/20 rounded-full overflow-hidden flex-1 mx-0.5">
     <div 
-      className={`h-full ${active ? 'animate-progress bg-primary' : index < active ? 'bg-primary' : 'bg-transparent'}`}
+      className={`h-full ${active ? 'animate-progress bg-primary' : index < (active ? 1 : 0) ? 'bg-primary' : 'bg-transparent'}`}
       style={{ animationPlayState: active ? 'running' : 'paused' }}
     />
   </div>
 );
+
+interface Comment {
+  id: number;
+  videoId: number;
+  userId: number;
+  section: string;
+  text: string;
+  createdAt: string;
+  username: string;
+}
 
 export default function WaffleStoryPage() {
   const [, params] = useRoute<{ groupId: string; memberIndex?: string }>(
@@ -36,35 +47,35 @@ export default function WaffleStoryPage() {
   const [currentMemberIndex, setCurrentMemberIndex] = useState(initialMemberIndex);
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [isCommenting, setIsCommenting] = useState(false);
-  const [comments, setComments] = useState<any[]>([]);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [showControls, setShowControls] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   
   // Get group data
-  const { data: group } = useQuery({
+  const { data: group = {} } = useQuery({
     queryKey: ['/api/groups', groupId],
     retry: false,
     enabled: !!groupId
   });
   
   // Get videos for this group
-  const { data: groupVideos, isLoading: videosLoading } = useQuery({
+  const { data: groupVideos = [] } = useQuery({
     queryKey: ['/api/groups', groupId, 'videos', 'normal'],
     enabled: !!groupId,
     retry: false
   });
   
   // Get prompt data
-  const { data: promptData } = useQuery({
-    queryKey: ['/api/prompts', group?.currentPromptId],
-    enabled: !!group?.currentPromptId
+  const { data: promptData = {} } = useQuery({
+    queryKey: ['/api/prompts', (group as any).currentPromptId],
+    enabled: !!(group as any).currentPromptId
   });
   
   // Derived data
-  const sectionNames = promptData?.sections || [];
-  const members = group?.members || [];
+  const sectionNames = (promptData as any).sections || [];
+  const members = (group as any).members || [];
   const memberWithVideos = members.map((member: any) => {
-    const videos = groupVideos?.filter((video: any) => video.userId === member.userId) || [];
+    const videos = (groupVideos as any[]).filter((video: any) => video.userId === member.userId) || [];
     return {
       ...member,
       videos,
@@ -80,7 +91,7 @@ export default function WaffleStoryPage() {
   
   useEffect(() => {
     if (currentVideo?.id) {
-      fetch(\`/api/videos/\${currentVideo.id}/comments\`)
+      fetch(`/api/videos/${currentVideo.id}/comments`)
         .then(res => res.json())
         .then(data => {
           setComments(data);
@@ -130,7 +141,7 @@ export default function WaffleStoryPage() {
   };
   
   const exitWaffleView = () => {
-    navigate(\`/groups/\${groupId}\`);
+    navigate(`/groups/${groupId}`);
   };
   
   // After commenting, resume playback
@@ -138,7 +149,7 @@ export default function WaffleStoryPage() {
     if (!text.trim() || !currentVideo) return;
     
     try {
-      const response = await fetch(\`/api/videos/\${currentVideo.id}/comments\`, {
+      const response = await fetch(`/api/videos/${currentVideo.id}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -354,7 +365,6 @@ export default function WaffleStoryPage() {
               autoPlay
               playsInline
               controlsList="nodownload"
-              webkit-playsinline="true"
               onEnded={handleVideoEnd}
               key={`${currentMemberIndex}-${currentSectionIndex}`} // Force new instance on change
             />

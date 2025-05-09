@@ -4,8 +4,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { Loader2, Video as VideoIcon, AlertTriangle } from "lucide-react";
 import { useQuery } from '@tanstack/react-query';
-import CommentForm from './comment-form';
-import CommentItem from './comment-item';
+import { CommentForm } from './comment-form';
+import { CommentItem } from './comment-item';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { mapCaliseGroupVideos, getSectionIdFromUrl, mapVideosBySection } from './utils';
 
