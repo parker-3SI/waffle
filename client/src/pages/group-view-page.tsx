@@ -466,13 +466,43 @@ export default function GroupViewPage() {
                 );
               } else {
                 // If it's waffle day but user already recorded, show completed message with checkmark
+                // and add story view button
                 return (
                   <div className="w-full mb-2 p-4 border-2 border-primary/30 rounded-xl text-center bg-primary/5">
                     <div className="flex justify-center mb-1">
                       <Check size={20} className="text-primary" style={{ color: '#FFEA00' }} />
                     </div>
                     <p className="text-primary text-sm font-medium">You've recorded your waffle for today!</p>
-                    <p className="text-xs text-muted-foreground mt-1">Your waffle is available to view until the end of today</p>
+                    <p className="text-xs text-muted-foreground mt-1 mb-2">Your waffle is available to view until the end of today</p>
+                    
+                    <div className="mt-3 flex justify-center gap-2">
+                      <Button 
+                        className="py-2 px-4 bg-primary/20 text-primary hover:bg-primary/30 border border-primary/30
+                          font-medium text-sm rounded-full transition-all duration-300"
+                        style={{ color: '#FFEA00' }}
+                        onClick={() => {
+                          // Open the video modal (old way)
+                          setSelectedMember({ username: user?.username || 'You' });
+                          setVideoModalOpen(true);
+                        }}
+                      >
+                        <VideoIcon size={16} className="mr-2" />
+                        View in Modal
+                      </Button>
+                      
+                      <Button 
+                        className="py-2 px-4 bg-primary text-black hover:bg-primary/90 border border-primary
+                          font-medium text-sm rounded-full transition-all duration-300"
+                        style={{ backgroundColor: '#FFEA00', borderColor: '#FFEA00', color: 'black' }}
+                        onClick={() => {
+                          // Navigate to story view (new way)
+                          setLocation(`/groups/${id}/waffles`);
+                        }}
+                      >
+                        <VideoIcon size={16} className="mr-2" />
+                        View in Story Mode
+                      </Button>
+                    </div>
                   </div>
                 );
               }
@@ -657,16 +687,34 @@ export default function GroupViewPage() {
                         </div>
                       </div>
                       
-                      <Button 
-                        className="w-full mt-3 bg-primary hover:bg-primary/90 text-black font-semibold flex items-center justify-center"
-                        style={{ backgroundColor: '#FFEA00' }}
-                        size="sm"
-                        disabled={memberVideos.some(v => v.processing === true)}
-                        onClick={(e) => {
-                          // Stop event propagation to prevent the parent card's onClick from firing
-                          e.stopPropagation();
-                          
-                          // Pre-fetch the videos for this member before opening the modal
+                      <div className="flex gap-2 mt-3">
+                        <Button 
+                          className="flex-1 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 text-sm flex items-center justify-center"
+                          style={{ color: '#FFEA00' }}
+                          size="sm"
+                          disabled={memberVideos.some(v => v.processing === true)}
+                          onClick={(e) => {
+                            // Stop event propagation to prevent the parent card's onClick from firing
+                            e.stopPropagation();
+                            
+                            // Navigate to story view with this member's index
+                            const memberIndex = uniqueMembers.findIndex((m: any) => m.userId === member.userId);
+                            setLocation(`/groups/${id}/waffles/${memberIndex}`);
+                          }}
+                        >
+                          Story Mode
+                        </Button>
+                        
+                        <Button 
+                          className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold flex items-center justify-center"
+                          style={{ backgroundColor: '#FFEA00' }}
+                          size="sm"
+                          disabled={memberVideos.some(v => v.processing === true)}
+                          onClick={(e) => {
+                            // Stop event propagation to prevent the parent card's onClick from firing
+                            e.stopPropagation();
+                            
+                            // Pre-fetch the videos for this member before opening the modal
                           const preloadVideos = async () => {
                             try {
                               // Log videos being preloaded
